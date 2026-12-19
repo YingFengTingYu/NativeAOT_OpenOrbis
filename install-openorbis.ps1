@@ -1,5 +1,5 @@
 #requires -Version 7.3
-# Installs the verified preview.1 SDK in an existing .NET 11 installation.
+# Installs the verified preview.2 SDK in an existing .NET 11 installation.
 [CmdletBinding(DefaultParameterSetName='Machine')]
 param(
     [Parameter(Mandatory,ParameterSetName='Machine')][switch]$System,
@@ -13,11 +13,12 @@ $PSNativeCommandUseErrorActionPreference = $true
 if (!$IsWindows -or [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture -ne 'X64') {
     throw 'Use PowerShell 7.3 or newer for Windows x64.'
 }
-$version = '11.0.1-preview.1'
+$version = '11.0.1-preview.2'
 $featureBand = '11.0.100'
 $manifestVersion = '11.0.1'
 $zipName = "NativeAOT_OpenOrbis-$version-win-x64.zip"
-$zipDigest = '7451c8808641c96048d7613d923f7eb9deeee876522ba62423a6af12d382900f'
+$zipDigest = '63f070f2963a137f17678503e3dec29bd6ac23c4bd251cb378e285716557fe5c'
+$templateDigest = 'A1A4FD94C2DCBCDD3A58B82135F3547E3848675C3443F02296C316033FD48CF4'
 $owner = 'NativeAOT.OpenOrbis.Installer'
 $registration = "HKLM:\SOFTWARE\Microsoft\dotnet\InstalledWorkloads\Standalone\x64\$featureBand\openorbis"
 if ($System) {
@@ -89,7 +90,9 @@ function Add-Tools([string]$Kit, [string]$Dest) {
         Read-Archive $cache $info.url $info.sha256 $source
         # Install only the public target inputs and the Windows cross tools used by publish.
         if ($name -eq 'openorbis') {
-            $parts = @('LICENSE','include','lib','link.x','bin/windows/create-fself.exe') |
+            $parts = @('LICENSE','include','lib','link.x','bin/windows/create-fself.exe',
+                'bin/windows/create-gp4.exe','bin/windows/PkgTool.Core.dll','bin/windows/PkgTool.Core.runtimeconfig.json',
+                'bin/windows/LibOrbisPkg.Core.dll','bin/windows/LICENSE.txt') |
                 ForEach-Object { "$($info.path)/$_" }
         } else {
             $dist = $info.path.Split('/')[0]
@@ -185,7 +188,7 @@ if ($owned -and !$Uninstall) {
     return
 }
 if (!$owned -and $Uninstall) { throw 'No matching OpenOrbis workload installed by this script.' }
-if ($owned -and $Uninstall -and (Get-FileHash -LiteralPath $template).Hash -ne '30BC4A7813AA75B74CA20DD52C6665F3A8C4B7F43D8AF3FB143C2206DD17FAAC') {
+if ($owned -and $Uninstall -and (Get-FileHash -LiteralPath $template).Hash -ne $templateDigest) {
     throw 'The template package has changed. Review it before removing this workload.'
 }
 
