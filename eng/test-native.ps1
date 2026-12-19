@@ -9,6 +9,7 @@ $Runtime = (Resolve-Path -LiteralPath $Runtime).Path
 $Out = (New-Item -ItemType Directory -Force $Out).FullName
 $tests = [ordered]@{
     control = 'NATIVE PASS exit=0'
+    net = 'NET C PASS exit=0'
     generated = 'GENERATED C PASS exit=0'
     bss = 'BSS PASS exit=0'
     tls = 'TLS PASS exit=0'

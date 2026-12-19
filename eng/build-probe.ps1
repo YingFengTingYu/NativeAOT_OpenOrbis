@@ -1,7 +1,7 @@
 #requires -Version 7.3
 [CmdletBinding()]
 param(
-    [ValidateSet('control','generated','bss','mutex','tls','constructors','vm','vm-stress')]
+    [ValidateSet('control','generated','bss','mutex','tls','constructors','vm','vm-stress','net')]
     [string]$Probe = 'control',
     [string]$Out = "$PSScriptRoot/../artifacts/$Probe",
     [string]$Toolchain = $env:OO_PS4_TOOLCHAIN,
@@ -33,6 +33,7 @@ if ($Probe -in 'tls', 'constructors') {
 }
 $modules = @()
 if ($Probe -eq 'generated') { $modules += '-lSceGnmDriver' }
+if ($Probe -eq 'net') { $modules += '-lSceNet' }
 ld.lld -m elf_x86_64 -pie --script $link --eh-frame-hdr -L $lib "-Map=$Out/$Probe.map" -o "$Out/$Probe.elf" @objects @modules -lc -lkernel "$lib/crt1.o" "$lib/crti.o" "$lib/crtn.o"
 Push-Location $Out
 try {
