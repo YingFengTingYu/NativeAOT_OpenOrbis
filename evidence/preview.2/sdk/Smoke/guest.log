@@ -1,0 +1,9 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] MANAGED entered
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] MANAGED methods PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] MANAGED gc PASS
+[Tty] <Info> (dotnet) logger.cpp:62 log_flush: [stdout] MANAGED worker entered
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] MANAGED thread tls PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] MANAGED exception PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] MANAGED generic PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] MANAGED callback PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] MANAGED PASS exit=0

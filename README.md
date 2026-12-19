@@ -1,17 +1,19 @@
 # NativeAOT_OpenOrbis
 
-在 Windows x64 上用 **.NET 11 和纯 C#** 编写 PS4 自制程序。安装本地工作负载后，使用 `dotnet new openorbis` 和 `dotnet publish` 生成 `eboot.bin`。原生入口、运行时、导入选择、链接、SELF 转换和静态检查均由 SDK 处理。
+在 Windows x64 上用 **.NET 11 和纯 C#** 编写 PS4 自制程序。安装本地工作负载后，使用 `dotnet new openorbis` 和 `dotnet publish` 默认生成一个包含程序、图标、标题和资源的 `.pkg`。需要单独的 `eboot.bin` 时加 `-p:OpenOrbisFormat=Eboot`。SDK 处理原生入口、运行时、导入选择、链接、SELF 转换、静态检查和打包。
 
-**[下载 Windows x64 预览版 11.0.1-preview.1](https://github.com/YingFengTingYu/NativeAOT_OpenOrbis/releases/tag/v11.0.1-preview.1)** · [验收日志](evidence/preview.1) · [绑定覆盖表](evidence/bindings/coverage.md) · [第三方来源](NOTICE.md)
+**[下载 Windows x64 预览版 11.0.1-preview.2](https://github.com/YingFengTingYu/NativeAOT_OpenOrbis/releases/tag/v11.0.1-preview.2)** · [本版验收日志](evidence/preview.2) · [绑定覆盖表](evidence/bindings/coverage.md) · [第三方来源](NOTICE.md)
 
 `net11.0-openorbis` 是社区工作负载注册的目标框架。名称指向实际使用的公开工具链，运行时标识为 `openorbis-x64`。微软和索尼均未提供此目标的官方支持。当前在固定版本的 shadPS4 上验证，**PS4 真机未验证**。无需商业 SDK、主机固件或游戏。
 
 ## 安装到系统 dotnet
 
-在 Windows x64 安装 **.NET SDK 11.0.101**（含 11.0.1 运行时）和 **PowerShell 7.3 以上**。从[预发布页](https://github.com/YingFengTingYu/NativeAOT_OpenOrbis/releases/tag/v11.0.1-preview.1)下载 [install-openorbis.ps1](https://github.com/YingFengTingYu/NativeAOT_OpenOrbis/releases/download/v11.0.1-preview.1/install-openorbis.ps1) 和[校验文件](https://github.com/YingFengTingYu/NativeAOT_OpenOrbis/releases/download/v11.0.1-preview.1/install-openorbis.ps1.sha256)。在管理员 PowerShell 7 中核对脚本后安装一次。
+在 Windows x64 安装 **.NET SDK 11.0.101**（含 11.0.1 运行时）和 **PowerShell 7.3 以上**。从[预发布页](https://github.com/YingFengTingYu/NativeAOT_OpenOrbis/releases/tag/v11.0.1-preview.2)下载 [install-openorbis.ps1](https://github.com/YingFengTingYu/NativeAOT_OpenOrbis/releases/download/v11.0.1-preview.2/install-openorbis.ps1) 和[校验文件](https://github.com/YingFengTingYu/NativeAOT_OpenOrbis/releases/download/v11.0.1-preview.2/install-openorbis.ps1.sha256)。在管理员 PowerShell 7 中核对脚本后安装一次。
+
+从 preview.1 升级时，先关闭使用该工作负载的构建进程，用[旧版本的安装器](https://github.com/YingFengTingYu/NativeAOT_OpenOrbis/releases/tag/v11.0.1-preview.1)执行 `./install-openorbis.ps1 -System -Uninstall`，再切换到新版安装器所在目录。
 
 ```powershell
-$expected = 'f793a8c1205758e3b8e533bda45003db78801fb9ad83547de71c8c22abcc0e9e'
+$expected = '121fd866a36a33cb606ef664be5981c0ddc710036a9351f5c483b766e9d64a89'
 if ((Get-FileHash ./install-openorbis.ps1).Hash -ne $expected) { throw 'SHA-256 mismatch' }
 ./install-openorbis.ps1 -System
 ```
@@ -25,30 +27,43 @@ cd HelloPS4
 dotnet publish
 ```
 
-输出为 `bin/Release/net11.0-openorbis/publish/eboot.bin`。系统安装与 Vita 和 libnx 共存。[验收日志](evidence/workload)包含 14 个直接发布的样例、10 个反例和独立目录内的卸载回滚测试。
+输出为 `bin/Release/net11.0-openorbis/publish/HelloPS4.pkg`。系统安装与 Vita 和 libnx 共存。[本版验收](evidence/preview.2)包含 14 个模板发布样例、18 个反例、两种格式的切换及独立目录内的卸载回滚测试。
 
-- [安装器](install-openorbis.ps1)校验固定版本的 SDK ZIP、两个 NuGet 包、OpenOrbis v0.5.4 与 LLVM-MinGW 18.1.8。在 `%ProgramFiles%\dotnet` 下安装 SDK pack、模板和清单。工作负载 ID 为 `openorbis`，清单版本为 `11.0.1/11.0.100`，包版本为 `11.0.1-preview.1`。清单版本与 libnx 和 Vita 一致。`11.0.100` 表示 .NET SDK 功能带，宿主 SDK 版本为 `11.0.101`。
+- [安装器](install-openorbis.ps1)校验固定版本的 SDK ZIP、两个 NuGet 包、OpenOrbis v0.5.4 与 LLVM-MinGW 18.1.8。在 `%ProgramFiles%\dotnet` 下安装 SDK pack、模板和清单。工作负载 ID 为 `openorbis`，清单版本为 `11.0.1/11.0.100`，包版本为 `11.0.1-preview.2`。清单版本与 libnx 和 Vita 一致。`11.0.100` 表示 .NET SDK 功能带，宿主 SDK 版本为 `11.0.101`。
 - Windows MSI 版 .NET 的安装记录写入 HKLM 的独立 `openorbis` 项。交叉编译器和目标库放在 pack 内，仅在发布子进程中生效。安装器不修改全局 PATH。此社区包没有微软发布的 MSI，请用同一脚本管理。在管理员 PowerShell 中运行 `./install-openorbis.ps1 -System -Uninstall` 卸载。关闭使用该包的构建进程后再操作。
 - 无管理员权限时，可用 `-DotNetRoot 'C:/my-dotnet'` 代替 `-System`，为已有的文件版 .NET SDK 11.0.101 安装。也可以选下方独立安装方式。
 - 离线安装用 `-Archive` 指定发布 ZIP，并用 `-ToolchainCache` 指定存放 `toolchain-llvm-18.tar.gz` 和 `llvm-mingw-20240619-ucrt-x86_64.zip` 的目录。[下载地址和校验值](eng/versions.json)已锁定。对下载脚本进行本地解锁前请核实来源与哈希。
-- 模拟器单独安装。在源码仓库运行 `./eng/install-shadps4.ps1` 后，使用 `./eng/run-shadps4.ps1 <eboot.bin 路径>`。独立安装也可以直接提供模拟器和运行器。
+- 模拟器单独安装。在源码仓库运行 `./eng/install-shadps4.ps1` 后，使用 `./eng/run-shadps4.ps1 <pkg 或 eboot.bin 路径>`。独立安装也可以直接提供模拟器和运行器。
 
 ## 独立目录安装
 
 只想在一个终端使用预览版时，下载 ZIP 和对应的 `.sha256`，核对散列后解压。在解压目录用 `pwsh` 运行以下命令。安装目录须为空。
 
 ```powershell
-$root = "$env:LOCALAPPDATA/NativeAOT_OpenOrbis/11.0.1-preview.1"
+$root = "$env:LOCALAPPDATA/NativeAOT_OpenOrbis/11.0.1-preview.2"
 ./install.ps1 -Root $root -WithEmulator
 . "$root/activate.ps1"
 dotnet new openorbis -n HelloPS4
 dotnet publish ./HelloPS4 -c Release -o ./out
-& "$root/run-shadps4.ps1" ./out/eboot.bin -Expect 'Hello from HelloPS4!'
+& "$root/run-shadps4.ps1" ./out/HelloPS4.pkg -Expect 'Hello from HelloPS4!'
 ```
 
-安装器复制独立的 .NET CLI 并校验下载的 OpenOrbis 和 LLVM-MinGW。只编译时可省略 `-WithEmulator`。运行器需要 Vulkan 设备和约 9 GiB 可用系统提交额度。新终端重新运行 `. "$root/activate.ps1"` 即可。详见[安装说明](workload/README.md)和[从 ZIP 启动的结果](evidence/preview.1/zip)。
+安装器复制独立的 .NET CLI 并校验下载的 OpenOrbis 和 LLVM-MinGW。只编译时可省略 `-WithEmulator`。运行器需要 Vulkan 设备和约 9 GiB 可用系统提交额度。新终端重新运行 `. "$root/activate.ps1"` 即可。详见[安装说明](workload/README.md)和[从 ZIP 启动的结果](evidence/preview.2/zip)。
 
-应用使用 `Microsoft.NET.Sdk`，无需设置 RID、`PublishAot` 或 `--self-contained`。在模板项目目录直接运行 `dotnet publish`，默认输出位于 `bin/Release/net11.0-openorbis/publish/`。其中的 `eboot.bin` 是供自制软件使用的可执行文件。保留发布目录中的应用资源。
+## 选择发布格式
+
+应用使用 `Microsoft.NET.Sdk`，无需设置 RID、`PublishAot` 或 `--self-contained`。在模板项目目录运行以下命令，可分别保留两种输出。
+
+```powershell
+dotnet publish -o ./package
+dotnet publish -p:OpenOrbisFormat=Eboot -o ./loose
+```
+
+- 默认的 `Pkg` 模式输出 `<程序集名>.pkg`。SDK 按 MSBuild 发布清单收集资源，校验包的完整性并解包比对可执行文件和每个应用资源的 SHA-256。中间目录的 `openorbis/package.json` 记录文件清单，以及包、可执行文件和图标的哈希。
+- `Eboot` 模式也接受 `-p:OpenOrbisFormat=eboot.bin`。把 `eboot.bin` 和发布目录里的资源一起复制。
+- 默认标题来自 `ApplicationTitle` 或程序集名。默认开发 ID 根据程序集名生成，可能与其他项目重复。可以显式设置 `OpenOrbisTitleId`、`OpenOrbisContentId`、`OpenOrbisTitle`、`OpenOrbisVersion`、`OpenOrbisIcon` 和本地化标题。包内路径限可打印 ASCII，中文源文件名可通过 `Link` 或 `TargetPath` 映射。详见[配置示例](workload/README.md#发布与运行)。
+
+PKG 使用 [OpenOrbis 的公开工具](https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/blob/b458dfd9d2f5c40aa249b127c9b9b4488afdc686/samples/SDL2/Makefile#L50-L75)生成，限自制软件。只向运行器传入可信的自建包。固定的 shadPS4 SDL 版通过可执行文件启动，运行器先校验并解包到测试输出目录的 `package/uroot`，再运行其中的 `eboot.bin`。这项测试没有验证主机安装流程。
 
 可向运行器加上 `-GameArguments @('--frames','180')`。第一个应用参数会传到 C# 的 `args[0]`。最多传入 31 个应用参数，运行器会把这些参数写入测试日志，请勿传入隐私信息。
 
@@ -81,17 +96,17 @@ SDK 根据 AOT 对象和原生对象中的未定义符号选择所需模块并�
 
 ## 模拟器验收
 
-[12 项原生对照与 14 项 SDK 发布测试](evidence/preview.1/summary.json)记录了每次运行的镜像 SHA-256、预期值、客体退出码和宿主状态。每个 SDK 测试都通过同一模板和发布路径构建。以下项目均为**模拟器已跑，真机未验证**。
+[本版的 14 项 PKG 发布测试](evidence/preview.2/summary.json)和[上一版的原生对照及运行时基线](evidence/preview.1/summary.json)记录了每次运行的镜像 SHA-256、预期值、客体退出码和宿主状态。每个 SDK 测试都通过同一模板和发布路径构建。以下项目均为**模拟器已跑，真机未验证**。
 
 | 项目 | 实际观察 |
 | --- | --- |
 | [原生基线](evidence/preview.1/native/control/guest.log) | 读取 CPUID 与 XCR0，验证堆栈、回调、线程、TLS 析构和内存映射 |
 | [托管入口与 GC](eng/ilc/Smoke/Program.cs) | 强制压缩回收，检查计数增加、弱引用死亡、保留数组逐字节不变 |
-| [线程、异常、泛型、回调](evidence/preview.1/sdk/Smoke/guest.log) | 子线程独立的值和引用 TLS，跨帧 throw/catch/finally，泛型方法，C# → C → C# 返回 42 |
-| [GC 压力](evidence/preview.1/sdk/GcStress/guest.log)与[委托](evidence/preview.1/sdk/Delegates/guest.log) | 递归、自旋和多入口循环中的回收，1,100 个闭包跨 GC，原生线程嵌套反向调用，终结器 |
-| [异常对照](evidence/preview.1/exceptions)与[尾调用](evidence/preview.1/sdk/TailDispatch/guest.log) | 原生故障与托管显式检查分开记录。托管空引用、除零、溢出和泛型虚调用通过 |
-| [系统服务](evidence/preview.1/sdk/SystemProbe/guest.log)与[平台限制](evidence/preview.1/sdk/PlatformProbe/guest.log) | 控制台、线程池、定时器、UTC、文件读写、复制、重命名和不支持能力的错误路径 |
-| [反例](evidence/preview.1/rejections.json) | 10 组错误的发布或 ILC 配置被拒绝 |
+| [线程、异常、泛型、回调](evidence/preview.2/sdk/Smoke/guest.log) | 子线程独立的值和引用 TLS，跨帧 throw/catch/finally，泛型方法，C# → C → C# 返回 42 |
+| [GC 压力](evidence/preview.2/sdk/GcStress/guest.log)与[委托](evidence/preview.2/sdk/Delegates/guest.log) | 递归、自旋和多入口循环中的回收，1,100 个闭包跨 GC，原生线程嵌套反向调用，终结器 |
+| [异常对照](evidence/preview.1/exceptions)与[尾调用](evidence/preview.2/sdk/TailDispatch/guest.log) | 原生故障与托管显式检查分开记录。托管空引用、除零、溢出和泛型虚调用通过 |
+| [系统服务](evidence/preview.2/sdk/SystemProbe/guest.log)与[平台限制](evidence/preview.2/sdk/PlatformProbe/guest.log) | 控制台、线程池、定时器、UTC、文件读写、复制、重命名和不支持能力的错误路径 |
+| [反例](evidence/preview.2/rejections.json) | 18 组错误的包元数据、资源路径、发布或 ILC 配置被拒绝 |
 
 两个原生负例保留非零退出码。原链接脚本未收集 Clang 的构造器，退出 51。[链接修正](eng/orbis-linker.ps1)后构造器探针退出 0。另一个探针在 [unlink 返回成功后仍能查到文件](evidence/preview.1/native/unlink/guest.log)，退出 40，托管文件层对此报告 I/O 错误。
 
@@ -103,13 +118,13 @@ SDK 根据 AOT 对象和原生对象中的未定义符号选择所需模块并�
 - [runtime 基线 81b3306](https://github.com/dotnet/runtime/commit/81b3306e17ccc2f3f29c7ffa492fa03a46fca299) 与 NativeAOT_libnx 首次移植前的提交相同。由该版本构建 ILC、Windows 交叉 RyuJIT、目标运行时、4 个私有程序集和目标的 System.Security.Cryptography。其余框架托管 DLL 取自[锁定的 .NET 11.0.1 包](eng/ilc/ilc.lock.json)。只提取托管库，不引入 Linux 的原生对象。
 - [ILC 目标](eng/ilc/generate-target.ps1)接受 `--targetos:openorbis --targetarch:x64`，复用 RyuJIT 的 FreeBSD System V x64 ELF ABI。固定 `base,-optimistic`、128 位向量和非内联 TLS。原生代码使用 `x86_64-ps4-elf` 和保守的 `x86-64-v2`。目标端由 [OpenOrbis 平台层](native)提供线程、ELF TLS、16 KiB 页的直接内存映射、同步、时钟、文件和 DWARF 展开。
 - [AMD Family 16h 规格](https://www.amd.com/content/dam/amd/en/documents/archived-tech-docs/datasheets/53509_E-Series_Product_Data_Sheet.pdf#page=4)及[架构手册](https://www.amd.com/content/dam/amd/en/documents/archived-tech-docs/programmer-references/48751_16h_bkdg.pdf)用于核对 Jaguar。支持 AVX、F16C、BMI1，不能依赖 AVX2、FMA、BMI2。本次模拟器的 CPUID 额外暴露了后三项。发布时逐个检查原生和托管可执行节，拒绝不兼容指令、无效解码和待人工确认的指令。静态检查的边界见 [OrbisAudit](tools/OrbisAudit)。
-- [示例审计](evidence/preview.1/sdk/Smoke/audit.log)验证原始 ELF 无解释器，依赖仅为 Orbis 导入库，链接图中的 CRT 与静态 libc 来自 OpenOrbis。转换后 OELF 的解释器为 `/libexec/ld-elf.so.1`，依赖为 `.prx`。检查器还比对映射范围、零填充、TLS、SELF 头和对应段内容。未误链宿主 Linux libc 或其动态加载器。
+- [示例审计](evidence/preview.2/sdk/Smoke/audit.log)验证原始 ELF 无解释器，依赖仅为 Orbis 导入库，链接图中的 CRT 与静态 libc 来自 OpenOrbis。转换后 OELF 的解释器为 `/libexec/ld-elf.so.1`，依赖为 `.prx`。检查器还比对映射范围、零填充、TLS、SELF 头和对应段内容。未误链宿主 Linux libc 或其动态加载器。
 
 ### 当前边界
 
 - 支持非并发工作站 GC。GC 安全点覆盖已测循环和递归路径。默认 `OpenOrbisGcRegionSizeMiB` 为 512，可设置为 64 至 4096 之间的 2 的幂。委托反向调用使用预编译的只读可执行跳板，容量有限。
 - 支持托管异常展开和已测的显式空引用、整数除法检查。未提供通用硬件故障转换，越界原生指针等错误仍可能直接终止进程。
-- 使用不变区域性。当前不支持动态库加载、.NET 套接字、文件映射等部分系统功能，按路径返回错误或抛出异常。尚无可信的安全随机来源，`Guid.NewGuid()` 和安全随机 API 会报告不支持。[已测 SHA-256 路径](evidence/preview.1/sdk/HashProbe/guest.log)在处理增量输入时需缓冲数据。绑定存在不代表对应 BCL 功能可用。
+- 使用不变区域性。当前不支持动态库加载、.NET 套接字、文件映射等部分系统功能，按路径返回错误或抛出异常。尚无可信的安全随机来源，`Guid.NewGuid()` 和安全随机 API 会报告不支持。[已测 SHA-256 路径](evidence/preview.2/sdk/HashProbe/guest.log)在处理增量输入时需缓冲数据。绑定存在不代表对应 BCL 功能可用。
 - [WindEngine PS4 后端](https://github.com/YingFengTingYu/WindEngine/tree/main/src/platforms/WindEngine.Platforms.PS4)和 [Flipside 离线回放](https://github.com/YingFengTingYu/FlipsideReloaded/tree/main/tests/Flipside.PS4.Replay)分别在各自仓库维护，SDK 不包含游戏或素材。
 
 ## 从源码复现

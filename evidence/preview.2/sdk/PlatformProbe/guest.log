@@ -1,0 +1,8 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] PLATFORM entered
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] PLATFORM rid=openorbis-x64 runtime=.NET 11.0.1-openorbis
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] PLATFORM system=Orbis 14.008.001 os=Unix 14.8.1.0 page=16384
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] PLATFORM unsupported secure entropy PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] PLATFORM RandomNumberGenerator.Fill unsupported PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] PLATFORM RandomNumberGenerator.Create().GetBytes unsupported PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] PLATFORM unsupported native cryptography PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] PLATFORM PASS exit=0

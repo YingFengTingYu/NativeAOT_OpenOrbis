@@ -1,0 +1,2 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] Hello from ExplicitEboot! .NET 11.0.1-openorbis
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] openorbis-x64, 6 CPUs, 16384 byte pages

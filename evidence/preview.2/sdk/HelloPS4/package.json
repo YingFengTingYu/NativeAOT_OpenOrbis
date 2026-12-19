@@ -1,0 +1,17 @@
+{
+  "titleId": "DNET07904",
+  "contentId": "IV0000-DNET07904_00-809D387B11D3A7E8",
+  "version": "01.00",
+  "titles": {
+    "TITLE": "HelloPS4"
+  },
+  "files": [
+    "eboot.bin",
+    "sce_sys/param.sfo",
+    "sce_sys/icon0.png"
+  ],
+  "ebootSha256": "747c58ba62ffa880cd65798bcfb7f4f8e55b5126ca14496096f5b814ea940fbf",
+  "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
+  "pkgSha256": "025d3db39a9ccb6ab9beba0070f29c650588dc6de1a4f234639418059e33f452",
+  "checks": 28
+}

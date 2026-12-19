@@ -1,0 +1,19 @@
+{
+  "titleId": "DEMO21001",
+  "contentId": "IV0000-DEMO21001_00-OPENORBISDEMO001",
+  "version": "02.10",
+  "titles": {
+    "TITLE": "Demo & 演示",
+    "TITLE_11": "演示"
+  },
+  "files": [
+    "eboot.bin",
+    "sce_sys/param.sfo",
+    "sce_sys/icon0.png",
+    "data/A & B/sample.txt"
+  ],
+  "ebootSha256": "50098d557e4a883952de4270da5ffd757d3e641187cc4d72e396088c0a6a9eee",
+  "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
+  "pkgSha256": "8e39703615d0f4aaba5e9803f626a03c2735f4d27aa37a5edf0da7f2aae4db3c",
+  "checks": 28
+}

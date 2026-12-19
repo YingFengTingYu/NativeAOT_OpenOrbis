@@ -1,0 +1,17 @@
+{
+  "titleId": "DNET81424",
+  "contentId": "IV0000-DNET81424_00-906CF6A1952D1F90",
+  "version": "01.00",
+  "titles": {
+    "TITLE": "PlatformProbe"
+  },
+  "files": [
+    "eboot.bin",
+    "sce_sys/param.sfo",
+    "sce_sys/icon0.png"
+  ],
+  "ebootSha256": "6fd0f31170e3c3594741ef95a3d17dad7d47ed2fa6df3fd15e0af3becc51f6b2",
+  "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
+  "pkgSha256": "f715e76ccfddeea79d6495a856d0e8309533a99d8f2ce2b381dc512f4ccf04ac",
+  "checks": 28
+}

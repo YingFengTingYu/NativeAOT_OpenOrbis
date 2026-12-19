@@ -1,0 +1,17 @@
+{
+  "titleId": "DNET77235",
+  "contentId": "IV0000-DNET77235_00-537128F93296036B",
+  "version": "01.00",
+  "titles": {
+    "TITLE": "GcStress"
+  },
+  "files": [
+    "eboot.bin",
+    "sce_sys/param.sfo",
+    "sce_sys/icon0.png"
+  ],
+  "ebootSha256": "b84bd4d9598477b3e57895f816fcdcab3f8a81039290b429b021953acda4acca",
+  "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
+  "pkgSha256": "86df42ddb4e6213665adda61999896f9561c19c3eadf9f0f74fecde81d6f876d",
+  "checks": 28
+}

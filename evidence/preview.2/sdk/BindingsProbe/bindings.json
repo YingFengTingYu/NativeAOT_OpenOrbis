@@ -1,0 +1,31 @@
+{
+  "SceAudioOut": [
+    "sceAudioOutClose",
+    "sceAudioOutGetLastOutputTime",
+    "sceAudioOutInit",
+    "sceAudioOutOpen",
+    "sceAudioOutOutput"
+  ],
+  "ScePad": [
+    "scePadClose",
+    "scePadInit",
+    "scePadOpen",
+    "scePadReadState"
+  ],
+  "SceSystemService": [
+    "sceSystemServiceGetStatus",
+    "sceSystemServiceParamGetInt"
+  ],
+  "SceUserService": [
+    "sceUserServiceGetInitialUser",
+    "sceUserServiceGetLoginUserIdList",
+    "sceUserServiceInitialize",
+    "sceUserServiceTerminate"
+  ],
+  "SceVideoOut": [
+    "sceVideoOutClose",
+    "sceVideoOutGetResolutionStatus",
+    "sceVideoOutOpen",
+    "sceVideoOutSetBufferAttribute"
+  ]
+}

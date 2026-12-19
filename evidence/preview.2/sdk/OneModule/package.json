@@ -1,0 +1,17 @@
+{
+  "titleId": "DNET01196",
+  "contentId": "IV0000-DNET01196_00-AC8A20EA24A2D53C",
+  "version": "01.00",
+  "titles": {
+    "TITLE": "OneModule"
+  },
+  "files": [
+    "eboot.bin",
+    "sce_sys/param.sfo",
+    "sce_sys/icon0.png"
+  ],
+  "ebootSha256": "216188d6f77fc9d851b12fdd858ca2e922310d8b78d8c78e49474a93a3270de0",
+  "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
+  "pkgSha256": "760e11ddb9749bff9992f818d952c5385bc2500eb0bb5afab35dfb92cc2a6cb9",
+  "checks": 28
+}
