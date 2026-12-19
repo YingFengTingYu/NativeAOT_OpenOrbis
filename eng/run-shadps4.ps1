@@ -103,4 +103,6 @@ $result = [ordered]@{
 [IO.File]::WriteAllText((Join-Path $Output 'result.json'), ($result | ConvertTo-Json), $utf8)
 Write-Host "shadPS4 $hostHex, guest exit '$guestCode', timeout $timedOut, unexpected critical $unexpected"
 Write-Host "Logs: $Output"
-if (!$passed) { throw "shadPS4 run failed. Missing markers: $($missing -join ', ')" }
+if (!$passed) {
+    throw "shadPS4 failed (host $hostHex, guest '$guestCode', expected $ExpectedExitCode, timeout $timedOut, critical $unexpected, missing markers [$($missing -join ', ')]). See $Output/result.json"
+}

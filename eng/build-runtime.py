@@ -67,7 +67,7 @@ def source_list(key):
 save(obj / "workstation.cpp", "".join(f'#include "{f.as_posix()}"\n' for f in source_list("GC_WKS_SVR_SOURCES")))
 sources = list(source_list("COMMON_RUNTIME_SOURCES"))
 sources.extend(rt / n for n in (
-    "unix/NativeContext.cpp", "AsmOffsetsVerify.cpp", "ThunksMapping.cpp", "clrgc.disabled.cpp",
+    "unix/NativeContext.cpp", "AsmOffsetsVerify.cpp", "clrgc.disabled.cpp",
     "unix/UnwindHelpers.cpp", "unix/UnixNativeCodeManager.cpp",
     "../Bootstrap/main.cpp", "../Bootstrap/stdcppshim.cpp"))
 sources.extend([obj / "workstation.cpp", shared / "SignalSafeThreadMap.cpp",
@@ -77,6 +77,7 @@ sources.extend(rt / "amd64" / (n+".S") for n in [
     "UniversalTransition"])
 sources.extend(shared / "amd64" / (n+".S") for n in ["AllocFast", "StubDispatch", "WriteBarriers"])
 sources.extend(native / "minipal" / (n+".c") for n in ["cpufeatures", "cpuid", "utf8", "strings"])
+sources.append(port / "orbis_thunks.S")
 sources.extend(sorted(port.glob("*.cpp")))
 sources.extend(sorted(port.glob("*.c")))
 sources.extend(sorted(port.glob("system/*.c")))
@@ -85,7 +86,7 @@ defines = """
 HOST_UNIX TARGET_UNIX TARGET_OPENORBIS HOST_AMD64 TARGET_AMD64 HOST_64BIT TARGET_64BIT
 UNIX_AMD64_ABI FEATURE_NATIVEAOT NATIVEAOT _LIB NDEBUG _GNU_SOURCE
 VERIFY_HEAP FEATURE_HIJACK FEATURE_CONSERVATIVE_GC FEATURE_USE_SOFTWARE_WRITE_WATCH_FOR_GC_HEAP
-FEATURE_MANUALLY_MANAGED_CARD_BUNDLES FEATURE_RX_THUNKS
+FEATURE_MANUALLY_MANAGED_CARD_BUNDLES
 _LIBUNWIND_DISABLE_ZERO_COST_APIS=1 _LIBUNWIND_IS_NATIVE_ONLY _LIBUNWIND_IS_BAREMETAL
 """.split()
 includes = [obj, port, rt/"inc", rt, gc, gc/"env", shared, rt/"unix", rt/"amd64",
@@ -131,6 +132,17 @@ overlay("startup.cpp", [
 overlay("threadstore.cpp", [
     ("#ifdef FEATURE_HIJACK\n                if (!observeOnly)",
      "#if defined(FEATURE_HIJACK) && !defined(TARGET_OPENORBIS)\n                if (!observeOnly)")])
+# The finalizer normally starts asynchronously. Ensure it has installed TLS and
+# attached to the thread store before a short program can exit. At this point
+# GC initialization has not begun, so the manual completion event is unused.
+overlay("FinalizerHelpers.cpp", [
+    ("    g_pFinalizerThread = PTR_Thread(pThread);",
+     "    g_pFinalizerThread = PTR_Thread(pThread);\n    g_FinalizerDoneEvent.Set();"),
+    ("if (!PalStartFinalizerThread(FinalizerStart, (void*)g_FinalizerEvent.GetOSEvent()))\n        return false;",
+     "if (!PalStartFinalizerThread(FinalizerStart, (void*)g_FinalizerEvent.GetOSEvent()))\n"
+     "        return false;\n"
+     "    if (g_FinalizerDoneEvent.Wait(INFINITE, false) != WAIT_OBJECT_0) return false;\n"
+     "    g_FinalizerDoneEvent.Reset();")])
 overlay("main.cpp", [("    minipal_increase_descriptor_limit();",
                      "    // Orbis has a fixed descriptor limit.")])
 
