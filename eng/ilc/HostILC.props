@@ -1,0 +1,23 @@
+<Project>
+  <!-- Use the unmodified ILC projects with a local SDK, without building all
+       of runtime or restoring Arcade. Never use source-tree bin/obj folders. -->
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$(HostRoot)/obj/msbuild/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(HostRoot)/bin/$(MSBuildProjectName)/</BaseOutputPath>
+    <RuntimeBinDir>$(HostRoot)/bin/</RuntimeBinDir>
+    <LibrariesProjectRoot>$(RuntimeSource)/src/libraries/</LibrariesProjectRoot>
+    <CoreCLRArtifactsPath>$(HostRoot)/host/</CoreCLRArtifactsPath>
+    <HostLibSuffix>.dll</HostLibSuffix>
+    <NetCoreAppToolCurrent>net11.0</NetCoreAppToolCurrent>
+    <TargetArchitecture>x64</TargetArchitecture>
+    <DotNetBuildSourceOnly>true</DotNetBuildSourceOnly>
+    <LangVersion>preview</LangVersion>
+    <RunAnalyzers>false</RunAnalyzers>
+    <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>false</EnableAotAnalyzer>
+    <SatelliteResourceLanguages>en-US</SatelliteResourceLanguages>
+    <Version>11.0.1-openorbis</Version>
+    <InformationalVersion>$(Version)+$(RuntimeCommit)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+</Project>

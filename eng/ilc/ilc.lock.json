@@ -1,0 +1,15 @@
+{
+  "runtimeCommit": "81b3306e17ccc2f3f29c7ffa492fa03a46fca299",
+  "sdk": "11.0.101",
+  "commandLine": {
+    "id": "System.CommandLine",
+    "version": "3.0.1",
+    "sha256": "3BF0CD979824002AF03C9B81786CB67F1CB0D26360994E0DB155910FD9438F62"
+  },
+  "framework": {
+    "id": "Microsoft.NETCore.App.Runtime.NativeAOT.linux-x64",
+    "version": "11.0.1",
+    "sha256": "4CC85A7BFE6348717CBA9AEEDF640FF492A044A896F17B819308E74D7D321D54",
+    "dotnetCommit": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9"
+  }
+}

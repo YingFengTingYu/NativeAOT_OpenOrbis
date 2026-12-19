@@ -1,0 +1,13 @@
+<Project>
+  <!-- Arcade normally produces the strongly typed ILLink resources. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'ILCompiler.Compiler'">
+    <EmbeddedResource Update="$(RuntimeSource)/src/tools/illink/src/ILLink.Shared/SharedStrings.resx">
+      <StronglyTypedLanguage>C#</StronglyTypedLanguage>
+      <StronglyTypedNamespace>ILLink.Shared</StronglyTypedNamespace>
+      <StronglyTypedClassName>SharedStrings</StronglyTypedClassName>
+      <StronglyTypedFileName>$(IntermediateOutputPath)SharedStrings.cs</StronglyTypedFileName>
+      <ManifestResourceName>ILLink.Shared.SharedStrings</ManifestResourceName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>
+
