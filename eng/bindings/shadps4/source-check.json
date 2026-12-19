@@ -8,18 +8,517 @@
     "src/core/libraries/save_data/savedata_error.h": "c08c53e08b13e3ebc08dc180d12880925207534de79483ec16956ec29aaf87c3",
     "src/common/cstring.h": "28c833a4fcd37d9b0e6658fd8088a959b474cd8801527356affd0b06c5007e26",
     "src/core/libraries/keyboard/keyboard.cpp": "21a27332a3c7f771ab4624f1a9d00c1e9551ce20f0b88f45a154d412bfec6cf0",
+    "src/core/libraries/audio3d/audio3d.h": "e2d642fb6d17602de700af969193550de3524b7b87342cfd2f5b3fe529ee7f5d",
+    "src/core/libraries/audio3d/audio3d_openal.h": "87a3f5c84ca35a4ff2d667a0d6169ceae908cd4a526d289168694de7d079e32a",
+    "src/core/libraries/audio3d/audio3d.cpp": "071c4c2df105d7ec746b4d534c7c73457aa7feeb0d64734f33e86216c27f090d",
+    "src/core/libraries/audio3d/audio3d_openal.cpp": "150ff4b049cb5995a5771c977bf51b9a5446338216b44326b78b457273da6d2b",
+    "src/core/libraries/audio/audioin.cpp": "f79cf999213c09fae921e6fe50aba7fc0d0b8264d86bcf86aac6019a01c04385",
+    "src/core/libraries/system/commondialog.cpp": "85e5b97127dd29f81a8a664f671dac08cacee47aafb87a472da9b3d1e34bb468",
+    "src/core/libraries/system/commondialog.h": "5f584220b333973feb6f13f84dff597f5f83523ee2cae40d24a981564f03ae69",
+    "src/core/libraries/ime/error_dialog.cpp": "fa632f578d2482754daeb5917c39dcee0331142b932ba405c58e5910424cd866",
+    "src/core/libraries/gnmdriver/gnmdriver.cpp": "9c3da5c818b382cd88a864dc7e0f6d65f7295187c277a689bf853f6eff0e7cef",
+    "src/core/libraries/kernel/equeue.h": "580ab77f39181c77e5d573c446ea1f145dde66add7618cf45ff97834a79bb05b",
+    "src/core/libraries/network/http.h": "aafbf52549b180da018f9f71cdcceb268c4bb4419d18d9bbd9edc31218ea25d6",
+    "src/core/libraries/network/http.cpp": "0b4d783948c086d11610d8d7bbdd97bb389a8af70fdc55f650b33f560c12dd34",
     "src/core/libraries/keyboard/keyboard.h": "b46d033f91bdbce40f170ba6e252524d5ce5603eb4d2ddbcd0124b0cc3f360e9",
     "src/core/libraries/mouse/mouse.h": "6b5e86b5741a6d469453e3bf3e0037ba378a9b194278c0880ca7d201655dfdbe",
     "src/core/libraries/mouse/mouse.cpp": "c8e340a809ad4ee93ed22d51b58a545c9df2bc31bee1b650e5e75c2b75a98f9e",
+    "src/core/libraries/system/msgdialog.cpp": "885a5d7011facef255c4bdcb4677a8bd66d0e8c0e8220bdcbc54db734abb19cf",
+    "src/core/libraries/net/net_types.h": "b1b8c8d05170ad03764556a37d04493a822a619ec047cccb7205eeb8b34fb3d6",
+    "src/core/libraries/net/net.cpp": "f8e5bc66d18fa27c558723dc9c62fbbe5f980d899a460e8d6b4979a35811d413",
+    "src/core/libraries/rtc/rtc.h": "d8bbf6d28e1d4faed1ccb7d7148c825ce2c32f12138ead89f0911011da5cb721",
+    "src/core/libraries/rtc/rtc.cpp": "012d17b929e12284ebd8b47117c8e4e715af4ce7332bd7694fa5437b66787033",
     "src/core/libraries/save_data/savedata.cpp": "b9d621b545ca345af2644c2d88353e44827d9070673e13fe18f67d29caa85d81",
-    "src/core/libraries/save_data/savedata.h": "92f8f3d70b18854a23b5e4e07cb9354640faed8f55d0420fdadaf12a2d6bad38"
+    "src/core/libraries/save_data/savedata.h": "92f8f3d70b18854a23b5e4e07cb9354640faed8f55d0420fdadaf12a2d6bad38",
+    "src/core/libraries/save_data/dialog/savedatadialog.cpp": "ff0ab5256e910f0d9595778c36400aa7747e524197e8d4fbc0c33e733ddaf4f9",
+    "src/core/libraries/save_data/dialog/savedatadialog_ui.h": "fd4b42f1299ba6b926f24b8edc2e31277bc87c162372c65e4ba1c6583d933004"
   },
   "headers": {
+    "Audio3d": "6593f168cfc458c82904a95a1107abd3aaa47595550baee751a9cc3079a2a14b",
+    "AudioIn": "24595b9448ae011dfb64db32db19c5cfd45763e48f6d411147e26c82bc468cb8",
+    "CommonDialog": "815233acb9e07a9256e43471cde9a59dcaa701ef3eff05a8274af59ef139519e",
+    "ErrorDialog": "de52e795901b8c32478e292266f286d3d52dfa27844626edeed400cc431ed8ec",
+    "GnmDriver": "26d0f63fe8dcfeafe3f75bc34eaf4ee323316cbe442c289fad030b2d090d664c",
+    "Http": "41c57c39a76fbad1c9fc9a94cee541e1d6526bd37e32e625cb39110782aafc4c",
     "Keyboard": "bc87279abf07fe86a57edc5bf1618c1ca78ace3eef331c4f36c1e9cde9364c9d",
     "Mouse": "c34b028dcf143e04fcb8c2fad9d4e879d3218134b80e0a5c4bfcd2f213160341",
-    "SaveData": "1985f6656ccfb4861919e14180edefc99f65e0c461d8cd4e8e0f89cc2742fe12"
+    "MsgDialog": "1fea3c98eb433b1f918040b87e81af496945b8a4d6881842cb0966af93b56029",
+    "Net": "9998fa406df7eafa1d3d4439ce11cf7bcbc9e2bf2b86b139b5ae10b910b0cc59",
+    "Rtc": "49c7c6f4b6fdcac8a40a96a1294d996d99b20a1f9191708517eee9da4cc12787",
+    "SaveData": "1985f6656ccfb4861919e14180edefc99f65e0c461d8cd4e8e0f89cc2742fe12",
+    "SaveDataDialog": "c2ac47bb9b8f43c4f151ce409fc6ed618d7aa444988a067dec8bd5e49a90d518"
   },
   "functions": [
+    {
+      "symbol": "sceAudio3dBedWrite",
+      "source": "audio3d/audio3d.cpp",
+      "line": 241
+    },
+    {
+      "symbol": "sceAudio3dGetDefaultOpenParameters",
+      "source": "audio3d/audio3d.cpp",
+      "line": 318
+    },
+    {
+      "symbol": "sceAudio3dInitialize",
+      "source": "audio3d/audio3d.cpp",
+      "line": 349
+    },
+    {
+      "symbol": "sceAudio3dObjectReserve",
+      "source": "audio3d/audio3d.cpp",
+      "line": 372
+    },
+    {
+      "symbol": "sceAudio3dObjectSetAttributes",
+      "source": "audio3d/audio3d.cpp",
+      "line": 460
+    },
+    {
+      "symbol": "sceAudio3dObjectUnreserve",
+      "source": "audio3d/audio3d.cpp",
+      "line": 541
+    },
+    {
+      "symbol": "sceAudio3dPortAdvance",
+      "source": "audio3d/audio3d.cpp",
+      "line": 729
+    },
+    {
+      "symbol": "sceAudio3dPortClose",
+      "source": "audio3d/audio3d.cpp",
+      "line": 752
+    },
+    {
+      "symbol": "sceAudio3dPortCreate",
+      "source": "audio3d/audio3d.cpp",
+      "line": 793
+    },
+    {
+      "symbol": "sceAudio3dPortFlush",
+      "source": "audio3d/audio3d.cpp",
+      "line": 817
+    },
+    {
+      "symbol": "sceAudio3dPortGetAttributesSupported",
+      "source": "audio3d/audio3d.cpp",
+      "line": 887
+    },
+    {
+      "symbol": "sceAudio3dPortGetQueueLevel",
+      "source": "audio3d/audio3d.cpp",
+      "line": 930
+    },
+    {
+      "symbol": "sceAudio3dPortOpen",
+      "source": "audio3d/audio3d.cpp",
+      "line": 970
+    },
+    {
+      "symbol": "sceAudio3dPortPush",
+      "source": "audio3d/audio3d.cpp",
+      "line": 1114
+    },
+    {
+      "symbol": "sceAudio3dTerminate",
+      "source": "audio3d/audio3d.cpp",
+      "line": 1259
+    },
+    {
+      "symbol": "sceAudioInClose",
+      "source": "audio/audioin.cpp",
+      "line": 162
+    },
+    {
+      "symbol": "sceAudioInGetSilentState",
+      "source": "audio/audioin.cpp",
+      "line": 227
+    },
+    {
+      "symbol": "sceAudioInHqOpen",
+      "source": "audio/audioin.cpp",
+      "line": 151
+    },
+    {
+      "symbol": "sceAudioInInput",
+      "source": "audio/audioin.cpp",
+      "line": 193
+    },
+    {
+      "symbol": "sceAudioInOpen",
+      "source": "audio/audioin.cpp",
+      "line": 58
+    },
+    {
+      "symbol": "sceCommonDialogInitialize",
+      "source": "system/commondialog.cpp",
+      "line": 89
+    },
+    {
+      "symbol": "sceCommonDialogIsUsed",
+      "source": "system/commondialog.cpp",
+      "line": 99
+    },
+    {
+      "symbol": "sceErrorDialogClose",
+      "source": "ime/error_dialog.cpp",
+      "line": 125
+    },
+    {
+      "symbol": "sceErrorDialogGetStatus",
+      "source": "ime/error_dialog.cpp",
+      "line": 134
+    },
+    {
+      "symbol": "sceErrorDialogInitialize",
+      "source": "ime/error_dialog.cpp",
+      "line": 139
+    },
+    {
+      "symbol": "sceErrorDialogTerminate",
+      "source": "ime/error_dialog.cpp",
+      "line": 177
+    },
+    {
+      "symbol": "sceErrorDialogUpdateStatus",
+      "source": "ime/error_dialog.cpp",
+      "line": 189
+    },
+    {
+      "symbol": "sceGnmAddEqEvent",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 127
+    },
+    {
+      "symbol": "sceGnmDeleteEqEvent",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 282
+    },
+    {
+      "symbol": "sceGnmDispatchDirect",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 384
+    },
+    {
+      "symbol": "sceGnmDispatchIndirect",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 401
+    },
+    {
+      "symbol": "sceGnmDispatchIndirectOnMec",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 417
+    },
+    {
+      "symbol": "sceGnmDispatchInitDefaultHardwareState",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 429
+    },
+    {
+      "symbol": "sceGnmDrawIndex",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 463
+    },
+    {
+      "symbol": "sceGnmDrawIndexIndirect",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 498
+    },
+    {
+      "symbol": "sceGnmDrawIndexIndirectMulti",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 559
+    },
+    {
+      "symbol": "sceGnmDrawIndexOffset",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 594
+    },
+    {
+      "symbol": "sceGnmDrawIndirect",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 611
+    },
+    {
+      "symbol": "sceGnmDrawIndirectMulti",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 669
+    },
+    {
+      "symbol": "sceGnmDrawInitDefaultHardwareState",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 695
+    },
+    {
+      "symbol": "sceGnmDrawInitDefaultHardwareState175",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 720
+    },
+    {
+      "symbol": "sceGnmDrawInitDefaultHardwareState200",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 738
+    },
+    {
+      "symbol": "sceGnmDrawInitToDefaultContextState",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 810
+    },
+    {
+      "symbol": "sceGnmInsertPopMarker",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 1097
+    },
+    {
+      "symbol": "sceGnmInsertPushColorMarker",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 1109
+    },
+    {
+      "symbol": "sceGnmInsertPushMarker",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 1132
+    },
+    {
+      "symbol": "sceGnmInsertSetMarker",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 1158
+    },
+    {
+      "symbol": "sceGnmInsertWaitFlipDone",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 1185
+    },
+    {
+      "symbol": "sceGnmResetVgtControl",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 1488
+    },
+    {
+      "symbol": "sceGnmSetCsShader",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 1553
+    },
+    {
+      "symbol": "sceGnmSetCsShaderWithModifier",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 1580
+    },
+    {
+      "symbol": "sceGnmSetEmbeddedPsShader",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 1613
+    },
+    {
+      "symbol": "sceGnmSetEsShader",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 1734
+    },
+    {
+      "symbol": "sceGnmSetGsRingSizes",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 1765
+    },
+    {
+      "symbol": "sceGnmSetGsShader",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 1784
+    },
+    {
+      "symbol": "sceGnmSetHsShader",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 1812
+    },
+    {
+      "symbol": "sceGnmSetLsShader",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 1842
+    },
+    {
+      "symbol": "sceGnmSetVgtControl",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 1995
+    },
+    {
+      "symbol": "sceGnmUpdateGsShader",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 2510
+    },
+    {
+      "symbol": "sceGnmUpdateHsShader",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 2541
+    },
+    {
+      "symbol": "sceGnmUpdatePsShader",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 2574
+    },
+    {
+      "symbol": "sceGnmUpdatePsShader350",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 2617
+    },
+    {
+      "symbol": "sceGnmUpdateVsShader",
+      "source": "gnmdriver/gnmdriver.cpp",
+      "line": 2662
+    },
+    {
+      "symbol": "sceHttpAbortRequestForce",
+      "source": "network/http.cpp",
+      "line": 2551
+    },
+    {
+      "symbol": "sceHttpAbortWaitRequest",
+      "source": "network/http.cpp",
+      "line": 2415
+    },
+    {
+      "symbol": "sceHttpCreateEpoll",
+      "source": "network/http.cpp",
+      "line": 2287
+    },
+    {
+      "symbol": "sceHttpDestroyEpoll",
+      "source": "network/http.cpp",
+      "line": 2311
+    },
+    {
+      "symbol": "sceHttpGetAcceptEncodingGZIPEnabled",
+      "source": "network/http.cpp",
+      "line": 2232
+    },
+    {
+      "symbol": "sceHttpGetEpoll",
+      "source": "network/http.cpp",
+      "line": 2344
+    },
+    {
+      "symbol": "sceHttpParseResponseHeader",
+      "source": "network/http.cpp",
+      "line": 3383
+    },
+    {
+      "symbol": "sceHttpParseStatusLine",
+      "source": "network/http.cpp",
+      "line": 3264
+    },
+    {
+      "symbol": "sceHttpReadData",
+      "source": "network/http.cpp",
+      "line": 2490
+    },
+    {
+      "symbol": "sceHttpRedirectCacheFlush",
+      "source": "network/http.cpp",
+      "line": 1662
+    },
+    {
+      "symbol": "sceHttpRemoveRequestHeader",
+      "source": "network/http.cpp",
+      "line": 2881
+    },
+    {
+      "symbol": "sceHttpSetAcceptEncodingGZIPEnabled",
+      "source": "network/http.cpp",
+      "line": 2266
+    },
+    {
+      "symbol": "sceHttpSetAutoRedirect",
+      "source": "network/http.cpp",
+      "line": 2957
+    },
+    {
+      "symbol": "sceHttpSetDefaultAcceptEncodingGZIPEnabled",
+      "source": "network/http.cpp",
+      "line": 2253
+    },
+    {
+      "symbol": "sceHttpSetEpoll",
+      "source": "network/http.cpp",
+      "line": 2371
+    },
+    {
+      "symbol": "sceHttpSetInflateGZIPEnabled",
+      "source": "network/http.cpp",
+      "line": 2817
+    },
+    {
+      "symbol": "sceHttpSetNonblock",
+      "source": "network/http.cpp",
+      "line": 2459
+    },
+    {
+      "symbol": "sceHttpSetRecvBlockSize",
+      "source": "network/http.cpp",
+      "line": 2186
+    },
+    {
+      "symbol": "sceHttpSetRecvTimeOut",
+      "source": "network/http.cpp",
+      "line": 3034
+    },
+    {
+      "symbol": "sceHttpSetResolveRetry",
+      "source": "network/http.cpp",
+      "line": 2978
+    },
+    {
+      "symbol": "sceHttpSetResponseHeaderMaxSize",
+      "source": "network/http.cpp",
+      "line": 2689
+    },
+    {
+      "symbol": "sceHttpTryGetNonblock",
+      "source": "network/http.cpp",
+      "line": 2477
+    },
+    {
+      "symbol": "sceHttpTrySetNonblock",
+      "source": "network/http.cpp",
+      "line": 2482
+    },
+    {
+      "symbol": "sceHttpUnsetEpoll",
+      "source": "network/http.cpp",
+      "line": 2397
+    },
+    {
+      "symbol": "sceHttpUriBuild",
+      "source": "network/http.cpp",
+      "line": 3507
+    },
+    {
+      "symbol": "sceHttpUriEscape",
+      "source": "network/http.cpp",
+      "line": 3630
+    },
+    {
+      "symbol": "sceHttpUriMerge",
+      "source": "network/http.cpp",
+      "line": 3690
+    },
+    {
+      "symbol": "sceHttpUriParse",
+      "source": "network/http.cpp",
+      "line": 3790
+    },
+    {
+      "symbol": "sceHttpUriSweepPath",
+      "source": "network/http.cpp",
+      "line": 4169
+    },
+    {
+      "symbol": "sceHttpUriUnescape",
+      "source": "network/http.cpp",
+      "line": 4242
+    },
+    {
+      "symbol": "sceHttpWaitRequest",
+      "source": "network/http.cpp",
+      "line": 2044
+    },
     {
       "symbol": "sceKeyboardReadState",
       "source": "keyboard/keyboard.cpp",
@@ -46,6 +545,276 @@
       "line": 110
     },
     {
+      "symbol": "sceMsgDialogGetStatus",
+      "source": "system/msgdialog.cpp",
+      "line": 46
+    },
+    {
+      "symbol": "sceNetEpollAbort",
+      "source": "net/net.cpp",
+      "line": 1142
+    },
+    {
+      "symbol": "sceNetEpollControl",
+      "source": "net/net.cpp",
+      "line": 1153
+    },
+    {
+      "symbol": "sceNetEpollCreate",
+      "source": "net/net.cpp",
+      "line": 1205
+    },
+    {
+      "symbol": "sceNetEpollDestroy",
+      "source": "net/net.cpp",
+      "line": 1217
+    },
+    {
+      "symbol": "sceNetEpollWait",
+      "source": "net/net.cpp",
+      "line": 1248
+    },
+    {
+      "symbol": "sceNetErrnoLoc",
+      "source": "net/net.cpp",
+      "line": 1261
+    },
+    {
+      "symbol": "sceNetEtherNtostr",
+      "source": "net/net.cpp",
+      "line": 1265
+    },
+    {
+      "symbol": "sceNetEtherStrton",
+      "source": "net/net.cpp",
+      "line": 1277
+    },
+    {
+      "symbol": "sceNetGetMemoryPoolStats",
+      "source": "net/net.cpp",
+      "line": 1440
+    },
+    {
+      "symbol": "sceNetGetSystemTime",
+      "source": "net/net.cpp",
+      "line": 1749
+    },
+    {
+      "symbol": "sceNetInetNtop",
+      "source": "net/net.cpp",
+      "line": 1767
+    },
+    {
+      "symbol": "sceNetInetPtonEx",
+      "source": "net/net.cpp",
+      "line": 1802
+    },
+    {
+      "symbol": "sceNetInit",
+      "source": "net/net.cpp",
+      "line": 1825
+    },
+    {
+      "symbol": "sceNetPoolDestroy",
+      "source": "net/net.cpp",
+      "line": 1935
+    },
+    {
+      "symbol": "sceNetResolverGetError",
+      "source": "net/net.cpp",
+      "line": 2140
+    },
+    {
+      "symbol": "sceNetResolverStartAton",
+      "source": "net/net.cpp",
+      "line": 2149
+    },
+    {
+      "symbol": "sceNetResolverStartNtoaMultipleRecords",
+      "source": "net/net.cpp",
+      "line": 2178
+    },
+    {
+      "symbol": "sceNetResolverStartNtoaMultipleRecordsEx",
+      "source": "net/net.cpp",
+      "line": 2190
+    },
+    {
+      "symbol": "sceNetUsleep",
+      "source": "net/net.cpp",
+      "line": 2791
+    },
+    {
+      "symbol": "sceRtcCheckValid",
+      "source": "rtc/rtc.cpp",
+      "line": 16
+    },
+    {
+      "symbol": "sceRtcCompareTick",
+      "source": "rtc/rtc.cpp",
+      "line": 55
+    },
+    {
+      "symbol": "sceRtcConvertLocalTimeToUtc",
+      "source": "rtc/rtc.cpp",
+      "line": 69
+    },
+    {
+      "symbol": "sceRtcConvertUtcToLocalTime",
+      "source": "rtc/rtc.cpp",
+      "line": 89
+    },
+    {
+      "symbol": "sceRtcFormatRFC2822",
+      "source": "rtc/rtc.cpp",
+      "line": 107
+    },
+    {
+      "symbol": "sceRtcFormatRFC2822LocalTime",
+      "source": "rtc/rtc.cpp",
+      "line": 258
+    },
+    {
+      "symbol": "sceRtcFormatRFC3339",
+      "source": "rtc/rtc.cpp",
+      "line": 268
+    },
+    {
+      "symbol": "sceRtcFormatRFC3339LocalTime",
+      "source": "rtc/rtc.cpp",
+      "line": 274
+    },
+    {
+      "symbol": "sceRtcGetCurrentClock",
+      "source": "rtc/rtc.cpp",
+      "line": 408
+    },
+    {
+      "symbol": "sceRtcGetCurrentClockLocalTime",
+      "source": "rtc/rtc.cpp",
+      "line": 428
+    },
+    {
+      "symbol": "sceRtcGetCurrentTick",
+      "source": "rtc/rtc.cpp",
+      "line": 508
+    },
+    {
+      "symbol": "sceRtcGetDayOfWeek",
+      "source": "rtc/rtc.cpp",
+      "line": 524
+    },
+    {
+      "symbol": "sceRtcGetDaysInMonth",
+      "source": "rtc/rtc.cpp",
+      "line": 561
+    },
+    {
+      "symbol": "sceRtcGetDosTime",
+      "source": "rtc/rtc.cpp",
+      "line": 578
+    },
+    {
+      "symbol": "sceRtcGetTick",
+      "source": "rtc/rtc.cpp",
+      "line": 599
+    },
+    {
+      "symbol": "sceRtcGetTickResolution",
+      "source": "rtc/rtc.cpp",
+      "line": 634
+    },
+    {
+      "symbol": "sceRtcGetTime_t",
+      "source": "rtc/rtc.cpp",
+      "line": 640
+    },
+    {
+      "symbol": "sceRtcGetWin32FileTime",
+      "source": "rtc/rtc.cpp",
+      "line": 663
+    },
+    {
+      "symbol": "sceRtcIsLeapYear",
+      "source": "rtc/rtc.cpp",
+      "line": 690
+    },
+    {
+      "symbol": "sceRtcParseDateTime",
+      "source": "rtc/rtc.cpp",
+      "line": 742
+    },
+    {
+      "symbol": "sceRtcParseRFC3339",
+      "source": "rtc/rtc.cpp",
+      "line": 795
+    },
+    {
+      "symbol": "sceRtcSetDosTime",
+      "source": "rtc/rtc.cpp",
+      "line": 913
+    },
+    {
+      "symbol": "sceRtcSetTick",
+      "source": "rtc/rtc.cpp",
+      "line": 932
+    },
+    {
+      "symbol": "sceRtcSetTime_t",
+      "source": "rtc/rtc.cpp",
+      "line": 981
+    },
+    {
+      "symbol": "sceRtcSetWin32FileTime",
+      "source": "rtc/rtc.cpp",
+      "line": 1009
+    },
+    {
+      "symbol": "sceRtcTickAddDays",
+      "source": "rtc/rtc.cpp",
+      "line": 1025
+    },
+    {
+      "symbol": "sceRtcTickAddHours",
+      "source": "rtc/rtc.cpp",
+      "line": 1036
+    },
+    {
+      "symbol": "sceRtcTickAddMicroseconds",
+      "source": "rtc/rtc.cpp",
+      "line": 1047
+    },
+    {
+      "symbol": "sceRtcTickAddMinutes",
+      "source": "rtc/rtc.cpp",
+      "line": 1059
+    },
+    {
+      "symbol": "sceRtcTickAddMonths",
+      "source": "rtc/rtc.cpp",
+      "line": 1070
+    },
+    {
+      "symbol": "sceRtcTickAddSeconds",
+      "source": "rtc/rtc.cpp",
+      "line": 1123
+    },
+    {
+      "symbol": "sceRtcTickAddTicks",
+      "source": "rtc/rtc.cpp",
+      "line": 1134
+    },
+    {
+      "symbol": "sceRtcTickAddWeeks",
+      "source": "rtc/rtc.cpp",
+      "line": 1145
+    },
+    {
+      "symbol": "sceRtcTickAddYears",
+      "source": "rtc/rtc.cpp",
+      "line": 1156
+    },
+    {
       "symbol": "sceSaveDataGetMountInfo",
       "source": "save_data/savedata.cpp",
       "line": 1023
@@ -69,9 +838,64 @@
       "symbol": "sceSaveDataUmountWithBackup",
       "source": "save_data/savedata.cpp",
       "line": 1758
+    },
+    {
+      "symbol": "sceSaveDataDialogClose",
+      "source": "save_data/dialog/savedatadialog.cpp",
+      "line": 24
+    },
+    {
+      "symbol": "sceSaveDataDialogGetStatus",
+      "source": "save_data/dialog/savedatadialog.cpp",
+      "line": 46
+    },
+    {
+      "symbol": "sceSaveDataDialogInitialize",
+      "source": "save_data/dialog/savedatadialog.cpp",
+      "line": 51
+    },
+    {
+      "symbol": "sceSaveDataDialogProgressBarInc",
+      "source": "save_data/dialog/savedatadialog.cpp",
+      "line": 91
+    },
+    {
+      "symbol": "sceSaveDataDialogProgressBarSetValue",
+      "source": "save_data/dialog/savedatadialog.cpp",
+      "line": 107
+    },
+    {
+      "symbol": "sceSaveDataDialogTerminate",
+      "source": "save_data/dialog/savedatadialog.cpp",
+      "line": 123
+    },
+    {
+      "symbol": "sceSaveDataDialogUpdateStatus",
+      "source": "save_data/dialog/savedatadialog.cpp",
+      "line": 137
     }
   ],
   "layouts": [
+    {
+      "type": "OrbisAudio3dOpenParameters",
+      "source": "audio3d/audio3d.h",
+      "fields": 8
+    },
+    {
+      "type": "OrbisAudio3dAttribute",
+      "source": "audio3d/audio3d.h",
+      "fields": 3
+    },
+    {
+      "type": "OrbisHttpUriElement",
+      "source": "network/http.h",
+      "fields": 10
+    },
+    {
+      "type": "OrbisHttpNBEvent",
+      "source": "network/http.h",
+      "fields": 4
+    },
     {
       "type": "OrbisKeyboardData",
       "source": "keyboard/keyboard.h",
@@ -86,6 +910,56 @@
       "type": "OrbisMouseData",
       "source": "mouse/mouse.h",
       "fields": 8
+    },
+    {
+      "type": "OrbisNetEtherAddr",
+      "source": "net/net_types.h",
+      "fields": 1
+    },
+    {
+      "type": "OrbisNetInAddr",
+      "source": "net/net_types.h",
+      "fields": 1
+    },
+    {
+      "type": "OrbisNetEpollData",
+      "source": "net/net_types.h",
+      "fields": 4
+    },
+    {
+      "type": "OrbisNetEpollEvent",
+      "source": "net/net_types.h",
+      "fields": 4
+    },
+    {
+      "type": "OrbisNetMemoryPoolStats",
+      "source": "net/net_types.h",
+      "fields": 4
+    },
+    {
+      "type": "OrbisNetAddrUnion",
+      "source": "net/net_types.h",
+      "fields": 2
+    },
+    {
+      "type": "OrbisNetResolverAddr",
+      "source": "net/net_types.h",
+      "fields": 3
+    },
+    {
+      "type": "OrbisNetResolverInfo",
+      "source": "net/net_types.h",
+      "fields": 4
+    },
+    {
+      "type": "OrbisRtcTick",
+      "source": "rtc/rtc.h",
+      "fields": 1
+    },
+    {
+      "type": "OrbisRtcDateTime",
+      "source": "rtc/rtc.h",
+      "fields": 7
     },
     {
       "type": "OrbisSaveDataDirName",

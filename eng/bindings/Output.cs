@@ -9,8 +9,11 @@ sealed class Output(Module module, List<Method> methods)
     public int Count => defs.Count(d => !d.Incomplete);
     public int Fields => defs.Sum(d => d.Fields.Count + d.Bits.Count);
     public bool NeedsBitLayout => defs.Any(d => d.Bits.Count != 0);
-    bool Shared(Definition d) => module.Emulator && module.Name == "SaveData" &&
-        d.Name is "OrbisSaveDataDirName" or "OrbisSaveDataMountPoint";
+    bool Shared(Definition d) => module.Emulator && module.Name switch {
+        "SaveData" => d.Name is "OrbisSaveDataDirName" or "OrbisSaveDataMountPoint",
+        "Net" => d.Name is "OrbisNetInAddr" or "OrbisNetEtherAddr",
+        _ => false
+    };
     string Aliases => string.Join('\n', defs.Where(Shared).Select(d =>
         $"using {d.Name} = OpenOrbis.{module.Class}.{d.Name};"));
     static bool IsBuffer(Member f) => f.Count > 0 && f.Type.Cs is

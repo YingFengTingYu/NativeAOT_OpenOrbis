@@ -22,13 +22,46 @@ SDL = "d5af35e3fbb5bb6555ed00e69740d52af2a4e877"
 SCANCODES = "9bf52ccfdff797034c492fc480dd9143c478c99afd2adf6d12e6440c47f33977"
 BASE = "src/core/libraries/"
 IMPLEMENTATIONS = {
+    "Audio3d": "audio3d/audio3d.cpp",
+    "AudioIn": "audio/audioin.cpp",
+    "CommonDialog": "system/commondialog.cpp",
+    "ErrorDialog": "ime/error_dialog.cpp",
+    "GnmDriver": "gnmdriver/gnmdriver.cpp",
+    "Http": "network/http.cpp",
     "Keyboard": "keyboard/keyboard.cpp",
     "Mouse": "mouse/mouse.cpp",
+    "MsgDialog": "system/msgdialog.cpp",
+    "Net": "net/net.cpp",
+    "Rtc": "rtc/rtc.cpp",
     "SaveData": "save_data/savedata.cpp",
+    "SaveDataDialog": "save_data/dialog/savedatadialog.cpp",
 }
 # Each item gives the defining source, type and fields. The left side of
 # a=b is our C projection, the right side is the spelling in the source.
 RECORDS = {
+    "Audio3d": [
+        ("audio3d/audio3d.h", "OrbisAudio3dOpenParameters",
+         "size_this granularity rate max_objects queue_depth buffer_mode padding=_pad num_beds"),
+        ("audio3d/audio3d.h", "OrbisAudio3dAttribute", "attribute_id value value_size"),
+    ],
+    "Http": [
+        ("network/http.h", "OrbisHttpUriElement", "opaque scheme username password hostname path query fragment port reserved"),
+        ("network/http.h", "OrbisHttpNBEvent", "events eventDetail id userArg"),
+    ],
+    "Net": [
+        ("net/net_types.h", "OrbisNetEtherAddr", "data"),
+        ("net/net_types.h", "OrbisNetInAddr", "s_addr=inaddr_addr"),
+        ("net/net_types.h", "OrbisNetEpollData", "ptr data_u32 fd data_u64"),
+        ("net/net_types.h", "OrbisNetEpollEvent", "events pad ident data"),
+        ("net/net_types.h", "OrbisNetMemoryPoolStats", "pool_size max_inuse_size current_inuse_size reserved"),
+        ("net/net_types.h", "OrbisNetAddrUnion", "addr addr6"),
+        ("net/net_types.h", "OrbisNetResolverAddr", "u af pad"),
+        ("net/net_types.h", "OrbisNetResolverInfo", "addrs records recordsv4 pad"),
+    ],
+    "Rtc": [
+        ("rtc/rtc.h", "OrbisRtcTick", "tick"),
+        ("rtc/rtc.h", "OrbisRtcDateTime", "year month day hour minute second microsecond"),
+    ],
     "Keyboard": [
         ("keyboard/keyboard.h", "OrbisKeyboardData",
          "timestamp reserved=padding unk1 nkeys locks mods keycodes"),
@@ -112,6 +145,12 @@ using Common::CString;
         if module == "Mouse":
             require("enum class MouseOpenBehaviour : u8" in self.library("mouse/mouse.h"), "mouse behavior")
             lines.append("using MouseOpenBehaviour = u8;")
+        if module == "Audio3d":
+            for name in ("OrbisAudio3dRate", "OrbisAudio3dBufferMode", "OrbisAudio3dAttributeId",
+                         "OrbisAudio3dFormat", "OrbisAudio3dBlocking"):
+                for h in ("audio3d/audio3d.h", "audio3d/audio3d_openal.h"):
+                    require(f"enum class {name} : u32" in self.library(h), name)
+                lines.append(f"using {name} = u32;")
         if module == "SaveData":
             impl = self.library(IMPLEMENTATIONS[module])
             for name in ("OrbisSaveDataMountMode", "OrbisSaveDataMountStatus"):
@@ -126,6 +165,8 @@ using Common::CString;
         for path, name, fields in RECORDS.get(module, []):
             text = self.library(path)
             match = one(rf"^(?:struct|union) {name} \{{[^{{}}]*^\}};", text, name)
+            if module == "Audio3d":
+                require(match[0] in self.library("audio3d/audio3d_openal.h"), "different OpenAL layout " + name)
             lines.append(match[0])
             c, ref = "::" + name, "Reference::" + name
             assertions.append(f"static_assert(sizeof({c}) == sizeof({ref}) && alignof({c}) == alignof({ref}));")
@@ -142,12 +183,43 @@ using Common::CString;
         source = self.library(path)
         lib = "libkernel" if module == "libkernel" else "libSce" + module
         lines = ["namespace Signatures {"]
+        if module == "GnmDriver":
+            require("using VAddr = uintptr_t;" in self.read("src/common/types.h"), "GPU address")
+            require("using OrbisKernelEqueue = s64;" in self.library("kernel/equeue.h"), "event queue")
+            lines.extend(["using VAddr = uintptr_t;", "using OrbisKernelEqueue = s64;"])
+        if module == "Audio3d":
+            lines.extend(f"using Reference::OrbisAudio3d{x};" for x in ("AttributeId", "Format", "Blocking"))
+            for name in ("OrbisAudio3dObjectId", "OrbisAudio3dPortId"):
+                alias = f"using {name} = u32;"
+                for h in ("audio3d/audio3d.h", "audio3d/audio3d_openal.h"):
+                    require(alias in self.library(h), name)
+                lines.append(alias)
+        if module.endswith("Dialog"):
+            common = self.library("system/commondialog.h")
+            for name in ("Error", "Status"):
+                require(f"enum class {name} : u32" in common, name)
+            lines.extend(["using Error = int32_t;", "using Status = u32;"])
+        if module == "SaveDataDialog":
+            name = "OrbisSaveDataDialogProgressBarTarget"
+            require(f"enum class {name} : u32" in self.library("save_data/dialog/savedatadialog_ui.h"), name)
+            lines.append(f"using {name} = u32;")
+        if module == "Net":
+            require("using OrbisNetId = s32;" in self.library("net/net_types.h"), "net IDs")
+            lines.append("using OrbisNetId = s32;")
+        if module == "Http":
+            require("using OrbisHttpEpollHandle = void*;" in self.library("network/http.h"), "HTTP event queue")
+            lines.append("using OrbisHttpEpollHandle = void*;")
         assertions = []
         for symbol in symbols:
             require(re.fullmatch(r"sce\w+", symbol), symbol)
             impl = one(rf"^([A-Za-z_][\w :*<>]*) PS4_SYSV_ABI {symbol}\(([^{{}};]*)\)\s*\{{", source, symbol)
             one(rf'LIB_FUNCTION\("[^"]+",\s*"{lib}",\s*\d+,\s*"{lib}",\s*{symbol}\s*\);', source, symbol)
             result, args = impl.groups()
+            if module == "Audio3d":
+                second = self.library("audio3d/audio3d_openal.cpp")
+                other = one(rf"^([A-Za-z_][\w :*<>]*) PS4_SYSV_ABI {symbol}\(([^{{}};]*)\)\s*\{{", second, symbol)
+                require(" ".join(impl[0].split()) == " ".join(other[0].split()), "different OpenAL declaration " + symbol)
+                one(rf'LIB_FUNCTION\("[^"]+",\s*"{lib}",\s*\d+,\s*"{lib}",\s*{symbol}\s*\);', second, symbol)
             if module == "SaveData" and result == "Error":
                 # Preserve the complete 32-bit error code. The C surface returns
                 # its signed representation, following OpenOrbis SaveData.h.
