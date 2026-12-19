@@ -1,0 +1,91 @@
+#requires -Version 7.3
+[CmdletBinding()]
+param([string]$Toolchain = $env:OO_PS4_TOOLCHAIN,
+      [string]$Out = "$PSScriptRoot/obj/audit-fixtures")
+
+# These deliberately incompatible images are inputs for the static scanner only.
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+$env:OO_PS4_TOOLCHAIN = (Resolve-Path $Toolchain).Path
+$lib = "$env:OO_PS4_TOOLCHAIN/lib"
+$Out = (New-Item -ItemType Directory -Force $Out).FullName
+dotnet build "$PSScriptRoot/OrbisAudit.csproj" -c Release -p:RestoreLockedMode=true
+$auditor = "$PSScriptRoot/bin/Release/net11.0/OrbisAudit.dll"
+
+function Build-Fixture([string]$Code, [int]$Required = 0) {
+    @"
+.text
+.globl main
+.type main,@function
+main:
+    leaq message(%rip), %rdi
+    jmp puts@PLT
+.size main, .-main
+.section __managedcode,"ax",@progbits
+.type test_entry,@function
+test_entry:
+    $Code
+    retq
+.size test_entry, .-test_entry
+.type constant_in_text,@object
+constant_in_text:
+    .byte 0xc5,0xfd,0xfe,0xc0
+.size constant_in_text, .-constant_in_text
+.section .rodata,"a"
+message: .asciz "static test only"
+.globl g_requiredCpuFeatures
+.type g_requiredCpuFeatures,@object
+g_requiredCpuFeatures: .long $Required
+.size g_requiredCpuFeatures, 4
+"@ | Set-Content fixture.S -Encoding ascii
+    clang --target=x86_64-ps4-elf -march=x86-64-v2 -fPIC -c fixture.S -o fixture.o
+    ld.lld @link "-Map=fixture.map" -o fixture.elf
+    & "$env:OO_PS4_TOOLCHAIN/bin/windows/create-fself.exe" "-in=fixture.elf" "-out=fixture.oelf" --eboot ./eboot.bin --paid 0x3800000000000011 | Out-Null
+}
+
+function Assert-Audit([string]$Case, [string]$Match, [string]$Raw='fixture.elf', [string]$Orbis='fixture.oelf',
+                      [string]$Self='eboot.bin', [string]$Map='fixture.map') {
+    $PSNativeCommandUseErrorActionPreference = $false
+    $log = & dotnet $auditor $Raw $Orbis $Self --map $Map 2>&1 | Out-String
+    $exit = $LASTEXITCODE
+    $expected = if ($Match.StartsWith('PASS')) { 0 } else { 1 }
+    if ($exit -ne $expected -or $log -notmatch $Match) { throw "$Case expected '$Match', exit $exit$([Environment]::NewLine)$log" }
+    Write-Host "ok $Case exit=$exit"
+}
+
+Push-Location $Out
+try {
+    $link = @('-m', 'elf_x86_64', '-pie', '--script', "$env:OO_PS4_TOOLCHAIN/link.x", '--eh-frame-hdr', '-L', $lib,
+              'fixture.o', '-lc', '-lkernel', "$lib/crt1.o", "$lib/crti.o", "$lib/crtn.o")
+    Build-Fixture "vaddps %ymm0,%ymm1,%ymm2; andn %eax,%ebx,%ecx; vcvtph2ps %xmm1,%xmm2"
+    Assert-Audit 'Jaguar AVX/BMI1/F16C plus AVX2 byte pattern in a data symbol' 'PASS OpenOrbis'
+    ld.lld @link '--dynamic-linker=/lib64/ld-linux-x86-64.so.2' -o loader.elf
+    Assert-Audit 'Linux interpreter' 'unexpected PT_INTERP' -Raw loader.elf
+    '.text' | Set-Content empty.S -Encoding ascii
+    clang --target=x86_64-ps4-elf -c empty.S -o empty.o
+    ld.lld -m elf_x86_64 -shared --soname libc.so.6 -o fake.so empty.o
+    ld.lld @link --no-as-needed fake.so -o foreign.elf
+    Assert-Audit 'Linux DT_NEEDED' 'unexpected DT_NEEDED libc\.so\.6' -Raw foreign.elf
+    (Get-Content fixture.map -Raw).Replace("$lib/libc.a", '/usr/lib/libc.a') | Set-Content foreign.map
+    Assert-Audit 'foreign static C library' 'non-OpenOrbis C runtime input' -Map foreign.map
+    $text = [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes("$Out/fixture.oelf"))
+    [IO.File]::WriteAllBytes("$Out/bad.oelf", [Text.Encoding]::Latin1.GetBytes($text.Replace('libkernel.prx','libbadxxx.prx')))
+    Assert-Audit 'SCE import string' 'missing OpenOrbis stub|unexpected import' -Orbis bad.oelf
+    $bytes = [IO.File]::ReadAllBytes("$Out/eboot.bin")
+    $offset = [BitConverter]::ToInt64($bytes, 0x48) + 32
+    $bytes[$offset] = $bytes[$offset] -bxor 1
+    [IO.File]::WriteAllBytes("$Out/bad.bin", $bytes)
+    Assert-Audit 'modified SELF code' 'SELF segment 0 differs' -Self bad.bin
+    Build-Fixture 'vpaddd %ymm1,%ymm1,%ymm1'
+    Assert-Audit 'AVX2' 'FORBIDDEN AVX2'
+    Build-Fixture 'vfmadd132ps %xmm1,%xmm2,%xmm3'
+    Assert-Audit 'FMA' 'FORBIDDEN FMA'
+    Build-Fixture 'bzhi %eax,%ecx,%edx'
+    Assert-Audit 'BMI2' 'FORBIDDEN BMI2'
+    Build-Fixture 'vmovaps %zmm1,%zmm2'
+    Assert-Audit 'AVX512' 'FORBIDDEN AVX512F'
+    Build-Fixture 'jmp 1f; vpaddd %ymm1,%ymm1,%ymm1; 1: nop'
+    Assert-Audit 'unconfirmed code or data requires review' 'REVIEW AVX2'
+    Build-Fixture 'nop' 2
+    Assert-Audit 'ILC required mask' 'ILC requires non-Jaguar CPU features'
+} finally { Pop-Location }
