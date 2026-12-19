@@ -1,0 +1,1 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] FINALIZER wait=0 tls=1 delay_us=2000 named_wait=1 prewarm=0 ready=0 exit=0

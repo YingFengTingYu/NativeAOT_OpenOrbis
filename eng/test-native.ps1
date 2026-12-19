@@ -9,6 +9,7 @@ $Runtime = (Resolve-Path -LiteralPath $Runtime).Path
 $Out = (New-Item -ItemType Directory -Force $Out).FullName
 $tests = [ordered]@{
     control = 'NATIVE PASS exit=0'
+    bss = 'BSS PASS exit=0'
     tls = 'TLS PASS exit=0'
     mutex = 'MUTEX recursive PASS exit=0'
     'constructors-stock' = 'CTOR sequence=0'

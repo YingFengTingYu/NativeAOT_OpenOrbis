@@ -49,6 +49,20 @@ try {
     try { $owned = $gate.WaitOne([TimeSpan]::FromHours(1)) }
     catch [Threading.AbandonedMutexException] { $owned = $true }
     if (!$owned) { throw 'Timed out waiting for the emulator test slot.' }
+    # The pinned SDL binary calls CreateFileMapping2(SEC_COMMIT) for 8448 MiB
+    # before loading the image. Build processes can briefly consume this budget.
+    $until = [DateTime]::UtcNow.AddSeconds(45)
+    while ($IsWindows) {
+        try { $mem = Get-CimInstance Win32_PerfRawData_PerfOS_Memory -ErrorAction Stop }
+        catch { break } # Performance counters may be disabled.
+        $free = [long]$mem.CommitLimit - [long]$mem.CommittedBytes
+        if (!$mem -or $free -ge 9GB) { break }
+        if ([DateTime]::UtcNow -ge $until) {
+            Write-Warning "Only $([int]($free/1MB)) MiB of commit available. shadPS4 may fail before guest startup."
+            break
+        }
+        Start-Sleep -Milliseconds 750
+    }
     $process = [Diagnostics.Process]::Start($startInfo)
     try {
         $stdout = $process.StandardOutput.ReadToEndAsync()

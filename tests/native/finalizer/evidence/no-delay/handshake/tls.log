@@ -1,0 +1,14 @@
+0000000000000020 <local_state>:
+      20: 55                           	pushq	%rbp
+      21: 48 89 e5                     	movq	%rsp, %rbp
+      24: 66 66 66 64 48 8b 04 25 00 00 00 00  	movq	%fs:0x0, %rax
+      30: 48 8d 80 10 fe ff ff         	leaq	-0x1f0(%rax), %rax
+      37: 5d                           	popq	%rbp
+      38: c3                           	retq
+     1b3: e8 68 fe ff ff               	callq	0x20 <local_state>
+     1b8: 48 8b 90 e0 01 00 00         	movq	0x1e0(%rax), %rdx
+     1bf: 48 c7 80 e0 01 00 00 48 00 00 00     	movq	$0x48, 0x1e0(%rax)
+     1ca: 48 8b 80 e0 01 00 00         	movq	0x1e0(%rax), %rax
+     1d1: 48 83 f0 48                  	xorq	$0x48, %rax
+     1d5: 31 c9                        	xorl	%ecx, %ecx
+     1d7: 48 09 d0                     	orq	%rdx, %rax

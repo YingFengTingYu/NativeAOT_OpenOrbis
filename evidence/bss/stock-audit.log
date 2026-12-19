@@ -1,0 +1,4 @@
+RAW sha256=4807d602ad09841c1477b535a977e8eca18d160fd499672e5471b53299d3170f entry=0x3380 interp=none needed=libkernel.so
+OELF sha256=0a02bf1183721958f42d0d090132e4373ae67977a2fe014f1cb5815ad9b655bd entry=0x3380 interp=/libexec/ld-elf.so.1 needed=libkernel.prx
+SCE modules=libkernel imports=libkernel
+FAIL OELF mapping ends at 0x20000 before end of .bss [0x18000,0x20670)

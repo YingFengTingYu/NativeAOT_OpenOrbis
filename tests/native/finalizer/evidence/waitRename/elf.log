@@ -1,0 +1,3 @@
+  Machine:                           Advanced Micro Devices X86-64
+  TLS            0x00c350 0x0000000000008350 0x0000000000008350 0x000000 0x0001f0 R   0x10
+  0x0000000000000001 (NEEDED)       Shared library: [libkernel.so]

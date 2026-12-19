@@ -1,7 +1,7 @@
 #requires -Version 7.3
 [CmdletBinding()]
 param(
-    [ValidateSet('control','mutex','tls','constructors','vm','vm-stress')]
+    [ValidateSet('control','bss','mutex','tls','constructors','vm','vm-stress')]
     [string]$Probe = 'control',
     [string]$Out = "$PSScriptRoot/../artifacts/$Probe",
     [string]$Toolchain = $env:OO_PS4_TOOLCHAIN,
@@ -16,14 +16,14 @@ $root = "$PSScriptRoot/.."
 $flags = @('--target=x86_64-ps4-elf', '-march=x86-64-v2', '-fPIC', '-O2', '-Wall', '-Wextra',
            '-isysroot', $Toolchain, '-isystem', "$Toolchain/include", "-I$root/native")
 $link = "$Toolchain/link.x"
+if ($Probe -in 'bss','constructors' -and !$StockScript) {
+    . "$PSScriptRoot/orbis-linker.ps1"
+    $link = "$Out/orbis.x"
+    Write-OrbisLinkerScript $Toolchain $link
+}
 $objects = @("$Out/$Probe.o")
 if ($Probe -in 'tls', 'constructors') {
     clang++ @flags -std=c++17 -fno-exceptions -nostdinc++ -isystem "$Toolchain/include/c++/v1" -c "$root/tests/native/$Probe.cpp" -o $objects[0]
-    if ($Probe -eq 'constructors' -and !$StockScript) {
-        . "$PSScriptRoot/orbis-linker.ps1"
-        $link = "$Out/orbis.x"
-        Write-OrbisLinkerScript $Toolchain $link
-    }
 } else {
     clang @flags -std=c11 -c "$root/tests/native/$Probe.c" -o $objects[0]
     if ($Probe -like 'vm*') {
