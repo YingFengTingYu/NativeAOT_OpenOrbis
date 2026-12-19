@@ -1,0 +1,12 @@
+{
+  "test": "StorageProbe",
+  "module": "plugins/storage.prx",
+  "nativeAndPackagedModuleSha256": "a24ef787049feeb0b17244843424a00a25c8ef0fd5eae163e848a92a3a7078f6",
+  "guestExitCodes": {
+    "native": 0,
+    "unlink": 40,
+    "managed": 0
+  },
+  "emulator": "v.0.21.0",
+  "hardware": "unverified"
+}

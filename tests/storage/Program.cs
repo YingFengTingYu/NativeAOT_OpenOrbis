@@ -147,6 +147,26 @@ internal static class Program
         File.WriteAllText(file, "data");
         string second = Path.GetTempFileName();
         if (file == second || File.ReadAllText(file) != "data") throw new Exception("Temporary file overwritten");
+        string copy = Path.Combine(dir.FullName, "copy.bin");
+        File.Copy(file, copy);
+        try
+        {
+            File.Move(copy, second);
+            throw new Exception("Move overwrote an existing file without permission");
+        }
+        catch (IOException) when (File.Exists(copy) && new FileInfo(second).Length == 0) { }
+        File.Move(copy, second, overwrite: true);
+        if (File.Exists(copy) || File.ReadAllText(second) != "data") throw new Exception("File move failed");
+        Console.WriteLine("STORAGE C# copy, no-overwrite and explicit replace PASS");
+        try
+        {
+            File.Delete(second);
+            throw new Exception("Unexpected unlink success on the pinned Windows emulator");
+        }
+        catch (IOException e) when (e.HResult == 5 && File.ReadAllText(second) == "data")
+        {
+            Console.WriteLine("STORAGE C# delete rejected retained file with EIO");
+        }
         Environment.SetEnvironmentVariable("TMPDIR", dir.FullName);
         try
         {

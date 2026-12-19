@@ -1,0 +1,19 @@
+{
+  "titleId": "DNET12392",
+  "contentId": "IV0000-DNET12392_00-C8551D12CA7B9675",
+  "version": "01.00",
+  "titles": {
+    "TITLE": "StorageProbe"
+  },
+  "files": [
+    "eboot.bin",
+    "sce_sys/param.sfo",
+    "sce_sys/icon0.png",
+    "plugins/invalid.prx",
+    "plugins/storage.prx"
+  ],
+  "ebootSha256": "f3a902cd0f92135ace6c122b04d360ef896bc97b0a901f2b4da53c8cbf09d613",
+  "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
+  "pkgSha256": "efef63eb7401b34de23c1429d549e55303c375a39533df3c04031b7d87ed4355",
+  "checks": 28
+}

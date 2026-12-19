@@ -1,0 +1,7 @@
+{
+  "cycles": 32,
+  "regionBytes": 32768,
+  "allocations": 32,
+  "releases": 32,
+  "releasedAddressesMatch": true
+}

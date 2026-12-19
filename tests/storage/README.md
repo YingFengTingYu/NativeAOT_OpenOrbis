@@ -1,6 +1,23 @@
 # 应用内 PRX 与存储
 
-在 Windows x64 上使用已安装的独立 SDK，运行 `./tests/storage/test.ps1 -Sdk $Sdk`。脚本先构建一个只有加法函数的 OpenOrbis 自制库和一个 C 对照程序，再从 `dotnet new openorbis` 创建独立项目，执行 `dotnet publish`，校验 PKG 并用 shadPS4 启动解出的程序。脚本核对两边使用的 PRX 文件哈希及加载日志，并对托管主程序执行 ELF 审计。模块对象文件另做指令检查。
+在 Windows x64 上安装带模拟器的独立 SDK，并把 `$Sdk` 设为其安装目录。从仓库根目录运行以下 PowerShell 命令。两个输出目录均需是新路径。
+
+```powershell
+./tests/storage/test.ps1 -Sdk $Sdk -Out ./artifacts/storage-test
+./tests/storage/collect.ps1 -Out ./artifacts/storage-test -Destination ./artifacts/storage-evidence
+```
+
+脚本先构建一个只有加法函数的 OpenOrbis 自制库和两个 C 对照程序，再从 `dotnet new openorbis` 创建独立项目，执行 `dotnet publish`，校验 PKG 并用 shadPS4 启动解出的程序。脚本核对两边使用的 PRX 文件哈希及加载日志，并对托管主程序执行 ELF 审计。模块对象文件另做指令检查。
+
+下面的数据出自独立 SDK `11.0.1-preview.3` 和 Windows 版 shadPS4 `v.0.21.0`。所有项目均为真机未验证。
+
+| 验收项 | 模拟器结果 | 证据 |
+| --- | --- | --- |
+| C 对照 | 已跑，退出 0。检查动态导出、排他创建、时间戳、文件共享视图和直接内存别名 | [日志](../../evidence/storage/native/guest.log) |
+| C# 模板发布的 PKG | 已跑，退出 0。检查 PRX、文件复制、移动时的覆盖规则、临时目录、时间戳和映射生命周期 | [日志](../../evidence/storage/managed/guest.log) · [ELF 审计](../../evidence/storage/managed/audit.log) · [32 轮分配和释放](../../evidence/storage/managed/reuse.json) |
+| 文件删除负例 | 已跑，退出 40。打开与关闭状态下的 `sceKernelUnlink`、POSIX `unlink` 和 C `remove` 都返回成功，但路径仍在。C# `File.Delete` 抛出 `IOException`，错误为 `EIO` | [原生日志](../../evidence/storage/unlink/guest.log) · [退出码](../../evidence/storage/unlink/result.json) |
+
+预期退出 40 表示复现了指定版本的模拟器缺陷。若更新模拟器后删除成功，需要重新核对原生对照与托管断言。[导出脚本](collect.ps1) 会核对程序、包和模块的哈希，只保存测试摘要。构建和模拟器目录可在导出后清理。
 
 ## 临时目录和文件时间戳
 

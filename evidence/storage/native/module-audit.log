@@ -1,0 +1,3 @@
+OBJECT sha256=873468f4761b0864a0e9e22e81a15c2d8fd992d7eb051c7e73d0ea718fbd3768 (pre-link diagnostics only)
+ISA sections=.text codeBytes=9 decoded=5 linearOnly=0 fs0Loads=0 invalid=0 forbidden=0 review=0
+FEATURES INTEL386=1 X64=4

@@ -1,0 +1,12 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C# PRX NativeLibrary + DllImport = 42, invalid requests rejected
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C# copy, no-overwrite and explicit replace PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C# delete rejected retained file with EIO
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C# temporary directory, unique files and custom TMPDIR PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C# last access and last write by path and SafeFileHandle PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C# unaligned read-only view, EOF and cursor PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C# shared file, deferred close, readback and private snapshot PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C# anonymous aliases, snapshot and GC PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C# read-only zeroes and short file boundaries PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C# memory reuse begin
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C# 32 memory map reuse cycles PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C# PASS exit=0

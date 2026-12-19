@@ -1,0 +1,8 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C PRX storage_add = 42, missing symbol rejected, stop requested
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C exclusive file and directory creation PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C utimes path access=1700000000 modified=1700000020
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C futimes fd access=1700000060 modified=1700000080
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C read-only map at 16384, kernel cursor 16384
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C shared file aliases and readback PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C direct memory aliases and view lifetime PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] STORAGE C PASS exit=0

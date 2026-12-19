@@ -29,8 +29,14 @@ try {
     clang @flags -c "$PSScriptRoot/control.c" -o control.o
     ld.lld @link -o control.elf control.o -lc -lkernel "$lib/crt1.o" "$lib/crti.o" "$lib/crtn.o"
     & "$tool/bin/windows/create-fself.exe" "-in=control.elf" "-out=control.oelf" --eboot "eboot.bin" --paid 0x3800000000000011
+    [void](New-Item -ItemType Directory -Path unlink)
+    clang @flags -c "$PSScriptRoot/unlink.c" -o unlink/unlink.o
+    ld.lld @link -o unlink/unlink.elf unlink/unlink.o -lc -lkernel "$lib/crt1.o" "$lib/crti.o" "$lib/crtn.o"
+    & "$tool/bin/windows/create-fself.exe" "-in=unlink/unlink.elf" "-out=unlink/unlink.oelf" --eboot "unlink/eboot.bin" --paid 0x3800000000000011
 } finally { Pop-Location }
 & $runner "$native/eboot.bin" -Output "$Out/logs/native" -Expect 'STORAGE C PASS exit=0'
+# Pinned shadPS4 for Windows acknowledges these requests but leaves the files.
+& $runner "$native/unlink/eboot.bin" -Output "$Out/logs/unlink" -ExpectedExitCode 40 -Expect 'UNLINK FAIL all four calls retained the file exit=40'
 $app = "$Out/StorageProbe"
 dotnet new openorbis -n StorageProbe -o $app
 Copy-Item -LiteralPath "$PSScriptRoot/Program.cs" -Destination $app -Force
@@ -50,6 +56,7 @@ $object = "$app/obj/Release/net11.0-openorbis/openorbis"
 if (!(Select-String -LiteralPath "$object/audit.log" -SimpleMatch 'PASS OpenOrbis')) { throw 'No ELF audit.' }
 if (Select-String -LiteralPath "$object/audit.log" -SimpleMatch 'storage.prx') { throw 'PRX was linked statically.' }
 $auditor = (dotnet msbuild $file -getProperty:OpenOrbisSdkRoot).Trim()
+Write-Host "Using $auditor"
 dotnet "$auditor/audit/OrbisAudit.dll" --object "$native/module.o" | Tee-Object -FilePath "$Out/module-audit.log"
 # The Unix MemoryMappedFile implementation creates a GUID for anonymous
 # memory. Supply host entropy only to this locally built, trusted test.
