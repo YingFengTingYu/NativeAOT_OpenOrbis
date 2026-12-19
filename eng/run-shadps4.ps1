@@ -1,0 +1,94 @@
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory, Position=0)] [string] $Eboot,
+    [string] $Output = (Join-Path (Get-Location) ('artifacts\shadps4\' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))),
+    [string] $Emulator = $env:SHADPS4,
+    [string[]] $Expect = @(),
+    [int] $ExpectedExitCode = 0,
+    [ValidateRange(1,3600)] [int] $TimeoutSeconds = 45,
+    [switch] $Readback
+)
+$ErrorActionPreference = 'Stop'
+$lock = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'shadps4.lock.json') -Raw | ConvertFrom-Json
+if (!$Emulator) { $Emulator = Join-Path (Split-Path $PSScriptRoot) 'shadps4\shadPS4.exe' }
+$Emulator = (Resolve-Path -LiteralPath $Emulator).Path
+$Eboot = (Resolve-Path -LiteralPath $Eboot).Path
+if ((Get-FileHash -LiteralPath $Emulator).Hash -ne $lock.exeSha256) {
+    throw "Expected the pinned Windows shadPS4 $($lock.version). Run install-shadps4.ps1."
+}
+$imageHash = (Get-FileHash -LiteralPath $Eboot).Hash
+# A new working directory both isolates shadPS4's portable profile and precludes stale logs.
+if ((Test-Path -LiteralPath $Output) -and (Get-ChildItem -LiteralPath $Output -Force)) {
+    throw "Please choose an empty -Output directory: $Output"
+}
+$Output = [IO.Directory]::CreateDirectory($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)).FullName
+$user = Join-Path $Output 'user'
+foreach ($subdir in 'savedata', 'inputs', 'trophy') {
+    [void][IO.Directory]::CreateDirectory((Join-Path $user "home\1000\$subdir"))
+}
+$config = @{
+    Log = @{ sync = $true; skip_duplicate = $false; flush_level = 'info'; separate = $false }
+}
+if ($Readback) { $config.GPU = @{ readbacks_mode = 2; readback_linear_images_enabled = $true } }
+$utf8 = [Text.UTF8Encoding]::new($false)
+[IO.File]::WriteAllText((Join-Path $user 'config.json'), ($config | ConvertTo-Json), $utf8)
+$startInfo = [Diagnostics.ProcessStartInfo]::new()
+$startInfo.FileName = $Emulator
+$startInfo.Arguments = '-g "' + $Eboot + '" --ignore-game-patch -f false'
+$startInfo.WorkingDirectory = $Output
+$startInfo.UseShellExecute = $false
+$startInfo.CreateNoWindow = $true
+$startInfo.WindowStyle = 'Hidden'
+$startInfo.RedirectStandardOutput = $true
+$startInfo.RedirectStandardError = $true
+$process = [Diagnostics.Process]::Start($startInfo)
+try {
+    $stdout = $process.StandardOutput.ReadToEndAsync()
+    $stderr = $process.StandardError.ReadToEndAsync()
+    $timedOut = !$process.WaitForExit($TimeoutSeconds * 1000)
+    if ($timedOut) {
+        $process.Kill()
+        $process.WaitForExit()
+    }
+    $hostCode = $process.ExitCode
+    [IO.File]::WriteAllText((Join-Path $Output 'stdout.log'), $stdout.Result, $utf8)
+    [IO.File]::WriteAllText((Join-Path $Output 'stderr.log'), $stderr.Result, $utf8)
+}
+finally { $process.Dispose() }
+
+$path = Join-Path $user 'log\shad_log.txt'
+$log = if (Test-Path -LiteralPath $path) { [IO.File]::ReadAllText($path) } else { '' }
+$tty = @([regex]::Matches($log, '(?m)^\[Tty\] [^\r\n]+') | ForEach-Object { $_.Value })
+[IO.File]::WriteAllLines((Join-Path $Output 'guest.log'), [string[]]$tty, $utf8)
+$tty | Write-Host
+# This build's libkernel exit(int) logs an assertion and calls int3 (STATUS_BREAKPOINT).
+# Match the specific source location and require the following line to contain the status.
+$exitPattern = '(?m)^\[Debug\] <Critical> \([^\r\n]*\) process\.cpp:326 exit: Unreachable code!\r?\nExiting with status code (-?\d+)\r?$'
+$exits = [regex]::Matches($log, $exitPattern)
+$guestCode = if ($exits.Count -eq 1) { [int]$exits[0].Groups[1].Value } else { $null }
+$unexpected = [regex]::Matches([regex]::Replace($log, $exitPattern, ''), '(?m)^\[[^\r\n]+\] <Critical> ').Count
+$missing = @($Expect | Where-Object { !([string]::Join("`n", $tty)).Contains($_) })
+$hostHex = '0x{0:X8}' -f $hostCode
+$passed = !$timedOut -and $hostHex -eq '0x80000003' -and $guestCode -eq $ExpectedExitCode -and !$unexpected -and !$missing.Count
+$result = [ordered]@{
+    emulator = $lock.version
+    commit = $lock.commit
+    emulatorSha256 = $lock.exeSha256
+    image = [IO.Path]::GetFileName($Eboot)
+    imageSha256 = $imageHash.ToLowerInvariant()
+    readback = [bool]$Readback
+    timeoutSeconds = $TimeoutSeconds
+    timedOut = $timedOut
+    hostExitCode = $hostCode
+    hostExitHex = $hostHex
+    guestExitCode = $guestCode
+    expectedGuestExitCode = $ExpectedExitCode
+    unexpectedCritical = $unexpected
+    expectedMarkers = @($Expect)
+    missingMarkers = $missing
+    passed = $passed
+}
+[IO.File]::WriteAllText((Join-Path $Output 'result.json'), ($result | ConvertTo-Json), $utf8)
+Write-Host "shadPS4 $hostHex, guest exit '$guestCode', timeout $timedOut, unexpected critical $unexpected"
+Write-Host "Logs: $Output"
+if (!$passed) { throw "shadPS4 run failed. Missing markers: $($missing -join ', ')" }

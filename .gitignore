@@ -1,0 +1,8 @@
+/artifacts/
+/.tools/
+**/bin/
+**/obj/
+*.user
+*.bak
+.vs/
+__pycache__/

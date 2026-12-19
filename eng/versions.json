@@ -1,0 +1,17 @@
+{
+  "runtime": "81b3306e17ccc2f3f29c7ffa492fa03a46fca299",
+  "sdk": "11.0.101",
+  "openorbis": {
+    "version": "v0.5.4",
+    "commit": "b458dfd9d2f5c40aa249b127c9b9b4488afdc686",
+    "url": "https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz",
+    "sha256": "3c7cd5bb593ca74fa1c13fd59f3938dc0fc07985167f7275063019e63abe4526",
+    "path": "OpenOrbis/PS4Toolchain"
+  },
+  "llvm": {
+    "version": "18.1.8",
+    "url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20240619/llvm-mingw-20240619-ucrt-x86_64.zip",
+    "sha256": "810703594a7e3eea03385b5329c7ea3bd65f5e496b44cf1b68c17ff436d265e7",
+    "path": "llvm-mingw-20240619-ucrt-x86_64/bin"
+  }
+}
