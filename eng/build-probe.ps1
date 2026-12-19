@@ -1,7 +1,7 @@
 #requires -Version 7.3
 [CmdletBinding()]
 param(
-    [ValidateSet('control','bss','mutex','tls','constructors','vm','vm-stress')]
+    [ValidateSet('control','generated','bss','mutex','tls','constructors','vm','vm-stress')]
     [string]$Probe = 'control',
     [string]$Out = "$PSScriptRoot/../artifacts/$Probe",
     [string]$Toolchain = $env:OO_PS4_TOOLCHAIN,
@@ -31,7 +31,9 @@ if ($Probe -in 'tls', 'constructors') {
         $objects += "$Out/backing.o"
     }
 }
-ld.lld -m elf_x86_64 -pie --script $link --eh-frame-hdr -L $lib "-Map=$Out/$Probe.map" -o "$Out/$Probe.elf" @objects -lc -lkernel "$lib/crt1.o" "$lib/crti.o" "$lib/crtn.o"
+$modules = @()
+if ($Probe -eq 'generated') { $modules += '-lSceGnmDriver' }
+ld.lld -m elf_x86_64 -pie --script $link --eh-frame-hdr -L $lib "-Map=$Out/$Probe.map" -o "$Out/$Probe.elf" @objects @modules -lc -lkernel "$lib/crt1.o" "$lib/crti.o" "$lib/crtn.o"
 Push-Location $Out
 try {
     & "$Toolchain/bin/windows/create-fself.exe" "-in=$Probe.elf" "-out=$Probe.oelf" --eboot "./eboot.bin" --paid 0x3800000000000011

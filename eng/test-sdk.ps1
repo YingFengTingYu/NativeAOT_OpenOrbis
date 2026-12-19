@@ -13,6 +13,7 @@ $Sdk = (Resolve-Path -LiteralPath $Sdk).Path
 $Out = (New-Item -ItemType Directory -Force $Out).FullName
 $cases = [ordered]@{
     HelloPS4 = @('Hello from HelloPS4!', 'openorbis-x64', '16384 byte pages')
+    GeneratedProbe = @('GENERATED kernel clock advanced','GENERATED gnm words=','GENERATED C# PASS exit=0')
     OneModule = @('SYSTEM SERVICE overlaid=', 'ONE MODULE PASS exit=0')
     BindingsProbe = @('BINDINGS UserService initial user is signed in','BINDINGS Pad connected=1',
         'BINDINGS SystemService language=', 'BINDINGS VideoOut resolution=1280x720',

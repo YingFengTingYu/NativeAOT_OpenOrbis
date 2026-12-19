@@ -29,6 +29,12 @@ foreach ($dir in 'eng','ilc','audit','bindings','framework/native','framework/li
 Copy-Item "$repo/Sdk" -Recurse -Destination $pack
 Copy-Item "$Artifacts/bindings/lib/OpenOrbis.Bindings.dll","$Artifacts/bindings/lib/OpenOrbis.Bindings.xml" "$pack/bindings"
 Copy-Item "$Artifacts/bindings/modules.json","$Artifacts/bindings/coverage.csv" "$pack/bindings"
+# Audit the staged DLL itself. A stale generated source can add imports which
+# aren't present in the current coverage or linker map.
+$bin = Split-Path (Get-Command clang.exe -CommandType Application | Select-Object -First 1).Source
+python -B "$PSScriptRoot/bindings-audit/audit.py" --assembly "$pack/bindings/OpenOrbis.Bindings.dll" `
+    --coverage "$pack/bindings/coverage.csv" --modules "$pack/bindings/modules.json" --out "$stage/bindings-audit" --llvm-bin $bin
+Copy-Item "$stage/bindings-audit/coverage.md","$stage/bindings-audit/imports.csv","$stage/bindings-audit/report.json" "$pack/bindings"
 Copy-Item "$PSScriptRoot/compile.ps1","$PSScriptRoot/check-toolchain.ps1","$PSScriptRoot/link.ps1","$PSScriptRoot/orbis-linker.ps1","$PSScriptRoot/versions.json","$PSScriptRoot/ilc/ilc.lock.json" "$pack/eng"
 Copy-Item "$ilc/bin/ilc/*.dll","$ilc/bin/ilc/ilc.exe","$ilc/bin/ilc/ilc.*.json" "$pack/ilc"
 Copy-Item "$auditor/bin/Release/net11.0/*.dll","$auditor/bin/Release/net11.0/*.json" "$pack/audit"

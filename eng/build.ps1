@@ -33,13 +33,26 @@ if ($Test) {
     & "$PSScriptRoot/../tools/OrbisAudit/Test-OrbisAudit.ps1" -Out "$Artifacts/tests/audit"
 }
 # Build the target archive before entering the Windows host's VS developer shell.
-& "$PSScriptRoot/build-bindings.ps1" -Out "$Artifacts/bindings"
+$bindings = "$Artifacts/bindings"
+$bin = Split-Path (Get-Command clang.exe -CommandType Application | Select-Object -First 1).Source
+& "$PSScriptRoot/bindings/generate.ps1" -Output "$Artifacts/generated" -Jobs ([Math]::Min($Jobs, 16))
+& "$PSScriptRoot/build-bindings.ps1" -Out $bindings -Generated "$Artifacts/generated"
+if ($Test) {
+    python -B "$PSScriptRoot/bindings-audit/selftest.py" --out "$Artifacts/tests/binding-checks" --llvm-bin $bin
+}
 python "$PSScriptRoot/build-runtime.py" --runtime $Runtime --out "$Artifacts/native" --jobs $Jobs
 & "$PSScriptRoot/ilc/build-ilc.ps1" -Runtime $Runtime -Output "$Artifacts/ilc" -Jobs $Jobs
 & "$PSScriptRoot/pack.ps1" -Runtime $Runtime -Artifacts $Artifacts
 if ($Test) {
     & "$Artifacts/kit/install.ps1" -Root "$Artifacts/test-cli" -ToolchainCache $ToolchainCache -WithEmulator
     & "$PSScriptRoot/test-sdk.ps1" -Sdk "$Artifacts/test-cli" -Out "$Artifacts/tests/sdk"
+    $gnm = @("$Artifacts/tests/native/logs/generated/guest.log", "$Artifacts/tests/sdk/logs/GeneratedProbe/guest.log") |
+        ForEach-Object {
+            $line = Select-String -LiteralPath $_ -Pattern 'GENERATED gnm words=\d+ first=[0-9a-f]{8}'
+            if (@($line).Count -ne 1) { throw "Missing GNM command stream fingerprint in $_" }
+            $line.Matches.Value
+        }
+    if ($gnm[0] -cne $gnm[1]) { throw "Native and managed GNM command results differ: $gnm" }
     & "$PSScriptRoot/../tests/bindings/test-abi.ps1" -Out "$Artifacts/tests/abi"
     & "$PSScriptRoot/test-rejections.ps1" -Sdk "$Artifacts/test-cli" -Out "$Artifacts/tests/rejections"
 }
