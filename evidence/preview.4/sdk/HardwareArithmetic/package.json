@@ -1,0 +1,17 @@
+{
+  "titleId": "DNET21246",
+  "contentId": "IV0000-DNET21246_00-3E4B9807A69F0937",
+  "version": "01.00",
+  "titles": {
+    "TITLE": "HardwareArithmetic"
+  },
+  "files": [
+    "eboot.bin",
+    "sce_sys/param.sfo",
+    "sce_sys/icon0.png"
+  ],
+  "ebootSha256": "f5a2cbd88d5b12a77821d2da3d0fe1686271ce86e987cbd0ca452b05db755466",
+  "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
+  "pkgSha256": "6dfd7acc636100aa19212ae479612f30ccf3426b0cd9d913e120a840f052cfbe",
+  "checks": 28
+}

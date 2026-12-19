@@ -30,7 +30,7 @@ def reject(path, change, expected):
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2] / "evidence/bindings"
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sdk-evidence", type=Path, default=root.parent / "preview.3")
+    parser.add_argument("--sdk-evidence", type=Path, default=root.parent / "preview.4")
     sdk = parser.parse_args().sdk_evidence
     summarize.collect(root, sdk, check=True)
     reject("devices/managed/assembly.json", lambda r: r.update(assemblySha256="bad"), "different SDK")

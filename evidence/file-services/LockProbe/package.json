@@ -10,8 +10,8 @@
     "sce_sys/param.sfo",
     "sce_sys/icon0.png"
   ],
-  "ebootSha256": "d448e2c2d0313db6b24fd8579706a7114a6860882347ff388e849f0bced6d8c7",
+  "ebootSha256": "94d8f132de0b2cce3969c0cf8547358ad4566b3fabe3b4564762a3fa745d93d8",
   "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
-  "pkgSha256": "a70f96cdcdfcd3fa82d5d59ce5232437ce3fe7f04ff02aa60d10d721196d996c",
+  "pkgSha256": "46c63a167c2931b61cb1b6b8669b0d54df3a433c53f960400cd56f7031c11da0",
   "checks": 28
 }

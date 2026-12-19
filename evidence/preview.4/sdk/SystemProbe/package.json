@@ -1,0 +1,17 @@
+{
+  "titleId": "DNET18254",
+  "contentId": "IV0000-DNET18254_00-2E95CFE89CFF0D1E",
+  "version": "01.00",
+  "titles": {
+    "TITLE": "SystemProbe"
+  },
+  "files": [
+    "eboot.bin",
+    "sce_sys/param.sfo",
+    "sce_sys/icon0.png"
+  ],
+  "ebootSha256": "71d35252a208ae8e9ee890bd30c03745ac1d5f7663f985b524b2d6c3ca00f625",
+  "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
+  "pkgSha256": "c92a754ba740cd638c368fcc2979c799090729efb6a5b9877f80e0f71e5f805f",
+  "checks": 28
+}

@@ -1,0 +1,9 @@
+{
+  "kernel": [
+    "sceKernelGetProcessTime",
+    "sceKernelUsleep"
+  ],
+  "SceGnmDriver": [
+    "sceGnmDrawInitDefaultHardwareState350"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "emulator": "v.0.21.0",
+  "commit": "11557f2eb60b3b00712c8887c30852de7615d6df",
+  "emulatorSha256": "a2ed2e18ec5998d23b72a627815f42575c6cb40402e61b2be4641c3a638a4324",
+  "image": "eboot.bin",
+  "imageSha256": "2bdaf4f433a45353370d6a8014eecc96f2f290b99cfa0d362d18fec24b3dce97",
+  "readback": false,
+  "gameArguments": [],
+  "timeoutSeconds": 45,
+  "timedOut": false,
+  "hostExitCode": -2147483645,
+  "hostExitHex": "0x80000003",
+  "guestExitCode": 0,
+  "expectedGuestExitCode": 0,
+  "unexpectedCritical": 0,
+  "expectedMarkers": [
+    "BINDINGS UserService initial user is signed in",
+    "BINDINGS Pad connected=1",
+    "BINDINGS SystemService language=",
+    "BINDINGS VideoOut resolution=1280x720",
+    "BINDINGS AudioOut silent frames=512",
+    "BINDINGS PASS exit=0"
+  ],
+  "missingMarkers": [],
+  "passed": true,
+  "packageSha256": "d21d3fa203cdf0188bcef840f4266ab80cf9b9ea06d956247963a31c92b6fe62"
+}

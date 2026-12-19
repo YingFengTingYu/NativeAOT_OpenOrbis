@@ -1,5 +1,5 @@
 {
-  "assemblySha256": "32a7939183419391b1355d0969595e17e6e5a5044450f4876fbffbfe5a0b15aa",
+  "assemblySha256": "8725aab7de9c5b0ba86b7610a1d98c8981a0ec30ab33c91de090e90992fc07f9",
   "coverageSha256": "139a22302c77cd08e44c9212f0e9ab0d16fed95707418380fa18b3051d427946",
   "commit": "11557f2eb60b3b00712c8887c30852de7615d6df",
   "probes": {
@@ -9,8 +9,8 @@
     "Services": 39
   },
   "emulatorSha256": "a2ed2e18ec5998d23b72a627815f42575c6cb40402e61b2be4641c3a638a4324",
-  "sdk": "11.0.1-preview.3",
-  "sdkPackageSha256": "96a3536bb78dbfe29c4f1777745fc2c98fe4fd5f9a551133f80ef0e31a5fcc12",
+  "sdk": "11.0.1-preview.4",
+  "sdkPackageSha256": "f26a47c7c4ae9f1ccbafc49be7e34070f82f8abc1aeb92fe7c7cf5034eb74728",
   "unique": {
     "called": 62,
     "called-emulator-placeholder": 11,

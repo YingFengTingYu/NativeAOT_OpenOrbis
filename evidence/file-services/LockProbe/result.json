@@ -3,7 +3,7 @@
   "commit": "11557f2eb60b3b00712c8887c30852de7615d6df",
   "emulatorSha256": "a2ed2e18ec5998d23b72a627815f42575c6cb40402e61b2be4641c3a638a4324",
   "image": "eboot.bin",
-  "imageSha256": "d448e2c2d0313db6b24fd8579706a7114a6860882347ff388e849f0bced6d8c7",
+  "imageSha256": "94d8f132de0b2cce3969c0cf8547358ad4566b3fabe3b4564762a3fa745d93d8",
   "readback": false,
   "gameArguments": [],
   "timeoutSeconds": 45,
@@ -18,5 +18,5 @@
   ],
   "missingMarkers": [],
   "passed": true,
-  "packageSha256": "a70f96cdcdfcd3fa82d5d59ce5232437ce3fe7f04ff02aa60d10d721196d996c"
+  "packageSha256": "46c63a167c2931b61cb1b6b8669b0d54df3a433c53f960400cd56f7031c11da0"
 }

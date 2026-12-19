@@ -1,11 +1,11 @@
-RAW sha256=6c8a56049cfe9c71e470441319dd17734ba08007a6cdaef7c8f85eb9f6ee9746 entry=0x47530 interp=none needed=libSceAudio3d.so,libSceCommonDialog.so,libSceErrorDialog.so,libSceGnmDriver.so,libSceHttp.so,libSceImeDialog.so,libSceMsgDialog.so,libSceNet.so,libSceRtc.so,libSceSaveDataDialog.so,libSceSystemService.so,libSceRandom.so,libkernel.so
-OELF sha256=2105eaa59cc56482b4e3fa4e257508813ab5ceaa15204cd1f06ca1df4c69b2e2 entry=0x47530 interp=/libexec/ld-elf.so.1 needed=libkernel.prx,libSceCommonDialog.prx,libSceErrorDialog.prx,libSceGnmDriver.prx,libSceHttp.prx,libSceImeDialog.prx,libSceMsgDialog.prx,libSceNet.prx,libSceRtc.prx,libSceSaveDataDialog.prx,libSceSystemService.prx,libSceRandom.prx,libSceAudio3d.prx
+RAW sha256=bc6136cb6c24021296a74be00a51509a660e6fdc7070c3b3f0b9b6c9f4e11672 entry=0x47540 interp=none needed=libSceAudio3d.so,libSceCommonDialog.so,libSceErrorDialog.so,libSceGnmDriver.so,libSceHttp.so,libSceImeDialog.so,libSceMsgDialog.so,libSceNet.so,libSceRtc.so,libSceSaveDataDialog.so,libSceSystemService.so,libSceRandom.so,libkernel.so
+OELF sha256=78963de5a4a061017339047112709913dce2602991e921237b5da801f6ba3025 entry=0x47540 interp=/libexec/ld-elf.so.1 needed=libkernel.prx,libSceCommonDialog.prx,libSceErrorDialog.prx,libSceGnmDriver.prx,libSceHttp.prx,libSceImeDialog.prx,libSceMsgDialog.prx,libSceNet.prx,libSceRtc.prx,libSceSaveDataDialog.prx,libSceSystemService.prx,libSceRandom.prx,libSceAudio3d.prx
 SCE modules=libkernel,libSceCommonDialog,libSceErrorDialog,libSceGnmDriver,libSceHttp,libSceImeDialog,libSceMsgDialog,libSceNet,libSceRtc,libSceSaveDataDialog,libSceSystemService,libSceRandom,libSceAudio3d imports=libkernel,libSceCommonDialog,libSceErrorDialog,libSceGnmDriver,libSceHttp,libSceImeDialog,libSceMsgDialog,libSceNet,libSceRtc,libSceSaveDataDialog,libSceSystemService,libSceRandom,libSceAudio3d
 PT_TLS address=0x14cba0 init=0 bytes=224 alignment=32
 MAPPINGS alloc=26 zeroFill=1 tls=1 pageTail=0 pageSize=16384
-SELF sha256=569908394ff95d3ddeaa564452f1413a50fb9c8e1cc78d341339438ab50d3e0c embeddedHeaders=match matchedSegments=4
+SELF sha256=81acd859984736eb14ea3cf06753210ac19320900e432efdb56c6b5ff75c6520 embeddedHeaders=match matchedSegments=4
 MAP OpenOrbis/lib/crt1.o,crti.o,crtn.o,libc.a
 ILC g_requiredCpuFeatures=0x00000000
-ISA sections=.text,__managedcode,__unbox,.init,.fini,.plt codeBytes=883248 decoded=260194 linearOnly=40318 fs0Loads=51 invalid=0 forbidden=0 review=0
-FEATURES INTEL8086=36718 INTEL186=14 INTEL386=49308 INTEL486=118 X64=166043 BMI1=8 CMOV=1214 CPUID=9 FPU=88 MULTIBYTENOP=1267 PAUSE=68 POPCNT=4 SSE=2645 SSE2=2435 SSE3=38 SSE4_1=185 SSE4_2=6 SSSE3=30 XSAVE=3
+ISA sections=.text,__managedcode,__unbox,.init,.fini,.plt codeBytes=883264 decoded=260201 linearOnly=40318 fs0Loads=51 invalid=0 forbidden=0 review=0
+FEATURES INTEL8086=36718 INTEL186=14 INTEL386=49308 INTEL486=118 X64=166050 BMI1=8 CMOV=1214 CPUID=9 FPU=88 MULTIBYTENOP=1267 PAUSE=68 POPCNT=4 SSE=2645 SSE2=2435 SSE3=38 SSE4_1=185 SSE4_2=6 SSSE3=30 XSAVE=3
 PASS OpenOrbis ELF, SELF and static Jaguar ISA checks

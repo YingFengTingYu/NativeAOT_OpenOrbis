@@ -1,0 +1,9 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SYSTEM.CS entered
+[Tty] <Error> (Game:Main) logger.cpp:60 log_flush: [stderr] SYSTEM.CS stderr
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SYSTEM.CS redirected console, page size and cwd PASS CPUs=6
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SYSTEM.CS SELF header, enumeration, positioned read and missing file PASS
+[Tty] <Info> (.NET TP Worker) logger.cpp:62 log_flush: [stdout] SYSTEM.CS thread pool, timer and UTC PASS
+[Tty] <Info> (.NET TP Worker) logger.cpp:62 log_flush: [stdout] SYSTEM.CS async file write, rename, copy and readback PASS
+[Tty] <Info> (.NET TP Worker) logger.cpp:62 log_flush: [stdout] SYSTEM.CS unlink unsupported, reported IOException HResult=5
+[Tty] <Info> (.NET TP Worker) logger.cpp:62 log_flush: [stdout] SYSTEM.CS secure random unsupported, reported PlatformNotSupportedException
+[Tty] <Info> (.NET TP Worker) logger.cpp:62 log_flush: [stdout] SYSTEM.CS PASS exit=0

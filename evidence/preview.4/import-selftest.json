@@ -1,0 +1,15 @@
+{
+  "passed": [
+    "valid",
+    "wrong-profile",
+    "stale-map",
+    "wrong-flags",
+    "manifest-mismatch",
+    "wrong-module",
+    "foreign-dependency",
+    "dynamic-loader",
+    "lost-relocation",
+    "wrong-symbol-type"
+  ],
+  "executedApis": 0
+}

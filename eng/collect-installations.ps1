@@ -3,7 +3,8 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Artifacts,
-    [Parameter(Mandatory)][string]$Destination
+    [Parameter(Mandatory)][string]$Destination,
+    [switch]$FileOnly
 )
 $ErrorActionPreference = 'Stop'
 $tests = (Resolve-Path -LiteralPath "$Artifacts/tests").Path
@@ -36,7 +37,9 @@ function Copy-PassedRun([string]$From, [string]$To) {
     foreach ($file in 'result.json','guest.log') { Copy-RunRecord "$From/$file" "$To/$file" }
 }
 
-$records = foreach ($mode in 'file-installed','system-installed') {
+$modes = @('file-installed')
+if (!$FileOnly) { $modes += 'system-installed' }
+$records = foreach ($mode in $modes) {
     $root = "$tests/$mode"
     $record = Get-Content -LiteralPath "$root/installed.json" -Raw | ConvertFrom-Json
     if ($record.activated -ne $false -or !$record.workload.StartsWith("openorbis $($manifest.version)/")) {

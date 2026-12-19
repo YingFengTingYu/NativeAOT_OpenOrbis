@@ -1,0 +1,11 @@
+[Tty] <Error> (Game:Main) logger.cpp:60 log_flush: [stderr] [syslog:7] EXTRA syslog literal %s and %d ok
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA invalid PRX handles, names and invalid mappings rejected
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA shared memory, private snapshot and view lifetime PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA malformed timestamps and temporary names rejected
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA raw fchmod requested=644 reported=777
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA raw chmod requested=666 reported=777
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA verified permission results
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA IPv4 IPv6 sizes, bounds, port and scope ok
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA IPv4 resolution and unsupported family PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA distinct file and socket handles, epoll wake and close PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA PASS exit=0

@@ -11,7 +11,7 @@
 
 ## 调用范围
 
-- [基础样例](../preview.3/sdk/BindingsProbe)及[生成样例](../preview.3/sdk/GeneratedProbe)覆盖手柄、音频输出、用户、系统状态、视频输出、时钟和 GNM 初始化。
+- [基础样例](../preview.4/sdk/BindingsProbe)及[生成样例](../preview.4/sdk/GeneratedProbe)覆盖手柄、音频输出、用户、系统状态、视频输出、时钟和 GNM 初始化。
 - [设备样例](devices)比较原生和 C# 的键鼠状态、存档创建和挂载容量。用户服务中的三个调用与基础样例重叠。
 - [服务样例](services)比较两条路径的日期与微秒、地址与 URI 转换、空事件队列、HTTP 响应解析、GNM 命令字、Audio3d 默认参数、对话框状态和系统事件。该样例只检查命令编码，未提交到 GPU。
 

@@ -1,0 +1,7 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NATIVE entered
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NATIVE cpuid.1.ecx=fffaf38b cpuid.7.ebx=239ca7a9 xcr0=00000007
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NATIVE sse42=1 popcnt=1 avx=1 f16c=1 fma=1 bmi=1 bmi2=1 avx2=1 avx512f=0
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NATIVE heap stack callback ok
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NATIVE pthread TLS destructor ok
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NATIVE reserve map release ok
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NATIVE PASS exit=0

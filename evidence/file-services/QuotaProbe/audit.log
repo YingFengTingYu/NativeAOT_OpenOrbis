@@ -1,9 +1,9 @@
-RAW sha256=7b5147639783d98f5cf3cdd3141b251c45f970a837774536d414b37db7d8797b entry=0x47ec0 interp=none needed=libSceSaveData.so,libSceUserService.so,libSceRandom.so,libkernel.so
-OELF sha256=9e337590d2f677e4ec414d56ddb94ccfb3f543051d3267573d4fc58b4876d2f5 entry=0x47ec0 interp=/libexec/ld-elf.so.1 needed=libkernel.prx,libSceUserService.prx,libSceRandom.prx,libSceSaveData.prx
+RAW sha256=1d189dbd2a54d2ad97b33992dce5b30f69a17be6035b9ec1005bb87dfeef6b9d entry=0x47ec0 interp=none needed=libSceSaveData.so,libSceUserService.so,libSceRandom.so,libkernel.so
+OELF sha256=4932d48968c2c86ad4b03951fae10acef9ff81551b5297b57acf3d5fb70bcde4 entry=0x47ec0 interp=/libexec/ld-elf.so.1 needed=libkernel.prx,libSceUserService.prx,libSceRandom.prx,libSceSaveData.prx
 SCE modules=libkernel,libSceUserService,libSceRandom,libSceSaveData imports=libkernel,libSceUserService,libSceRandom,libSceSaveData
 PT_TLS address=0x154b00 init=0 bytes=224 alignment=32
 MAPPINGS alloc=26 zeroFill=1 tls=1 pageTail=0 pageSize=16384
-SELF sha256=d0d04dee5b00d09762b9abb5746085b5464e7db8f8a5b5c7af08003a6a1e57c5 embeddedHeaders=match matchedSegments=4
+SELF sha256=6c7dcec95bfb31cd21741ae8136b083f0bd175002911e3733bafc5b479cf0867 embeddedHeaders=match matchedSegments=4
 MAP OpenOrbis/lib/crt1.o,crti.o,crtn.o,libc.a
 ILC g_requiredCpuFeatures=0x00000000
 ISA sections=.text,__managedcode,__unbox,.init,.fini,.plt codeBytes=896880 decoded=264700 linearOnly=41102 fs0Loads=51 invalid=0 forbidden=0 review=0

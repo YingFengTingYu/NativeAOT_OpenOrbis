@@ -1,0 +1,8 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA.CS entered
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA.CS endpoint=192.0.2.17:12345 size=16 PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA.CS endpoint=[fe80::b5%3]:54321 size=28 PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA.CS IPv4 listener and unsupported family checks PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA.CS invalid module rejected, OpenOrbis diagnostic present
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA.CS chmod rejected unsupported mode with ENOTSUP
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA.CS file-backed read-only mapping PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA.CS PASS exit=0

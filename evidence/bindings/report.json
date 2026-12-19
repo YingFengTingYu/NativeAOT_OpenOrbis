@@ -17,7 +17,7 @@
     "hardware": "not-run"
   },
   "linkScriptSha256": "e52b4bf39ecf6db66c861d130fe89a67aec6e34c5af394faf60331a1655769c1",
-  "versionsSha256": "c805dddd0dc7957c7ee21fd1538c9c034936819449fa2cd220e4877aff23714b",
+  "versionsSha256": "5fed22616ca46ee4ac3bf744806fd749eaa8973334d3aaf5af6273eb9751825e",
   "tools": {
     "dotnet": "11.0.101",
     "clang": "clang version 18.1.8 (https://github.com/llvm/llvm-project.git 3b5b5c1ec4a3095ab096dd780e84d7ab81f3d7ff)",
@@ -29,7 +29,7 @@
     "version": "11.0.1.0",
     "targetFramework": ".NETCoreApp,Version=v11.0",
     "ilOnly": true,
-    "sha256": "32a7939183419391b1355d0969595e17e6e5a5044450f4876fbffbfe5a0b15aa"
+    "sha256": "8725aab7de9c5b0ba86b7610a1d98c8981a0ec30ab33c91de090e90992fc07f9"
   },
   "imports": [
     {

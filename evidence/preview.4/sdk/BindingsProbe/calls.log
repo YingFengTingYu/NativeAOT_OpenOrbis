@@ -1,0 +1,11 @@
+[Lib.AudioOut] <Info> (Game:Main) audioout.cpp:368 sceAudioOutClose: handle = 0x20000000
+[Lib.AudioOut] <Info> (Game:Main) audioout.cpp:225 sceAudioOutInit: Audio system initialized
+[Lib.AudioOut] <Info> (Game:Main) audioout.cpp:240 sceAudioOutOpen: called, user_id=255, port_type=Main(0), index=0, length=512, sample_rate=48000, data_format=S16Stereo(1), attributes=None(0)
+[Lib.Pad] <Warning> (Game:Main) pad.cpp:47 scePadClose: called, handle: 1
+[Lib.Pad] <Error> (Game:Main) pad.cpp:263 scePadInit: (STUBBED) called
+[Lib.Pad] <Info> (Game:Main) pad.cpp:346 scePadOpen: called user_id = 1000, type = 0, index = 0, player index = 1, out handle = 1
+[Lib.UserService] <Warning> (Game:Main) userservice.cpp:1174 sceUserServiceInitialize: (dummy) called
+[Lib.UserService] <Error> (Game:Main) userservice.cpp:2189 sceUserServiceTerminate: (STUBBED) called
+[Lib.VideoOut] <Info> (Game:Main) video_out.cpp:288 sceVideoOutGetResolutionStatus: called
+[Lib.VideoOut] <Info> (Game:Main) video_out.cpp:300 sceVideoOutOpen: called
+[Lib.VideoOut] <Info> (Game:Main) video_out.cpp:29 sceVideoOutSetBufferAttribute: pixelFormat = A8B8G8R8Srgb, tilingMode = 1, aspectRatio = 0, width = 1280, height = 720, pitchInPixel = 1280

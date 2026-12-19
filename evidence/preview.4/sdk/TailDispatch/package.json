@@ -1,0 +1,17 @@
+{
+  "titleId": "DNET50175",
+  "contentId": "IV0000-DNET50175_00-3F1A8C4C3AC9634B",
+  "version": "01.00",
+  "titles": {
+    "TITLE": "TailDispatch"
+  },
+  "files": [
+    "eboot.bin",
+    "sce_sys/param.sfo",
+    "sce_sys/icon0.png"
+  ],
+  "ebootSha256": "a229e713a6589c2818e9828192cb056f5421a2ef670378429abf953e58e9d58c",
+  "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
+  "pkgSha256": "d660c4ac1e5461c097f70e270d7a1051c774fc5e89bb4bae04858fbcf54dc593",
+  "checks": 28
+}

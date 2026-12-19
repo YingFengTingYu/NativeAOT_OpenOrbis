@@ -1,0 +1,5 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NET C server=3 client=4 epoll=5 connect=80410124
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NET C TCP nonblocking connect/accept, epoll, bidirectional payload and EOF PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NET C UDP loopback PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NET C AF_INET6 result=8041012b errno=43
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NET C PASS exit=0

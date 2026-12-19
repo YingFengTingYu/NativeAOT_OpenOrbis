@@ -1,11 +1,11 @@
-RAW sha256=bff5565269273771bf75bc5daa8c68699c6a74eb5cd4737c856c22fd478e6b29 entry=0x47530 interp=none needed=libSceKeyboard.so,libSceMouse.so,libSceSaveData.so,libSceUserService.so,libSceRandom.so,libkernel.so
-OELF sha256=dc1d2c1771086dfb0bd7d3333aec0ae4fcab59d504ca7de96421462e0f5bfce8 entry=0x47530 interp=/libexec/ld-elf.so.1 needed=libkernel.prx,libSceMouse.prx,libSceSaveData.prx,libSceUserService.prx,libSceRandom.prx,libSceKeyboard.prx
+RAW sha256=c782d2d4fc7fbd706ca6497484f31b80bfd75878f290bd87c489cf0387f3a0fd entry=0x47540 interp=none needed=libSceKeyboard.so,libSceMouse.so,libSceSaveData.so,libSceUserService.so,libSceRandom.so,libkernel.so
+OELF sha256=8bbe18bf8678ddd39913e8c8df3f19674e42da53876fccd67760b9b6697371f6 entry=0x47540 interp=/libexec/ld-elf.so.1 needed=libkernel.prx,libSceMouse.prx,libSceSaveData.prx,libSceUserService.prx,libSceRandom.prx,libSceKeyboard.prx
 SCE modules=libkernel,libSceMouse,libSceSaveData,libSceUserService,libSceRandom,libSceKeyboard imports=libkernel,libSceMouse,libSceSaveData,libSceUserService,libSceRandom,libSceKeyboard
 PT_TLS address=0x14cb20 init=0 bytes=224 alignment=32
 MAPPINGS alloc=26 zeroFill=1 tls=1 pageTail=0 pageSize=16384
-SELF sha256=3ce98c8b43713f6bf85dfc01bc2392f4d1c8ce2048d957ad95d43f47fb3a90d2 embeddedHeaders=match matchedSegments=4
+SELF sha256=949dbba4d6bcd060c3ddb6985db4d60e3df59d4b9d52fe12a1493b21145e1183 embeddedHeaders=match matchedSegments=4
 MAP OpenOrbis/lib/crt1.o,crti.o,crtn.o,libc.a
 ILC g_requiredCpuFeatures=0x00000000
-ISA sections=.text,__managedcode,__unbox,.init,.fini,.plt codeBytes=880400 decoded=259708 linearOnly=40359 fs0Loads=51 invalid=0 forbidden=0 review=0
-FEATURES INTEL8086=36767 INTEL186=14 INTEL386=49260 INTEL486=118 X64=165548 BMI1=8 CMOV=1214 CPUID=9 FPU=88 MULTIBYTENOP=1267 PAUSE=68 POPCNT=4 SSE=2653 SSE2=2435 SSE3=38 SSE4_1=185 SSE4_2=6 SSSE3=30 XSAVE=3
+ISA sections=.text,__managedcode,__unbox,.init,.fini,.plt codeBytes=880416 decoded=259715 linearOnly=40359 fs0Loads=51 invalid=0 forbidden=0 review=0
+FEATURES INTEL8086=36767 INTEL186=14 INTEL386=49260 INTEL486=118 X64=165555 BMI1=8 CMOV=1214 CPUID=9 FPU=88 MULTIBYTENOP=1267 PAUSE=68 POPCNT=4 SSE=2653 SSE2=2435 SSE3=38 SSE4_1=185 SSE4_2=6 SSSE3=30 XSAVE=3
 PASS OpenOrbis ELF, SELF and static Jaguar ISA checks
