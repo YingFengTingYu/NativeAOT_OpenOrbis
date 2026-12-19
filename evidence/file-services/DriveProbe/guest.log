@@ -1,0 +1,5 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] DRIVE C# /app0 ready, format and space unavailable
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] DRIVE C# /temp ready, format and space unavailable
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] DRIVE C# /data ready, format and space unavailable
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] DRIVE C# /download0 ready, format and space unavailable
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] DRIVE C# PASS exit=0

@@ -1,0 +1,5 @@
+[Core] <Error> (Game:Main) stubs.cpp:35 CommonStub: Stub: sceKernelFcntl (nid: SoZkxZkCHaw) called, returning zero to 0x4e900b2
+[Core] <Error> (Game:Main) stubs.cpp:35 CommonStub: Stub: sceKernelFcntl (nid: SoZkxZkCHaw) called, returning zero to 0x4e900e6
+[Core] <Error> (Game:Main) stubs.cpp:35 CommonStub: Stub: _fcntl (nid: t0fXUzq61Z4) called, returning zero to 0x4e903a9
+[Core] <Error> (Game:Main) stubs.cpp:35 CommonStub: Stub: _fstatfs (nid: 17Mfe1B3X6U) called, returning zero to 0x4e90485
+[Core] <Error> (Game:Main) stubs.cpp:35 CommonStub: Stub: pipe (nid: -Jp7F+pXxNg) called, returning zero to 0x4e901f9

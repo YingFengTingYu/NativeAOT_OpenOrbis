@@ -1,0 +1,3 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] LOCK PAL invalid arguments, access modes, overflow and closed handles PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] LOCK PAL three handles, 1024 reference comparisons, 360 conflicts PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] LOCK PAL PASS exit=0

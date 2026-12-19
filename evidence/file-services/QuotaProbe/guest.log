@@ -1,0 +1,3 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] QUOTA C# /savedata0 total=3145728 freeBefore=3145728 freeAfter=3112960
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] QUOTA C# unmounted drive rejected
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] QUOTA C# PASS exit=0

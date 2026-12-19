@@ -1,0 +1,2 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] QUOTA C /savedata0 blockSize=32768 blocks=96 freeBefore=96 freeAfter=95
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] QUOTA C PASS exit=0

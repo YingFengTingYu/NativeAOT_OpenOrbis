@@ -1,0 +1,14 @@
+{
+  "SceSaveData": [
+    "sceSaveDataGetMountInfo",
+    "sceSaveDataInitialize3",
+    "sceSaveDataMount2",
+    "sceSaveDataTerminate",
+    "sceSaveDataUmount"
+  ],
+  "SceUserService": [
+    "sceUserServiceGetInitialUser",
+    "sceUserServiceInitialize",
+    "sceUserServiceTerminate"
+  ]
+}

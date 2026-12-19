@@ -1,0 +1,6 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] RAW sceKernelFcntl(F_SETLK) rc=00000000
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] RAW sceKernelFcntl(invalid fd) rc=00000000
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] RAW fcntl(F_SETLK) rc=00000000 errno=0
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] RAW fstatvfs rc=00000000 errno=0 blocks=0 unit=0
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] RAW pipe rc=00000000 errno=0 reader=-1 writer=-1
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] RAW unimplemented calls returned success exit=41

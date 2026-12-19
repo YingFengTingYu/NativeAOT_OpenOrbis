@@ -1,0 +1,6 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] LOCK C# adjacent, overlap, partial unlock, open-ended ranges and close PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] LOCK C# shared readers and exclusive writer PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] LOCK C# released on close while a mapped view remains usable PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] LOCK C# ownership across an open-file rename PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] LOCK C# concurrent writers, one granted and one EAGAIN PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] FILE C# PASS exit=0
