@@ -60,6 +60,8 @@ Copy-Item "$PSScriptRoot/compile.ps1","$PSScriptRoot/check-toolchain.ps1","$PSSc
 Copy-Item "$ilc/bin/ilc/*.dll","$ilc/bin/ilc/ilc.exe","$ilc/bin/ilc/ilc.*.json" "$pack/ilc"
 Copy-Item "$auditor/bin/Release/net11.0/*.dll","$auditor/bin/Release/net11.0/*.json" "$pack/audit"
 Copy-Item "$Artifacts/native/libNativeAOT.OpenOrbis.a" "$pack/runtime"
+Copy-Item "$Artifacts/icu/libGlobalization.OpenOrbis.a" "$pack/runtime"
+Copy-Item "$Artifacts/icu/LICENSE-ICU.txt" "$pack/notices"
 Copy-Item "$framework/lib/net11.0/*.dll" "$pack/framework/lib/net11.0"
 foreach ($name in 'CoreLib','Reflection.Execution','TypeLoader','StackTraceMetadata') {
     Copy-Item "$ilc/private/bin/System.Private.$name.dll" "$pack/framework/native"
@@ -96,7 +98,8 @@ foreach ($item in $version.packs.PSObject.Properties) {
     try {
         $required = if ($item.Value.kind -eq 'sdk') {
             'Sdk/Sdk.props','Sdk/Publish.targets','Sdk/publish.ps1','Sdk/package.ps1','eng/pkg-tools.ps1',
-            'ilc/ilc.exe','runtime/libNativeAOT.OpenOrbis.a','bindings/OpenOrbis.Bindings.dll','bindings/modules.json'
+            'ilc/ilc.exe','runtime/libNativeAOT.OpenOrbis.a','bindings/OpenOrbis.Bindings.dll','bindings/modules.json',
+            'runtime/libGlobalization.OpenOrbis.a','notices/LICENSE-ICU.txt'
         } else { 'content/.template.config/template.json','content/OpenOrbisApp.csproj' }
         foreach ($path in $required) {
             if (!$archive.GetEntry($path)) { throw "Missing $path in $name" }

@@ -11,7 +11,7 @@ $Destination = (New-Item -ItemType Directory $Destination).FullName
 $summary = @()
 foreach ($suite in 'native','sdk') {
     $logs = "$Artifacts/tests/$suite/logs"
-    $expected = if ($suite -eq 'native') { 12 } else { 14 }
+    $expected = if ($suite -eq 'native') { 15 } else { 19 }
     $cases = @(Get-ChildItem -LiteralPath $logs -Directory | Sort-Object Name)
     if ($cases.Count -ne $expected) { throw "Incomplete suite $suite, expected $expected, got $($cases.Count)." }
     foreach ($case in $cases) {

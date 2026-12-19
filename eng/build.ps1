@@ -28,8 +28,9 @@ if (!(Test-Path -LiteralPath $Runtime)) {
 $Runtime = (Resolve-Path -LiteralPath $Runtime).Path
 if ((git -C $Runtime rev-parse HEAD) -ne $lock.runtime) { throw "Supply a clean checkout of $($lock.runtime)." }
 & "$PSScriptRoot/setup.ps1" -Root $ToolchainCache -WithEmulator:$Test
+python "$PSScriptRoot/build-icu.py" --runtime $Runtime --out "$Artifacts/icu" --jobs $Jobs
 if ($Test) {
-    & "$PSScriptRoot/test-native.ps1" -Runtime $Runtime -Out "$Artifacts/tests/native"
+    & "$PSScriptRoot/test-native.ps1" -Runtime $Runtime -Icu "$Artifacts/icu" -Out "$Artifacts/tests/native"
     & "$PSScriptRoot/../tools/OrbisAudit/Test-OrbisAudit.ps1" -Out "$Artifacts/tests/audit"
 }
 # Build the target archive before entering the Windows host's VS developer shell.
@@ -56,6 +57,7 @@ if ($Test) {
             $line.Matches.Value
         }
     if ($gnm[0] -cne $gnm[1]) { throw "Native and managed GNM command results differ: $gnm" }
+    . "$Artifacts/test-cli/activate.ps1"
     & "$PSScriptRoot/../tests/bindings/test-abi.ps1" -Out "$Artifacts/tests/abi"
     & "$PSScriptRoot/test-rejections.ps1" -Sdk "$Artifacts/test-cli" -Out "$Artifacts/tests/rejections"
 }

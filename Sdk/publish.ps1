@@ -23,6 +23,7 @@ $package = [ordered]@{}
 $files = [Collections.Generic.List[string]]::new()
 $locales = [Collections.Generic.List[string]]::new()
 $concurrentGC = $false
+$useIcu = $false
 foreach ($line in Get-Content -LiteralPath $Inputs) {
     if (!$line) { continue }
     $key, $value = $line.Split('=', 2)
@@ -34,6 +35,7 @@ foreach ($line in Get-Content -LiteralPath $Inputs) {
         Locale { $locales.Add($value) }
         RegionMiB { $region = [int]$value }
         ConcurrentGC { $concurrentGC = [bool]::Parse($value) }
+        Invariant { $useIcu = ![bool]::Parse($value) }
         Reference { $refs += $value }
         Source { $sources += $value }
         Direct { $direct += $value }
@@ -61,7 +63,7 @@ foreach ($file in ($sources | Sort-Object -Unique)) {
     $native += $target
 }
 Write-Host "OpenOrbis NativeAOT -> $assembly"
-& "$root/eng/compile.ps1" -Ilc "$root/ilc/ilc.exe" -Pack "$root/framework" -InputAssembly $assembly -Object "$out/app.o" -References $refs -Direct ($direct + $modules + @($bindings.Keys)) -RegionMiB $region -ConcurrentGC:$concurrentGC
+& "$root/eng/compile.ps1" -Ilc "$root/ilc/ilc.exe" -Pack "$root/framework" -InputAssembly $assembly -Object "$out/app.o" -References $refs -Direct ($direct + $modules + @($bindings.Keys)) -RegionMiB $region -ConcurrentGC:$concurrentGC -UseIcu:$useIcu
 # Mark all binding libraries as direct calls, but only link a module if one
 # of its imports survived NativeAOT trimming. Native companions can share them.
 $undefined = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -82,7 +84,7 @@ foreach ($module in $bindings.Keys) {
 $imports | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath "$out/bindings.json" -Encoding utf8NoBOM
 $modules = @($modules | Sort-Object -Unique)
 if ($imports.Count) { Write-Host "OpenOrbis.Bindings -> $($imports.Keys -join ', ')" }
-& "$root/eng/link.ps1" -Object "$out/app.o" -Native $native -Modules $modules -Runtime "$root/runtime" -Out $out
+& "$root/eng/link.ps1" -Object "$out/app.o" -Native $native -Modules $modules -Runtime "$root/runtime" -Out $out -UseIcu:$useIcu
 dotnet "$root/audit/OrbisAudit.dll" "$out/app.elf" "$out/app.oelf" "$out/eboot.bin" --map "$out/app.map" |
     Tee-Object -LiteralPath "$out/audit.log" | Where-Object { $_ -notmatch '^DISPATCH ' }
 if ($format -eq 'Pkg') {

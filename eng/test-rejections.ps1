@@ -56,7 +56,7 @@ try {
     $template | Set-Content -LiteralPath Test.csproj
     Test-RejectedCommand 'server' 'OpenOrbis supports workstation GC only.' dotnet ($publish + '-p:ServerGarbageCollection=true')
     Test-RejectedCommand 'concurrent' 'Set ConcurrentGarbageCollection to true or false.' dotnet ($publish + '-p:ConcurrentGarbageCollection=invalid')
-    Test-RejectedCommand 'globalization' 'only supports invariant globalization' dotnet ($publish + '-p:InvariantGlobalization=false')
+    Test-RejectedCommand 'globalization' 'Set InvariantGlobalization to true or false.' dotnet ($publish + '-p:InvariantGlobalization=invalid')
     Test-RejectedCommand 'platform' 'OpenOrbis supports only x64' dotnet ($publish + '-p:PlatformTarget=x86')
     Test-RejectedCommand 'rid' 'Omit RID' dotnet ($publish + @('-r','linux-x64'))
     Test-RejectedCommand 'region' 'power of two in MiB' dotnet ($publish + '-p:OpenOrbisGcRegionSizeMiB=96')

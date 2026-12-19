@@ -2,6 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Runtime,
+    [string]$Icu = "$PSScriptRoot/../artifacts/icu",
     [string]$Out = "$PSScriptRoot/../artifacts/native-tests/$(Get-Date -Format yyyyMMdd-HHmmssfff)"
 )
 $ErrorActionPreference = 'Stop'
@@ -11,6 +12,7 @@ $tests = [ordered]@{
     control = 'NATIVE PASS exit=0'
     net = 'NET C PASS exit=0'
     signals = 'SIGNALS C PASS exit=0'
+    globalization = 'ICU C PASS'
     generated = 'GENERATED C PASS exit=0'
     bss = 'BSS PASS exit=0'
     tls = 'TLS PASS exit=0'
@@ -27,6 +29,7 @@ foreach ($probe in $tests.Keys) {
     $case = "$Out/$probe"
     $expected = 0
     switch ($probe) {
+        globalization { & "$PSScriptRoot/build-icu-probe.ps1" -Runtime $Runtime -Icu $Icu -Out $case }
         extra { & "$PSScriptRoot/build-system-extra-probe.ps1" -Runtime $Runtime -Out $case }
         system { & "$PSScriptRoot/build-system-probe.ps1" -Runtime $Runtime -Out $case }
         unlink {

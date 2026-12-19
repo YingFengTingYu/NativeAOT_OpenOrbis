@@ -47,6 +47,7 @@ $cases = [ordered]@{
     GcStress = @('POLL recursion PASS','POLL busy spin 8 GC PASS','POLL multi-entry 8 GC PASS','POLL PASS exit=0')
     BackgroundGC = @('BGC concurrent Gen2 collections and write barriers PASS','BGC PASS exit=0')
     HardwareArithmetic = @('HW.CS 28 integer faults caught, finally, thread and GC PASS','HW.CS PASS exit=0')
+    Globalization = @('ICU.CS time zone ID, managed catch and finally PASS','ICU.CS locale data, normalization, collation, casing and parallel cultures PASS','ICU.CS PASS exit=0')
     Arithmetic = @('ARITH divide by zero PASS','ARITH signed division overflow PASS','ARITH checked overflow PASS','ARITH PASS exit=0')
     NullChecks = @('NULL SSE2 memory operands PASS','NULL matrix and object references PASS','NULL PASS exit=0')
     TailDispatch = @('TAIL direct and indirect PASS','TAIL generic virtual dispatch and delegates PASS','TAIL null receivers PASS','TAIL PASS exit=0')
@@ -73,6 +74,10 @@ foreach ($name in $Probe) {
             Set-Content -LiteralPath $file -Encoding utf8NoBOM
         if ($name -eq 'BackgroundGC') {
             (Get-Content -Raw -LiteralPath $file).Replace('</PropertyGroup>','<ConcurrentGarbageCollection>true</ConcurrentGarbageCollection></PropertyGroup>') |
+                Set-Content -LiteralPath $file -Encoding utf8NoBOM
+        }
+        if ($name -eq 'Globalization') {
+            (Get-Content -Raw -LiteralPath $file).Replace('</PropertyGroup>','<InvariantGlobalization>false</InvariantGlobalization></PropertyGroup>') |
                 Set-Content -LiteralPath $file -Encoding utf8NoBOM
         }
     }

@@ -19,7 +19,8 @@
     <Error Condition="'$(ServerGarbageCollection)' == 'true'" Text="OpenOrbis supports workstation GC only." />
     <Error Condition="'$(ConcurrentGarbageCollection)' != 'true' and '$(ConcurrentGarbageCollection)' != 'false'"
            Text="Set ConcurrentGarbageCollection to true or false." />
-    <Error Condition="'$(InvariantGlobalization)' != 'true'" Text="This OpenOrbis SDK only supports invariant globalization." />
+    <Error Condition="'$(InvariantGlobalization)' != 'true' and '$(InvariantGlobalization)' != 'false'"
+           Text="Set InvariantGlobalization to true or false." />
   </Target>
 
   <!-- Preserve content/assets and consume managed references before the SDK copies publish items. -->
@@ -37,6 +38,7 @@
       <_OrbisConfig Include="Format=$(OpenOrbisFormat)" />
       <_OrbisConfig Include="RegionMiB=$(OpenOrbisGcRegionSizeMiB)" />
       <_OrbisConfig Include="ConcurrentGC=$(ConcurrentGarbageCollection)" />
+      <_OrbisConfig Include="Invariant=$(InvariantGlobalization)" />
       <_OrbisConfig Include="@(_OrbisRef->'Reference=%(FullPath)')" />
       <_OrbisConfig Include="@(OpenOrbisSource->'Source=%(FullPath)')" />
       <_OrbisConfig Include="@(OpenOrbisModule->'Module=%(Identity)')" />

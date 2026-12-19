@@ -16,7 +16,7 @@ function Assert-OrbisToolchain($Versions, [string]$Sysroot, [string]$Llvm) {
             }
         }
     }
-    foreach ($name in 'clang','ld.lld','llvm-nm') {
+    foreach ($name in 'clang','ld.lld','llvm-nm','llvm-ar') {
         $program = (Get-Command "$name.exe" -CommandType Application | Select-Object -First 1).Source
         if ($program -ne (Join-Path $Llvm "$name.exe")) { throw "Expected $name from $Llvm first on PATH." }
     }

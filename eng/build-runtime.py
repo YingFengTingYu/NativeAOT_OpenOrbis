@@ -71,7 +71,8 @@ sources.extend(rt / n for n in (
     "unix/UnwindHelpers.cpp", "unix/UnixNativeCodeManager.cpp",
     "../Bootstrap/main.cpp", "../Bootstrap/stdcppshim.cpp"))
 sources.extend([obj / "workstation.cpp", shared / "SignalSafeThreadMap.cpp",
-                gc / "vxsort/dummy.cpp", unwind / "src/libunwind.cpp", unwind / "src/UnwindRegistersRestore.S", unwind / "src/UnwindRegistersSave.S"])
+                gc / "vxsort/dummy.cpp", unwind / "src/libunwind.cpp", unwind / "src/UnwindRegistersRestore.S", unwind / "src/UnwindRegistersSave.S",
+                unwind / "src/UnwindLevel1.c", unwind / "src/UnwindLevel1-gcc-ext.c"])
 sources.extend(rt / "amd64" / (n+".S") for n in [
     "DispatchResolve", "ExceptionHandling", "GcProbe", "MiscStubs", "PInvoke", "InteropThunksHelpers",
     "UniversalTransition"])
@@ -101,12 +102,32 @@ def flags(src):
                  "-isystem", str(oo/"include/c++/v1")]
     if ext == ".c":
         opts += ["-std=c11"]
+    if src.parent == obj/"cxxabi":
+        opts.extend(["-I"+str(src.parent), "-I"+str(unwind/"src")])
     opts.extend(["-isystem", str(oo/"include")])
     if src.parent == port/"system":
         opts.extend(["-I"+str(i) for i in (port/"system", native/"libs/Common", native/"libs/System.Native")])
     opts.extend(["-D"+d for d in defines])
     opts.extend(["-I"+str(i) for i in includes])
     return opts
+
+# .NET's libunwind records a register's saved location for the GC. The
+# C++ Itanium ABI exposes only the new value. Its level-1 entry points
+# must pass a null location to .NET's private four-argument setter.
+# Scope the three-argument public declaration to these two sources.
+cxxabi = obj/"cxxabi"
+cxxabi.mkdir(exist_ok=True)
+header = (unwind/"include/unwind_itanium.h").read_text()
+pos = "uintptr_t new_value, uintptr_t *pos"
+if header.count(pos) != 1:
+    sys.exit("Unrecognized libunwind register setter.")
+save(cxxabi/"unwind_itanium.h", header.replace(pos, "uintptr_t new_value"))
+for source in (unwind/"src/UnwindLevel1.c", unwind/"src/UnwindLevel1-gcc-ext.c"):
+    text, count = re.subn(r"^(  __unw_set_reg\(.+)\);$", r"\1, NULL);", source.read_text(), flags=re.M)
+    if count != 2:
+        sys.exit(f"Unexpected register calls in {source.name}")
+    save(cxxabi/source.name, text)
+    sources[sources.index(source)] = cxxabi/source.name
 
 def overlay(name, changes):
     """Patch generated copies. Refuse to silently lose an adaptation on an upstream change."""

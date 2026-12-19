@@ -8,6 +8,7 @@ param(
     [string[]]$References = @(),
     [string[]]$Direct = @(),
     [switch]$ConcurrentGC,
+    [switch]$UseIcu,
     [ValidateRange(64,4096)][int]$RegionMiB = 512
 )
 $ErrorActionPreference = 'Stop'
@@ -58,7 +59,8 @@ foreach ($name in ($Direct | Sort-Object -Unique)) {
     if ($name -notmatch '^[a-zA-Z0-9_.-]+(![a-zA-Z0-9_]+)?$') { throw "Invalid direct P/Invoke name: $name" }
     $arguments += "--directpinvoke:$name"
 }
-foreach ($setting in 'System.Diagnostics.Tracing.EventSource.IsSupported=false','System.Globalization.Invariant=true',
+if ($UseIcu) { $arguments += '--directpinvoke:System.Globalization.Native' }
+foreach ($setting in 'System.Diagnostics.Tracing.EventSource.IsSupported=false',"System.Globalization.Invariant=$((!$UseIcu).ToString().ToLowerInvariant())",
         'System.Globalization.PredefinedCulturesOnly=true','System.Diagnostics.Debugger.IsSupported=false',
         'System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported=false',
         'System.ComponentModel.TypeDescriptor.IsComObjectDescriptorSupported=false',
