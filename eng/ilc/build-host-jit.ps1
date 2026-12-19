@@ -26,10 +26,11 @@ foreach ($file in '_version.h','_version.c','runtime_version.h') {
         Copy-Item -LiteralPath "$Runtime/eng/native/version/$file" -Destination $versionObj
     }
 }
-cmake -S "$Runtime/src/coreclr" -B $jit -G Ninja -DCMAKE_BUILD_TYPE=Release -DCLR_CMAKE_HOST_ARCH=x64 -DCLR_CMAKE_TARGET_ARCH=x64 -DCLR_CMAKE_TARGET_OS=windows -DCLI_CMAKE_FALLBACK_OS=win10
+cmake -S "$Runtime/src/coreclr" -B $jit -G Ninja "-DCMAKE_PROJECT_INCLUDE=$PSScriptRoot/OpenOrbisJit.cmake" -DCMAKE_BUILD_TYPE=Release -DCLR_CMAKE_HOST_ARCH=x64 -DCLR_CMAKE_TARGET_ARCH=x64 -DCLR_CMAKE_TARGET_OS=windows -DCLI_CMAKE_FALLBACK_OS=win10
 if ($LASTEXITCODE) { throw 'CMake failed to configure the host JIT.' }
 cmake --build $jit --parallel $Jobs --target clrjit_unix_x64_x64 jitinterface_x64
 if ($LASTEXITCODE) { throw 'Failed to build the Unix x64 JIT or jitinterface.' }
 New-Item -ItemType Directory -Force $tools | Out-Null
 Copy-Item -LiteralPath "$jit/jit/clrjit_unix_x64_x64.dll","$jit/tools/aot/jitinterface/jitinterface_x64.dll" -Destination $tools -Force
+
 

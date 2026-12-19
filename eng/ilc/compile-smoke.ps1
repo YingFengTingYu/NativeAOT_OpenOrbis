@@ -1,6 +1,7 @@
 #requires -Version 7
 param(
     [Parameter(Mandatory)][string]$Root,
+    [ValidateSet("Smoke","GcStress")][string]$Probe = "Smoke",
     [string]$Ilc,
     [string]$Pack,
     [string]$Object
@@ -9,12 +10,12 @@ $ErrorActionPreference = 'Stop'
 $Root = [IO.Path]::GetFullPath($Root)
 if (!$Ilc) { $Ilc = "$Root/bin/ilc/ilc.exe" }
 if (!$Pack) { $Pack = "$Root/pack/runtimes/linux-x64" }
-if (!$Object) { $Object = "$Root/Smoke.o" }
+if (!$Object) { $Object = "$Root/$Probe.o" }
 $Object = [IO.Path]::GetFullPath($Object)
-dotnet build "$PSScriptRoot/Smoke/Smoke.csproj" -c Release -p:NuGetAudit=false "-p:BaseIntermediateOutputPath=$Root/obj/smoke/" -o "$Root/bin/smoke"
-if ($LASTEXITCODE) { throw 'Smoke build failed' }
+dotnet build "$PSScriptRoot/$Probe/$Probe.csproj" -c Release -p:NuGetAudit=false "-p:BaseIntermediateOutputPath=$Root/obj/$Probe/" -o "$Root/bin/$Probe"
+if ($LASTEXITCODE) { throw 'Managed probe build failed' }
 $arguments = @(
-    "$Root/bin/smoke/Smoke.dll"
+    "$Root/bin/$Probe/$Probe.dll"
     "-o:$Object"
     "-r:$Pack/native/*.dll"
     "-r:$Pack/lib/net11.0/*.dll"
@@ -52,7 +53,8 @@ foreach ($setting in 'System.Diagnostics.Tracing.EventSource.IsSupported=false',
 }
 $arguments | Set-Content "$Object.rsp" -Encoding utf8NoBOM
 & $Ilc "@$Object.rsp"
-if ($LASTEXITCODE) { throw 'Smoke ILC failed' }
+if ($LASTEXITCODE) { throw 'Managed probe ILC failed' }
 Get-FileHash -LiteralPath $Object
+
 
 
