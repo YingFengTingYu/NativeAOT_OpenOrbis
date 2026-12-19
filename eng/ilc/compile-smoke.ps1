@@ -1,17 +1,17 @@
 #requires -Version 7
 param(
     [Parameter(Mandatory)][string]$Root,
-    [ValidateSet("Smoke","GcStress")][string]$Probe = "Smoke",
+    [ValidateSet("Smoke","GcStress","SystemProbe")][string]$Probe = "Smoke",
     [string]$Ilc,
     [string]$Pack,
     [string]$Object
 )
 $ErrorActionPreference = 'Stop'
-$Root = [IO.Path]::GetFullPath($Root)
+$Root = [IO.Path]::GetFullPath($Root, $PWD.ProviderPath)
 if (!$Ilc) { $Ilc = "$Root/bin/ilc/ilc.exe" }
 if (!$Pack) { $Pack = "$Root/pack/runtimes/linux-x64" }
 if (!$Object) { $Object = "$Root/$Probe.o" }
-$Object = [IO.Path]::GetFullPath($Object)
+$Object = [IO.Path]::GetFullPath($Object, $PWD.ProviderPath)
 dotnet build "$PSScriptRoot/$Probe/$Probe.csproj" -c Release -p:NuGetAudit=false "-p:BaseIntermediateOutputPath=$Root/obj/$Probe/" -o "$Root/bin/$Probe"
 if ($LASTEXITCODE) { throw 'Managed probe build failed' }
 $arguments = @(
@@ -19,7 +19,7 @@ $arguments = @(
     "-o:$Object"
     "-r:$Pack/native/*.dll"
     "-r:$Pack/lib/net11.0/*.dll"
-    '--targetos:freebsd'
+    '--targetos:openorbis'
     '--targetarch:x64'
     '--instruction-set:base,-optimistic'
     '--max-vectort-bitwidth:128'

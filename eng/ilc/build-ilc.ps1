@@ -7,7 +7,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $Runtime = (Resolve-Path -LiteralPath $Runtime).Path
-$Output = [IO.Path]::GetFullPath($Output)
+$Output = [IO.Path]::GetFullPath($Output, $PWD.ProviderPath)
 $versions = Get-Content -Raw -LiteralPath "$PSScriptRoot/ilc.lock.json" | ConvertFrom-Json
 $revision = git -C $Runtime rev-parse HEAD
 if ($LASTEXITCODE -or $revision -ne $versions.runtimeCommit) {
@@ -59,6 +59,7 @@ try {
     }
 
     & "$PSScriptRoot/build-host-jit.ps1" -Runtime $Runtime -Output $Output -Jobs $Jobs
+    & "$PSScriptRoot/generate-target.ps1" -Runtime $Runtime -Output $Output
     $project = "$Runtime/src/coreclr/tools/aot/ILCompiler/ILCompiler.csproj"
     $options = @(
         "-p:DirectoryBuildPropsPath=$PSScriptRoot/HostILC.props"

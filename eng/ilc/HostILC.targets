@@ -9,5 +9,9 @@
       <ManifestResourceName>ILLink.Shared.SharedStrings</ManifestResourceName>
     </EmbeddedResource>
   </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'ILCompiler'">
+    <Compile Remove="..\..\Common\CommandLineHelpers.cs;Program.cs" />
+    <Compile Include="$(HostRoot)/obj/target/CommandLineHelpers.cs;$(HostRoot)/obj/target/Program.cs" />
+  </ItemGroup>
 </Project>
 

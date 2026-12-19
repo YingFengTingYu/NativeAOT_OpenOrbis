@@ -7,7 +7,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $Runtime = (Resolve-Path -LiteralPath $Runtime).Path
-$Output = [IO.Path]::GetFullPath($Output)
+$Output = [IO.Path]::GetFullPath($Output, $PWD.ProviderPath)
 $jit = Join-Path $Output 'obj/jit'
 $tools = Join-Path $Output 'host'
 if (!$IsWindows -or [Runtime.InteropServices.RuntimeInformation]::OSArchitecture -ne 'X64') {
