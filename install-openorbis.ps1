@@ -1,5 +1,5 @@
 #requires -Version 7.3
-# Installs the verified preview.3 SDK in an existing .NET 11 installation.
+# Installs the verified preview.4 SDK in an existing .NET 11 installation.
 [CmdletBinding(DefaultParameterSetName='Machine')]
 param(
     [Parameter(Mandatory,ParameterSetName='Machine')][switch]$System,
@@ -15,12 +15,12 @@ if ($Upgrade -and $Uninstall) { throw 'Choose -Upgrade or -Uninstall.' }
 if (!$IsWindows -or [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture -ne 'X64') {
     throw 'Use PowerShell 7.3 or newer for Windows x64.'
 }
-$version = '11.0.1-preview.3'
+$version = '11.0.1-preview.4'
 $featureBand = '11.0.100'
 $manifestVersion = '11.0.1'
 $zipName = "NativeAOT_OpenOrbis-$version-win-x64.zip"
-$zipDigest = '575df2b85a7c8deedc7aa49f3fc4d300acf3158e18b5f1c230ba7ad304651b0d'
-$templateDigest = '961B881859E4D58514A8B5116C010923DC2276E3D3D793A8A05D661DD5ACBD78'
+$zipDigest = 'c4397cd237382cb853eef197427ed240a48b5f0c9df8b415eb0b16f7ede57a52'
+$templateDigest = '938FA63CB2F0103E5E48439E2C5ACE0CB9629F7FE46B40B4B1C5F8E2D6B26E29'
 $owner = 'NativeAOT.OpenOrbis.Installer'
 $registration = "HKLM:\SOFTWARE\Microsoft\dotnet\InstalledWorkloads\Standalone\x64\$featureBand\openorbis"
 if ($System) {
@@ -189,7 +189,7 @@ $registeredVersion = $version
 if ($Upgrade -and !$owned) {
     # This manifest version is shared by several previews. Accept only the
     # published predecessor and move its files aside after staging the new kit.
-    $registeredVersion = '11.0.1-preview.2'
+    $registeredVersion = '11.0.1-preview.3'
     $previous = Get-OpenOrbisLocations $registeredVersion
     foreach ($path in $previous.Values) {
         Assert-LocalTarget $path
@@ -201,12 +201,12 @@ if ($Upgrade -and !$owned) {
     }
     $old = Get-Content -LiteralPath "$($previous.sdk)/openorbis-install.json" -Raw | ConvertFrom-Json
     if ($old.installer -cne $owner -or $old.version -cne $registeredVersion -or $old.msi -ne $msi -or
-        $old.zipSha256 -cne '63f070f2963a137f17678503e3dec29bd6ac23c4bd251cb378e285716557fe5c' -or
-        (Get-FileHash -LiteralPath $previous.template).Hash -cne 'A1A4FD94C2DCBCDD3A58B82135F3547E3848675C3443F02296C316033FD48CF4' -or
-        (Get-FileHash -LiteralPath "$manifest/WorkloadManifest.json").Hash -cne '5657536A5462560682A736DC2B330F200B6D669A9297389A20043D4B9BB1B611' -or
+        $old.zipSha256 -cne '575df2b85a7c8deedc7aa49f3fc4d300acf3158e18b5f1c230ba7ad304651b0d' -or
+        (Get-FileHash -LiteralPath $previous.template).Hash -cne '961B881859E4D58514A8B5116C010923DC2276E3D3D793A8A05D661DD5ACBD78' -or
+        (Get-FileHash -LiteralPath "$manifest/WorkloadManifest.json").Hash -cne 'BE3105DE68DD1BB205A6915FB66CBEAD331A89F501D341E0A13A1647DDFD6119' -or
         (Get-FileHash -LiteralPath "$manifest/WorkloadManifest.targets").Hash -cne '629B3B079667E72B741662F9871C9E86FF6CB8449A85207C358593D6531FFB3F' -or
         @(Get-ChildItem -LiteralPath $manifest -Force).Count -ne 2) {
-        throw 'Previous installation is modified or not owned by the preview.2 installer.'
+        throw 'Previous installation is modified or not owned by the preview.3 installer.'
     }
 }
 if ($msi -and (Test-Path -LiteralPath $registration)) {
