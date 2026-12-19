@@ -1,0 +1,25 @@
+# Types and fields to compare in the two target executables. Array names select element zero.
+vec_float3 x y z
+vec_float4 x y z w
+stick x y
+analog l2 r2
+OrbisPadTouch x y finger pad[0]
+OrbisPadTouchData fingers pad1[0] pad2 touch[0] touch[1]
+OrbisPadData buttons leftStick rightStick analogButtons padding quat vel acell touch connected timestamp ext[0] count unknown[0]
+OrbisPadColor r g b a
+OrbisPadVibeParam lgMotor smMotor
+OrbisPadExtParam vendorId productId productId_2 unknown[0]
+OrbisPadInformation touchpadDensity touchResolutionX touchResolutionY stickDeadzoneL stickDeadzoneR connectionType count connected deviceClass unknown[0]
+OrbisAudioOutPostState output channel unk3[0] volume unk5 flag unk7[0]
+OrbisAudioOutSystemState loudness unk2[0] unk3[0]
+OrbisAudioOutMasteringStatesHeader id
+OrbisAudioOutOutputParam handle pointer
+OrbisUserServiceInitializeParams priority
+OrbisUserServiceLoginUserIdList userId[0] userId[3]
+OrbisUserServiceRegisteredUserIdList userId[0] userId[15]
+OrbisUserServiceEvent event userId
+LncAppParam size user_id app_opt crash_report LaunchAppCheck_flag
+OrbisSystemServiceStatus event_num is_system_ui_overlaid is_in_background_execution is_cpu_mode7_cpu_normal is_game_live_streaming_on_air is_out_of_vr_play_area
+OrbisVideoOutBufferAttribute format tmode aspect width height pixelPitch reserved[0]
+OrbisVideoOutFlipStatus num ptime stime flipArg reserved[0] numGpuFlipPending numFlipPending currentBuffer reserved1
+OrbisVideoOutResolutionStatus width height paneWidth paneHeight refreshRate screenSize flags reserved0 reserved1[0]

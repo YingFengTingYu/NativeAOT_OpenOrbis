@@ -14,7 +14,8 @@ $clang = (Get-Command clang.exe -CommandType Application | Select-Object -First 
 $llvm = Split-Path $clang
 . "$root/eng/check-toolchain.ps1"
 Assert-OrbisToolchain $versions $oo $llvm
-$refs = @()
+$bindings = Get-Content "$root/bindings/modules.json" -Raw | ConvertFrom-Json -AsHashtable
+$refs = @("$root/bindings/OpenOrbis.Bindings.dll")
 $direct = @()
 $modules = @()
 $sources = @()
@@ -45,7 +46,27 @@ foreach ($file in ($sources | Sort-Object -Unique)) {
     $native += $target
 }
 Write-Host "OpenOrbis NativeAOT -> $assembly"
-& "$root/eng/compile.ps1" -Ilc "$root/ilc/ilc.exe" -Pack "$root/framework" -InputAssembly $assembly -Object "$out/app.o" -References $refs -Direct ($direct + $modules) -RegionMiB $region
+& "$root/eng/compile.ps1" -Ilc "$root/ilc/ilc.exe" -Pack "$root/framework" -InputAssembly $assembly -Object "$out/app.o" -References $refs -Direct ($direct + $modules + @($bindings.Keys)) -RegionMiB $region
+# Mark all binding libraries as direct calls, but only link a module if one
+# of its imports survived NativeAOT trimming. Native companions can share them.
+$undefined = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+& "$llvm/llvm-nm.exe" -u -j "$out/app.o" @native | ForEach-Object { [void]$undefined.Add($_) }
+$imports = [ordered]@{}
+foreach ($module in $bindings.Keys) {
+    $entry = $bindings[$module]
+    $used = @($entry.symbols | Where-Object { $undefined.Contains($_) })
+    if (!$used.Count -and $module -cnotin $modules) { continue }
+    if ($entry.sha256 -ne (Get-FileHash -LiteralPath "$oo/lib/lib$module.so").Hash) {
+        throw "Unexpected import library for $module"
+    }
+    if ($used.Count) {
+        $imports[$module] = $used
+        if ($module -cnotin 'kernel','SceRandom') { $modules += $module }
+    }
+}
+$imports | ConvertTo-Json -Depth 3 | Set-Content "$out/bindings.json" -Encoding utf8NoBOM
+$modules = @($modules | Sort-Object -Unique)
+if ($imports.Count) { Write-Host "OpenOrbis.Bindings -> $($imports.Keys -join ', ')" }
 & "$root/eng/link.ps1" -Object "$out/app.o" -Native $native -Modules $modules -Runtime "$root/runtime" -Out $out
 dotnet "$root/audit/OrbisAudit.dll" "$out/app.elf" "$out/app.oelf" "$out/eboot.bin" --map "$out/app.map" |
     Tee-Object -FilePath "$out/audit.log" | Where-Object { $_ -notmatch '^DISPATCH ' }

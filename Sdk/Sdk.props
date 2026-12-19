@@ -13,6 +13,11 @@
     <AfterMicrosoftNETSdkTargets>$(AfterMicrosoftNETSdkTargets);$(MSBuildThisFileDirectory)Publish.targets</AfterMicrosoftNETSdkTargets>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="OpenOrbis.Bindings">
+      <HintPath>$(OpenOrbisSdkRoot)bindings/OpenOrbis.Bindings.dll</HintPath>
+      <Private>false</Private>
+      <ExternallyResolved>true</ExternallyResolved>
+    </Reference>
     <SupportedPlatform Include="openorbis" />
     <SdkSupportedTargetPlatformVersion Include="0.5.4" />
   </ItemGroup>

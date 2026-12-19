@@ -33,12 +33,14 @@ if ($Test) {
     & "$PSScriptRoot/../tools/OrbisAudit/Test-OrbisAudit.ps1" -Out "$Artifacts/tests/audit"
 }
 # Build the target archive before entering the Windows host's VS developer shell.
+& "$PSScriptRoot/build-bindings.ps1" -Out "$Artifacts/bindings"
 python "$PSScriptRoot/build-runtime.py" --runtime $Runtime --out "$Artifacts/native" --jobs $Jobs
 & "$PSScriptRoot/ilc/build-ilc.ps1" -Runtime $Runtime -Output "$Artifacts/ilc" -Jobs $Jobs
 & "$PSScriptRoot/pack.ps1" -Runtime $Runtime -Artifacts $Artifacts
 if ($Test) {
     & "$Artifacts/kit/install.ps1" -Root "$Artifacts/test-cli" -ToolchainCache $ToolchainCache -WithEmulator
     & "$PSScriptRoot/test-sdk.ps1" -Sdk "$Artifacts/test-cli" -Out "$Artifacts/tests/sdk"
+    & "$PSScriptRoot/../tests/bindings/test-abi.ps1" -Out "$Artifacts/tests/abi"
     & "$PSScriptRoot/test-rejections.ps1" -Sdk "$Artifacts/test-cli" -Out "$Artifacts/tests/rejections"
 }
 Write-Host "OpenOrbis kit ready at $Artifacts/kit"

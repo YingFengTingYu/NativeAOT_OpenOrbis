@@ -13,6 +13,10 @@ $Sdk = (Resolve-Path -LiteralPath $Sdk).Path
 $Out = (New-Item -ItemType Directory -Force $Out).FullName
 $cases = [ordered]@{
     HelloPS4 = @('Hello from HelloPS4!', 'openorbis-x64', '16384 byte pages')
+    OneModule = @('SYSTEM SERVICE overlaid=', 'ONE MODULE PASS exit=0')
+    BindingsProbe = @('BINDINGS UserService initial user is signed in','BINDINGS Pad connected=1',
+        'BINDINGS SystemService language=', 'BINDINGS VideoOut resolution=1280x720',
+        'BINDINGS AudioOut silent frames=512', 'BINDINGS PASS exit=0')
     Smoke = @('MANAGED entered','MANAGED methods PASS','MANAGED gc PASS','MANAGED thread tls PASS',
               'MANAGED exception PASS','MANAGED generic PASS','MANAGED callback PASS','MANAGED PASS exit=0')
     GcStress = @('POLL recursion PASS','POLL busy spin 8 GC PASS','POLL multi-entry 8 GC PASS','POLL PASS exit=0')
@@ -33,6 +37,8 @@ foreach ($name in $Probe) {
     dotnet new openorbis -n $name -o $project
     if ($name -ne 'HelloPS4') {
         Copy-Item -LiteralPath "$PSScriptRoot/ilc/$name/Program.cs" -Destination $project -Force
+    }
+    if ($name -notin 'OneModule','HelloPS4') {
         $file = "$project/$name.csproj"
         (Get-Content -Raw -LiteralPath $file).Replace('</PropertyGroup>','  <AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>') |
             Set-Content -LiteralPath $file -Encoding utf8NoBOM
@@ -46,10 +52,23 @@ foreach ($name in $Probe) {
         if (!(Test-Path "$obj/audit.log") -or !(Select-String -LiteralPath "$obj/audit.log" -SimpleMatch 'PASS OpenOrbis')) {
             throw "Missing audit for $name"
         }
+        if ($name -in 'HelloPS4','OneModule','BindingsProbe') {
+            $bindings = Get-Content "$obj/bindings.json" -Raw | ConvertFrom-Json -AsHashtable
+            $wanted = switch ($name) {
+                HelloPS4 { '' }
+                OneModule { 'SceSystemService' }
+                BindingsProbe { 'SceAudioOut,ScePad,SceSystemService,SceUserService,SceVideoOut' }
+            }
+            if (($bindings.Keys -join ',') -cne $wanted) { throw "Unexpected reachable bindings in $name" }
+            $raw = Get-Content "$obj/audit.log" -First 1
+            $needed = @((($raw -split ' needed=')[1] -split ',') | Sort-Object)
+            $expected = @(('libkernel.so','libSceRandom.so') + @($bindings.Keys | ForEach-Object { "lib$_.so" }) | Sort-Object)
+            if (Compare-Object $needed $expected -CaseSensitive) { throw "Unexpected ELF dependencies for $name ($raw)." }
+        }
         if ($name -eq 'TailDispatch') { python "$PSScriptRoot/ilc/check-tail-dispatch.py" "$obj/app.o" }
         if ($name -eq 'GcStress') { python "$PSScriptRoot/ilc/check-polls.py" "$obj/app.o" }
         & "$Sdk/run-shadps4.ps1" ./publish/eboot.bin -Output "$Out/logs/$name" -Expect $cases[$name]
-        Copy-Item -LiteralPath "$obj/audit.log" -Destination "$Out/logs/$name"
+        Copy-Item -LiteralPath "$obj/audit.log","$obj/bindings.json" -Destination "$Out/logs/$name"
     } finally { Pop-Location }
 }
 Write-Host "SDK verification complete. Logs: $Out/logs"

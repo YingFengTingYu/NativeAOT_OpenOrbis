@@ -23,10 +23,12 @@ if ((git -C $Runtime rev-parse HEAD) -ne $lock.runtime -or
 $auditor = "$repo/tools/OrbisAudit"
 dotnet build "$auditor/OrbisAudit.csproj" -c Release -p:RestoreLockedMode=true -p:NuGetAudit=false
 $nuget = $env:NUGET_PACKAGES ?? (Join-Path $HOME '.nuget/packages')
-foreach ($dir in 'eng','ilc','audit','framework/native','framework/lib/net11.0','runtime','notices') {
+foreach ($dir in 'eng','ilc','audit','bindings','framework/native','framework/lib/net11.0','runtime','notices') {
     New-Item -ItemType Directory -Force "$pack/$dir" | Out-Null
 }
 Copy-Item "$repo/Sdk" -Recurse -Destination $pack
+Copy-Item "$Artifacts/bindings/lib/OpenOrbis.Bindings.dll","$Artifacts/bindings/lib/OpenOrbis.Bindings.xml" "$pack/bindings"
+Copy-Item "$Artifacts/bindings/modules.json","$Artifacts/bindings/coverage.csv" "$pack/bindings"
 Copy-Item "$PSScriptRoot/compile.ps1","$PSScriptRoot/check-toolchain.ps1","$PSScriptRoot/link.ps1","$PSScriptRoot/orbis-linker.ps1","$PSScriptRoot/versions.json","$PSScriptRoot/ilc/ilc.lock.json" "$pack/eng"
 Copy-Item "$ilc/bin/ilc/*.dll","$ilc/bin/ilc/ilc.exe","$ilc/bin/ilc/ilc.*.json" "$pack/ilc"
 Copy-Item "$auditor/bin/Release/net11.0/*.dll","$auditor/bin/Release/net11.0/*.json" "$pack/audit"
@@ -61,7 +63,7 @@ foreach ($item in $version.packs.PSObject.Properties) {
     $name = "$($item.Name).$($item.Value.version).nupkg"
     $archive = [IO.Compression.ZipFile]::OpenRead("$kit/packages/$name")
     try {
-        $required = if ($item.Value.kind -eq 'sdk') { 'Sdk/Sdk.props','Sdk/Publish.targets','ilc/ilc.exe','runtime/libNativeAOT.OpenOrbis.a' } else { 'content/.template.config/template.json','content/OpenOrbisApp.csproj' }
+        $required = if ($item.Value.kind -eq 'sdk') { 'Sdk/Sdk.props','Sdk/Publish.targets','ilc/ilc.exe','runtime/libNativeAOT.OpenOrbis.a','bindings/OpenOrbis.Bindings.dll','bindings/modules.json' } else { 'content/.template.config/template.json','content/OpenOrbisApp.csproj' }
         foreach ($path in $required) {
             if (!$archive.GetEntry($path)) { throw "Missing $path in $name" }
         }
