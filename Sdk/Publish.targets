@@ -1,6 +1,14 @@
 <Project>
-  <Target Name="_OpenOrbisCheck" BeforeTargets="PrepareForPublish">
+  <!-- Check before RID-specific restore so unsupported targets fail with an actionable error. -->
+  <Target Name="_OpenOrbisEarlyCheck" BeforeTargets="CollectPackageReferences;ResolvePackageAssets"
+          Condition="'$(_IsPublishing)' == 'true' and '$(OutputType)' == 'Exe'"
+          DependsOnTargets="_OpenOrbisValidateOptions" />
+  <Target Name="_OpenOrbisCheck" BeforeTargets="PrepareForPublish" DependsOnTargets="_OpenOrbisValidateOptions">
     <Error Condition="'$(OutputType)' != 'Exe'" Text="OpenOrbis publishing requires an executable C# project." />
+  </Target>
+  <Target Name="_OpenOrbisValidateOptions">
+    <Error Condition="'$(PlatformTarget)' != '' and '$(PlatformTarget)' != 'AnyCPU' and '$(PlatformTarget)' != 'x64'"
+           Text="OpenOrbis supports only x64 or AnyCPU IL inputs." />
     <Error Condition="'$(RuntimeIdentifier)' != '' or '$(SelfContained)' == 'true' or '$(PublishAot)' == 'true' or '$(PublishSingleFile)' == 'true'"
            Text="net11.0-openorbis already runs its own NativeAOT toolchain. Omit RID, SelfContained, PublishAot and PublishSingleFile." />
     <Error Condition="'$(ConcurrentGarbageCollection)' == 'true' or '$(ServerGarbageCollection)' == 'true'"

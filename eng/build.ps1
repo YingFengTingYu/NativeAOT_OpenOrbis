@@ -39,5 +39,6 @@ python "$PSScriptRoot/build-runtime.py" --runtime $Runtime --out "$Artifacts/nat
 if ($Test) {
     & "$Artifacts/kit/install.ps1" -Root "$Artifacts/test-cli" -ToolchainCache $ToolchainCache -WithEmulator
     & "$PSScriptRoot/test-sdk.ps1" -Sdk "$Artifacts/test-cli" -Out "$Artifacts/tests/sdk"
+    & "$PSScriptRoot/test-rejections.ps1" -Sdk "$Artifacts/test-cli" -Out "$Artifacts/tests/rejections"
 }
 Write-Host "OpenOrbis kit ready at $Artifacts/kit"
