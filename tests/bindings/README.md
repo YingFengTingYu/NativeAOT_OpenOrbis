@@ -31,3 +31,7 @@ python -B tests/bindings/summarize.py --root $root --sdk-evidence $sdkEvidence -
 ```
 
 脚本读取显式核对的成功路径与导入名称，核对实际程序集、原生 ELF、执行镜像、模拟器版本和日志中的成功标记。`binding-status.csv` 逐项区分仅链接、模拟器调用、模拟器占位及仅测试错误路径。`probe-summary.json` 按库名及符号去重。任何一次探针调用均不能证明该接口全部参数、分支或真机行为正确。
+
+拿到工作负载包后，还可在汇总命令中追加 `--sdk-package $nupkg` 核对包内程序集、模块映射、覆盖表与审计。指定 `--sdk-evidence` 时还会与对应套件记录的整包 SHA-256 比对。
+
+对已提交证据运行 `python -B tests/bindings/test-summary.py` 可以复查汇总和九个反例。脚本在内存中模拟包、程序集、原生 ELF、退出码、日志和调用表发生变动，不覆盖原始文件。

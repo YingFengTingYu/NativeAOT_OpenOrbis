@@ -1,0 +1,36 @@
+{
+  "assemblySha256": "32a7939183419391b1355d0969595e17e6e5a5044450f4876fbffbfe5a0b15aa",
+  "coverageSha256": "139a22302c77cd08e44c9212f0e9ab0d16fed95707418380fa18b3051d427946",
+  "commit": "11557f2eb60b3b00712c8887c30852de7615d6df",
+  "probes": {
+    "BindingsProbe": 19,
+    "GeneratedProbe": 3,
+    "Devices": 17,
+    "Services": 39
+  },
+  "emulatorSha256": "a2ed2e18ec5998d23b72a627815f42575c6cb40402e61b2be4641c3a638a4324",
+  "sdk": "11.0.1-preview.3",
+  "sdkPackageSha256": "96a3536bb78dbfe29c4f1777745fc2c98fe4fd5f9a551133f80ef0e31a5fcc12",
+  "unique": {
+    "called": 62,
+    "called-emulator-placeholder": 11,
+    "called-error-path-only": 2,
+    "link-only": 497
+  },
+  "profiles": {
+    "OpenOrbis-v0.5.4": {
+      "called": 20,
+      "called-emulator-placeholder": 6,
+      "link-only": 371
+    },
+    "shadPS4-v.0.21.0": {
+      "called": 42,
+      "called-emulator-placeholder": 5,
+      "called-error-path-only": 2,
+      "link-only": 126
+    }
+  },
+  "modulesLinked": 34,
+  "modulesCalled": 19,
+  "hardware": "unverified"
+}

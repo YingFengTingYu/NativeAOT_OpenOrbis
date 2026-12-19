@@ -4,6 +4,7 @@ import csv
 import hashlib
 import io
 import json
+import zipfile
 from collections import Counter
 from pathlib import Path
 
@@ -41,7 +42,25 @@ def run(path, commit, managed):
     return result
 
 
-def collect(root, sdk, check=False):
+def verify_package(path, root, report):
+    with zipfile.ZipFile(path) as archive:
+        expected = {
+            "OpenOrbis.Bindings.dll": report["assembly"]["sha256"],
+            "modules.json": report["moduleMap"]["sha256"],
+            "coverage.csv": report["manifests"][0]["sha256"],
+        }
+        for name, digest in expected.items():
+            entry = "bindings/" + name
+            require(archive.namelist().count(entry) == 1 and hashlib.sha256(archive.read(entry)).hexdigest() == digest,
+                    f"different packaged {name}")
+        require(json.loads(archive.read("bindings/report.json")) == report, "different packaged audit")
+        for name in ("imports.csv", "coverage.md"):
+            data = archive.read("bindings/" + name).decode("utf-8-sig").replace("\r\n", "\n")
+            require(data == (root / name).read_text(encoding="utf-8-sig"), f"different packaged {name}")
+    print(f"PASS package binding assembly, module map and reports in {path.name}")
+
+
+def collect(root, sdk, check=False, package_path=None):
     report = read(root / "report.json")
     digest = hashlib.sha256((root / "coverage.csv").read_bytes()).hexdigest()
     require(report["passed"] and report["moduleMap"]["verified"] and
@@ -49,7 +68,9 @@ def collect(root, sdk, check=False):
     imported = {key(row): row for row in report["imports"]}
     coverage = {key(row): row for row in rows(root / "coverage.csv") if not row["reason"]}
     require(imported.keys() == coverage.keys() and len(imported) == report["totals"]["verified"] and
-            all(row["verified"] and row["linkVerified"] for row in imported.values()), "invalid static imports")
+            all(row["verified"] and row["linkVerified"] and row["coverage"]["header"] == coverage[pair]["header"]
+                and row["coverage"].get("profile", "OpenOrbis-v0.5.4") == coverage[pair]["profile"]
+                for pair, row in imported.items()), "invalid static imports")
     items = {pair: dict(module=pair[0], symbol=pair[1], source=coverage[pair]["header"],
                         profile=coverage[pair]["profile"], link="True", simulator="link-only", test="",
                         hardware="unverified") for pair in sorted(imported)}
@@ -83,7 +104,9 @@ def collect(root, sdk, check=False):
         require(len(base) == len(items) and {key(row) for row in base} == items.keys(),
                 "SDK results do not cover the same imports")
         probes = ("BindingsProbe", "GeneratedProbe")
-        require(all((row["test"] in probes) == (row["simulator"] != "link-only") for row in base),
+        require(all(row["link"] == "True" and row["hardware"] == "unverified" and
+                    (row["test"] == "" if row["simulator"] == "link-only" else row["test"] in probes)
+                    for row in base),
                 "unexpected SDK probe")
         for name in probes:
             checked(name, sdk / "sdk" / name, [row for row in base if row["test"] == name])
@@ -105,7 +128,25 @@ def collect(root, sdk, check=False):
                 set(elf["needed"]) == {"libkernel.so", *(f"lib{module}.so" for module, _ in seen)},
                 f"import mismatch for {name}")
 
+    if sdk:
+        # Require the SDK package of this exact workload version in the baseline run.
+        package = f"NativeAOT.OpenOrbis.Sdk.{summary['sdk']}.nupkg"
+        packages = read(sdk / "packages.json")
+        require(package in packages, "different workload in SDK results")
+        summary["sdkPackageSha256"] = packages[package].lower()
+    if package_path:
+        if sdk:
+            require(hashlib.sha256(package_path.read_bytes()).hexdigest() == summary["sdkPackageSha256"],
+                    "different SDK package")
+        verify_package(package_path, root, report)
     summary["unique"] = dict(sorted(Counter(row["simulator"] for row in items.values()).items()))
+    summary["profiles"] = {
+        profile: dict(sorted(Counter(row["simulator"] for row in items.values()
+                                     if row["profile"] == profile).items()))
+        for profile in sorted({row["profile"] for row in items.values()})
+    }
+    summary["modulesLinked"] = len({module for module, _ in items})
+    summary["modulesCalled"] = len({row["module"] for row in items.values() if row["test"]})
     summary["hardware"] = "unverified"
     stream = io.StringIO()
     writer = csv.DictWriter(stream, fieldnames=next(iter(items.values())).keys(), lineterminator="\n")
@@ -124,6 +165,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2] / "evidence/bindings")
     parser.add_argument("--sdk-evidence", type=Path, help="Output directory of eng/collect-results.ps1")
+    parser.add_argument("--sdk-package", type=Path, help="Optional SDK .nupkg to check in place")
     parser.add_argument("--check", action="store_true", help="Verify existing tables without rewriting them")
     args = parser.parse_args()
-    collect(args.root, args.sdk_evidence, args.check)
+    collect(args.root, args.sdk_evidence, args.check, args.sdk_package)
