@@ -1,6 +1,6 @@
 # NativeAOT_OpenOrbis
 
-Windows x64 预览版。面向 PS4 自制软件的社区工作负载，使用公开 OpenOrbis 工具链。仅在 shadPS4 验证，真机未验证。
+Windows x64 预览版 `11.0.1-preview.1`。面向 PS4 自制软件的社区工作负载，使用公开 OpenOrbis 工具链。仅在 shadPS4 验证，真机未验证。
 
 ## 安装
 
@@ -8,7 +8,7 @@ Windows x64 预览版。面向 PS4 自制软件的社区工作负载，使用公
 
 ```powershell
 # 在本压缩包的解压目录运行
-$root = "$env:LOCALAPPDATA/OpenOrbis11"
+$root = "$env:LOCALAPPDATA/NativeAOT_OpenOrbis/11.0.1-preview.1"
 ./install.ps1 -Root $root -WithEmulator
 . "$root/activate.ps1"
 dotnet new openorbis -n HelloPS4

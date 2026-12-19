@@ -4,6 +4,7 @@ param(
     [string] $Output = (Join-Path (Get-Location) ('artifacts\shadps4\' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))),
     [string] $Emulator = $env:SHADPS4,
     [string[]] $Expect = @(),
+    [ValidateCount(0,31)] [string[]] $GameArguments = @(),
     [int] $ExpectedExitCode = 0,
     [ValidateRange(1,3600)] [int] $TimeoutSeconds = 45,
     [switch] $Readback
@@ -34,7 +35,16 @@ $utf8 = [Text.UTF8Encoding]::new($false)
 [IO.File]::WriteAllText((Join-Path $user 'config.json'), ($config | ConvertTo-Json), $utf8)
 $startInfo = [Diagnostics.ProcessStartInfo]::new()
 $startInfo.FileName = $Emulator
-$startInfo.Arguments = '-g "' + $Eboot + '" --ignore-game-patch -f false'
+foreach ($value in '-g',$Eboot,'--ignore-game-patch','-f','false') {
+    $startInfo.ArgumentList.Add($value)
+}
+if ($GameArguments.Count) {
+    # shadPS4 0.21 supplies argv[0] only when no arguments follow "--".
+    # Give the CRT the same executable name so Main(string[]) sees all the arguments.
+    $startInfo.ArgumentList.Add('--')
+    $startInfo.ArgumentList.Add('/app0/' + [IO.Path]::GetFileName($Eboot))
+    foreach ($value in $GameArguments) { $startInfo.ArgumentList.Add($value) }
+}
 $startInfo.WorkingDirectory = $Output
 $startInfo.UseShellExecute = $false
 $startInfo.CreateNoWindow = $true
@@ -103,6 +113,7 @@ $result = [ordered]@{
     image = [IO.Path]::GetFileName($Eboot)
     imageSha256 = $imageHash.ToLowerInvariant()
     readback = [bool]$Readback
+    gameArguments = @($GameArguments)
     timeoutSeconds = $TimeoutSeconds
     timedOut = $timedOut
     hostExitCode = $hostCode
