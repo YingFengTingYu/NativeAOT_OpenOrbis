@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <LangVersion>preview</LangVersion>
+    <Nullable>annotations</Nullable>
+    <OutputPath>$(FrameworkRoot)/generators/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Gen>$(RuntimeSource)/src/libraries/System.Private.CoreLib/gen</Gen>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(MSBuildBinPath)/Roslyn/bincore/Microsoft.CodeAnalysis.dll;$(MSBuildBinPath)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" Private="false" />
+    <Compile Include="$(Gen)/ProductVersionInfoGenerator.cs;$(Gen)/EventSourceGenerator*.cs" />
+  </ItemGroup>
+</Project>

@@ -51,13 +51,14 @@ try {
     # bootstrapper, archives or dynamic libraries in the linker's search path.
     $pack = "$Output/pack"
     New-Item -ItemType Directory -Force $pack | Out-Null
-    tar.exe -xf $framework -C $pack 'runtimes/linux-x64/native/*.dll' 'runtimes/linux-x64/lib/net11.0/*.dll' 'Microsoft.NETCore.App.versions.txt' 'LICENSE.TXT' 'THIRD-PARTY-NOTICES.TXT'
+    tar.exe -xf $framework -C $pack 'runtimes/linux-x64/lib/net11.0/*.dll' 'Microsoft.NETCore.App.versions.txt' 'LICENSE.TXT' 'THIRD-PARTY-NOTICES.TXT'
     if ($LASTEXITCODE) { throw 'Failed to extract managed framework DLLs.' }
     $info = Get-Content -LiteralPath "$pack/Microsoft.NETCore.App.versions.txt"
     if ($info[0] -ne $versions.framework.dotnetCommit -or $info[1] -ne $versions.framework.version) {
         throw 'Unexpected managed framework version.'
     }
 
+    & "$PSScriptRoot/../framework/build-private.ps1" -Runtime $Runtime -Output "$Output/private" -Destination "$pack/runtimes/linux-x64/native" -Jobs $Jobs
     & "$PSScriptRoot/build-host-jit.ps1" -Runtime $Runtime -Output $Output -Jobs $Jobs
     & "$PSScriptRoot/generate-target.ps1" -Runtime $Runtime -Output $Output
     $project = "$Runtime/src/coreclr/tools/aot/ILCompiler/ILCompiler.csproj"

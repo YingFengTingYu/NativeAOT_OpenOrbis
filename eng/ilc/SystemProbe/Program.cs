@@ -2,7 +2,6 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -16,6 +15,9 @@ internal static class Program
             Console.WriteLine("SYSTEM.CS entered");
             Console.Error.WriteLine("SYSTEM.CS stderr");
             if (!Console.IsOutputRedirected || !Console.IsErrorRedirected ||
+                Environment.ProcessorCount is < 1 or > 7 || !OperatingSystem.IsOSPlatform("OPENORBIS") ||
+                OperatingSystem.IsLinux() || OperatingSystem.IsFreeBSD() ||
+                System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier != "openorbis-x64" ||
                 Environment.SystemPageSize != 16384 || Environment.ProcessId <= 0 ||
                 Environment.CurrentDirectory != "/app0" || AppContext.BaseDirectory != "/app0/")
                 return 10;
@@ -101,9 +103,9 @@ internal static class Program
                 _ = Guid.NewGuid();
                 return 19;
             }
-            catch (CryptographicException)
+            catch (PlatformNotSupportedException)
             {
-                Console.WriteLine("SYSTEM.CS secure random unsupported, reported CryptographicException");
+                Console.WriteLine("SYSTEM.CS secure random unsupported, reported PlatformNotSupportedException");
             }
 
             Console.WriteLine("SYSTEM.CS PASS exit=0");

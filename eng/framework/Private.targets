@@ -1,0 +1,25 @@
+<Project>
+  <PropertyGroup>
+    <Generated>$(FrameworkRoot)/generated/</Generated>
+    <ResourceName>FxResources.$(MSBuildProjectName).SR</ResourceName>
+    <ResourceName Condition="'$(MSBuildProjectName)' == 'System.Private.CoreLib'">System.Private.CoreLib.Strings</ResourceName>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'System.Private.CoreLib'">
+    <ProjectReference Remove="$(LibrariesProjectRoot)System.Private.CoreLib/gen/System.Private.CoreLib.Generators.csproj" />
+    <Analyzer Include="$(FrameworkRoot)/generators/Generators.dll;$(InteropDir)/Microsoft.Interop.LibraryImportGenerator.dll;$(InteropDir)/Microsoft.Interop.SourceGeneration.dll" />
+    <Compile Remove="$(IntermediatesDir)/nativeaot/Runtime/Full/AsmOffsets.cs" />
+    <Compile Include="$(Generated)AsmOffsets.cs" />
+    <Compile Remove="$(CoreLibSharedDir)System/OperatingSystem.cs;$(CommonPath)Interop/Unix/System.Native/Interop.GetRandomBytes.cs" />
+    <Compile Include="$(Generated)OperatingSystem.cs;$(Generated)Interop.GetRandomBytes.cs;$(MSBuildThisFileDirectory)Environment.OpenOrbis.cs" />
+    <EmbeddedResource Include="$(Generated)ILLink.LinkAttributes.xml" LogicalName="ILLink.LinkAttributes.xml" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/Resources/Strings.resx')">
+    <EmbeddedResource Include="Resources/Strings.resx" />
+    <Compile Include="$(CommonPath)System/SR.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'System.Private.StackTraceMetadata'">
+    <EmbeddedResource Update="$(CoreLibSharedDir)Resources/Strings.resx;Resources/Strings.resx" ManifestResourceName="$(ResourceName)" LogicalName="$(ResourceName).resources" />
+    <Compile Include="$(Generated)$(MSBuildProjectName).SR.cs" />
+    <EmbeddedResource Include="$(Generated)$(MSBuildProjectName).Substitutions.xml" LogicalName="ILLink.Substitutions.xml" />
+  </ItemGroup>
+</Project>

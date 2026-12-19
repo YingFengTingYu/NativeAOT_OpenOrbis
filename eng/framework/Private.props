@@ -1,0 +1,45 @@
+<Project>
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$(FrameworkRoot)/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <OutputPath>$(FrameworkRoot)/bin/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <LibrariesProjectRoot>$(RuntimeSource)/src/libraries/</LibrariesProjectRoot>
+    <CoreClrProjectRoot>$(RuntimeSource)/src/coreclr/</CoreClrProjectRoot>
+    <CompilerCommonPath>$(CoreClrProjectRoot)tools/Common/</CompilerCommonPath>
+    <AotCommonPath>$(CoreClrProjectRoot)nativeaot/Common/src/</AotCommonPath>
+    <CommonPath>$(LibrariesProjectRoot)Common/src/</CommonPath>
+    <CoreLibSharedDir>$(LibrariesProjectRoot)System.Private.CoreLib/src/</CoreLibSharedDir>
+    <TargetFramework>net11.0</TargetFramework>
+    <TargetOS>openorbis</TargetOS>
+    <TargetArchitecture>x64</TargetArchitecture>
+    <TargetsUnix>true</TargetsUnix>
+    <Platform>x64</Platform>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <FeaturePerfTracing>false</FeaturePerfTracing>
+    <FeatureComWrappers>true</FeatureComWrappers>
+    <DefineConstants>NATIVEAOT;NETCOREAPP;TARGET_UNIX;TARGET_64BIT;TARGET_AMD64;TARGET_OPENORBIS;FEATURE_COMWRAPPERS</DefineConstants>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <AddAdditionalExplicitAssemblyReferences>false</AddAdditionalExplicitAssemblyReferences>
+    <DisableImplicitConfigurationDefines>true</DisableImplicitConfigurationDefines>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RuntimeMetadataVersion>v4.0.30319</RuntimeMetadataVersion>
+    <NoStdLib>true</NoStdLib>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <GenerateNeutralResourcesLanguageAttribute>false</GenerateNeutralResourcesLanguageAttribute>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <LangVersion>preview</LangVersion>
+    <Features>strict;nullablePublicOnly</Features>
+    <PathMap>$(RuntimeSource)=/_/runtime,$(FrameworkRoot)=/_/artifacts,$(MSBuildThisFileDirectory)=/_/eng/framework/</PathMap>
+    <Optimize>true</Optimize>
+    <SignAssembly>true</SignAssembly>
+    <PublicSign>true</PublicSign>
+    <AssemblyOriginatorKeyFile>$(FrameworkRoot)/generated/public.snk</AssemblyOriginatorKeyFile>
+    <Version>11.0.1-openorbis</Version>
+    <AssemblyVersion>11.0.0.0</AssemblyVersion>
+    <InformationalVersion>$(Version)+$(RuntimeCommit)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- Matches runtime/Directory.Build.props and nativeaot/Directory.Build.props. -->
+    <NoWarn>$(NoWarn);0419;0649;8500;8969;8602;8603;8604;8618;8625;8632;8765;3016</NoWarn>
+  </PropertyGroup>
+</Project>
