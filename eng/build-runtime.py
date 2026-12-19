@@ -143,8 +143,13 @@ overlay("FinalizerHelpers.cpp", [
      "        return false;\n"
      "    if (g_FinalizerDoneEvent.Wait(INFINITE, false) != WAIT_OBJECT_0) return false;\n"
      "    g_FinalizerDoneEvent.Reset();")])
-overlay("main.cpp", [("    minipal_increase_descriptor_limit();",
-                     "    // Orbis has a fixed descriptor limit.")])
+overlay("main.cpp", [
+    ("#ifndef NATIVEAOT_DLL\n\n#if defined(_WIN32)\nint __cdecl wmain",
+     '#ifndef NATIVEAOT_DLL\nextern "C" void OrbisConfigureLaunch(int, char **);\n\n#if defined(_WIN32)\nint __cdecl wmain'),
+    ("    int initval = InitializeRuntime();",
+     "    OrbisConfigureLaunch(argc, argv);\n    int initval = InitializeRuntime();"),
+    ("    minipal_increase_descriptor_limit();",
+     "    // Orbis has a fixed descriptor limit.")])
 
 asm = rt/"unix/AsmOffsets.cpp"
 save(obj/"AsmOffsets.inc", subprocess.check_output([cc, *flags(rt/"amd64/AllocFast.S"), "-x", "c++", "-E", "-P", asm], text=True))

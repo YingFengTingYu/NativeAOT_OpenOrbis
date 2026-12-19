@@ -81,16 +81,6 @@ void SystemNative_GetNonCryptographicallySecureRandomBytes(uint8_t *buffer, int3
     }
 }
 
-int32_t SystemNative_GetCryptographicallySecureRandomBytes(uint8_t *buffer, int32_t length)
-{
-    // shadPS4 v.0.21.0 implements libSceRandom with std::rand. Never pass that
-    // off as secure entropy. The CoreLib wrapper throws on this return code.
-    (void)buffer;
-    (void)length;
-    errno = ENOTSUP;
-    return -1;
-}
-
 int32_t SystemNative_SchedGetCpu(void)
 {
     int32_t cpu = sceKernelGetCurrentCpu();

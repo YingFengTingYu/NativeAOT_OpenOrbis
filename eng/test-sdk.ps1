@@ -53,6 +53,7 @@ $cases = [ordered]@{
     ExtraProbe = @('EXTRA.CS PASS exit=0')
     NetProbe = @('NET.CS IPv4 localhost and family detection PASS','NET.CS TCP cancellation, 64 round trips, polling and EOF PASS','NET.CS UDP datagram and sender endpoint PASS','NET.CS connection refused PASS','NET.CS PASS exit=0')
     HashProbe = @('HASH.CS PASS exit=0')
+    EntropyProbe = @('ENTROPY.CS arguments preserved','ENTROPY.CS Guid v4, two 65539-byte reads and 8192 parallel GUIDs PASS','ENTROPY.CS PASS exit=0')
     PlatformProbe = @('PLATFORM rid=openorbis-x64','PLATFORM RandomNumberGenerator.Fill unsupported PASS','PLATFORM unsupported native cryptography PASS','PLATFORM PASS exit=0')
 }
 if (!$Probe) { $Probe = @($cases.Keys) }
@@ -99,9 +100,12 @@ foreach ($name in $Probe) {
         }
         if ($name -eq 'TailDispatch') { python "$PSScriptRoot/ilc/check-tail-dispatch.py" "$obj/app.o" --objdump $Objdump }
         if ($name -eq 'GcStress') { python "$PSScriptRoot/ilc/check-polls.py" "$obj/app.o" --objdump $Objdump }
-        & $runner @run "$publish/$name.pkg" -Output "$Out/logs/$name" -Expect $cases[$name]
+        $options = @{}
+        if ($name -eq 'EntropyProbe') { $options = @{ HostEntropy = $true; GameArguments = @('keep','two words') } }
+        & $runner @run @options "$publish/$name.pkg" -Output "$Out/logs/$name" -Expect $cases[$name]
         $pkg = Get-Content -LiteralPath "$obj/package.json" -Raw | ConvertFrom-Json
         $result = Get-Content -LiteralPath "$Out/logs/$name/result.json" -Raw | ConvertFrom-Json
+        if ($name -eq 'EntropyProbe' -and $result.hostRandomBlocks -lt 17) { throw 'Missing or incomplete host RNG exchange.' }
         if ($pkg.pkgSha256 -cne $result.packageSha256 -or $pkg.ebootSha256 -cne $result.imageSha256 -or
             (Get-FileHash -LiteralPath "$obj/eboot.bin").Hash -ne $result.imageSha256 -or
             (Get-FileHash -LiteralPath "$Out/logs/$name/package/uroot/sce_sys/icon0.png").Hash -ne $pkg.iconSha256) {

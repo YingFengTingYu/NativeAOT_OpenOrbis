@@ -9,6 +9,9 @@ param(
     [int] $ExpectedExitCode = 0,
     [ValidateRange(1,3600)] [int] $TimeoutSeconds = 45,
     [switch] $Readback,
+    # Test only. Use Windows' RNG over an exclusive, per-process loopback
+    # connection. Enable only for trusted applications on a trusted host.
+    [switch] $HostEntropy,
     # A previous test's user directory. Import game saves only.
     [string] $ProfileSource,
     [switch] $Keyboard,
@@ -107,10 +110,11 @@ $startInfo.FileName = $Emulator
 foreach ($value in '-g',$Eboot,'--ignore-game-patch','-f','false') {
     $startInfo.ArgumentList.Add($value)
 }
-if ($GameArguments.Count) {
+if ($GameArguments.Count -or $HostEntropy) {
     # shadPS4 0.21 supplies argv[0] only when no arguments follow "--".
     # Give the CRT the same executable name so Main(string[]) sees all the arguments.
     $startInfo.ArgumentList.Add('--')
+    $programIndex = $startInfo.ArgumentList.Count
     $startInfo.ArgumentList.Add('/app0/' + [IO.Path]::GetFileName($Eboot))
     foreach ($value in $GameArguments) { $startInfo.ArgumentList.Add($value) }
 }
@@ -124,6 +128,9 @@ $startInfo.RedirectStandardError = $true
 # Serialize runs even when MSBuild/test processes use different output directories.
 $gate = [Threading.Mutex]::new($false, 'Local\OpenOrbis.ShadPS4.Test')
 $owned = $false
+$listener = $null
+$provider = $null
+$entropy = [hashtable]::Synchronized(@{ Client = $null; Blocks = 0 })
 try {
     try { $owned = $gate.WaitOne([TimeSpan]::FromHours(1)) }
     catch [Threading.AbandonedMutexException] { $owned = $true }
@@ -141,6 +148,39 @@ try {
             break
         }
         Start-Sleep -Milliseconds 750
+    }
+    if ($HostEntropy) {
+        # Keep the endpoint reserved until the guest exits. Only the first
+        # connection is serviced. No entropy in argv, the profile or results.
+        $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
+        $listener.ExclusiveAddressUse = $true
+        $listener.Start(1)
+        $port = $listener.LocalEndpoint.Port
+        $tag = [Guid]::NewGuid().ToString('N')
+        $startInfo.ArgumentList[$programIndex] = "openorbis-host-v1:${port}:${tag}:" + $startInfo.ArgumentList[$programIndex]
+        $provider = [PowerShell]::Create()
+        [void]$provider.AddScript({
+            param($listener, $tag, $state)
+            $ErrorActionPreference = 'Stop'
+            $client = $null
+            try {
+                $client = $listener.AcceptTcpClient()
+                $state.Client = $client
+                $client.NoDelay = $true
+                $client.SendTimeout = 5000
+                $stream = $client.GetStream()
+                $id = [Text.Encoding]::ASCII.GetBytes($tag)
+                $stream.Write($id, 0, $id.Length)
+                while ($stream.ReadByte() -eq 1) {
+                    $block = [Security.Cryptography.RandomNumberGenerator]::GetBytes(16384)
+                    try { $stream.Write($block, 0, $block.Length); $state.Blocks++ }
+                    finally { [Array]::Clear($block, 0, $block.Length) }
+                }
+            } finally {
+                if ($client) { $client.Dispose() }
+            }
+        }.ToString()).AddArgument($listener).AddArgument($tag).AddArgument($entropy)
+        $providerTask = $provider.BeginInvoke()
     }
     $process = [Diagnostics.Process]::Start($startInfo)
     try {
@@ -183,6 +223,9 @@ try {
     }
     finally { $process.Dispose() }
 } finally {
+    if ($listener) { $listener.Stop() }
+    if ($entropy.Client) { $entropy.Client.Dispose() }
+    if ($provider) { $provider.Dispose() }
     if ($owned) { $gate.ReleaseMutex() }
     $gate.Dispose()
 }
@@ -221,6 +264,7 @@ $result = [ordered]@{
     passed = $passed
 }
 if ($packageHash) { $result.packageSha256 = $packageHash }
+if ($HostEntropy) { $result.hostRandomBlocks = $entropy.Blocks }
 if ($ProfileSource) { $result.saveFilesImported = $copiedSaves }
 if ($Keyboard -or $Mouse) { $result.input = $config.Input }
 if ($InputBindings.Count) { $result.inputBindings = $InputBindings }

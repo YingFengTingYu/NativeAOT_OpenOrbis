@@ -1,0 +1,3 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] ENTROPY.CS arguments preserved
+[Tty] <Info> (.NET TP Worker) logger.cpp:62 log_flush: [stdout] ENTROPY.CS Guid v4, two 65539-byte reads and 8192 parallel GUIDs PASS
+[Tty] <Info> (.NET TP Worker) logger.cpp:62 log_flush: [stdout] ENTROPY.CS PASS exit=0
