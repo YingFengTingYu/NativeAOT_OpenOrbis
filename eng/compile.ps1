@@ -7,6 +7,7 @@ param(
     [Parameter(Mandatory)][string]$Object,
     [string[]]$References = @(),
     [string[]]$Direct = @(),
+    [switch]$ConcurrentGC,
     [ValidateRange(64,4096)][int]$RegionMiB = 512
 )
 $ErrorActionPreference = 'Stop'
@@ -35,7 +36,7 @@ $arguments = @(
     '--directpinvoke:System.Native'
     '--directpinvoke:__Internal'
     "--runtimeknob:System.GC.RegionRange=$([long]$RegionMiB*1MB)"
-    '--runtimeknob:System.GC.Concurrent=false'
+    "--runtimeknob:System.GC.Concurrent=$($ConcurrentGC.ToString().ToLowerInvariant())"
     '--runtimeknob:System.GC.Server=false'
     '--runtimeknob:RUNTIME_IDENTIFIER=openorbis-x64'
     '--stacktracedata:frames'

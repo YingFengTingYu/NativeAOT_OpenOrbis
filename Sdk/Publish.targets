@@ -16,8 +16,9 @@
            Text="OpenOrbis supports only x64 or AnyCPU IL inputs." />
     <Error Condition="'$(RuntimeIdentifier)' != '' or '$(SelfContained)' == 'true' or '$(PublishAot)' == 'true' or '$(PublishSingleFile)' == 'true'"
            Text="net11.0-openorbis already runs its own NativeAOT toolchain. Omit RID, SelfContained, PublishAot and PublishSingleFile." />
-    <Error Condition="'$(ConcurrentGarbageCollection)' == 'true' or '$(ServerGarbageCollection)' == 'true'"
-           Text="OpenOrbis supports non-concurrent workstation GC only." />
+    <Error Condition="'$(ServerGarbageCollection)' == 'true'" Text="OpenOrbis supports workstation GC only." />
+    <Error Condition="'$(ConcurrentGarbageCollection)' != 'true' and '$(ConcurrentGarbageCollection)' != 'false'"
+           Text="Set ConcurrentGarbageCollection to true or false." />
     <Error Condition="'$(InvariantGlobalization)' != 'true'" Text="This OpenOrbis SDK only supports invariant globalization." />
   </Target>
 
@@ -35,6 +36,7 @@
       <_OrbisConfig Include="Input=$(TargetPath)" />
       <_OrbisConfig Include="Format=$(OpenOrbisFormat)" />
       <_OrbisConfig Include="RegionMiB=$(OpenOrbisGcRegionSizeMiB)" />
+      <_OrbisConfig Include="ConcurrentGC=$(ConcurrentGarbageCollection)" />
       <_OrbisConfig Include="@(_OrbisRef->'Reference=%(FullPath)')" />
       <_OrbisConfig Include="@(OpenOrbisSource->'Source=%(FullPath)')" />
       <_OrbisConfig Include="@(OpenOrbisModule->'Module=%(Identity)')" />

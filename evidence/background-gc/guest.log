@@ -1,0 +1,13 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BGC entered latency=Interactive server=False
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BGC round=0 index=9 concurrent=True writes=16640
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BGC round=1 index=11 concurrent=True writes=17408
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BGC round=2 index=13 concurrent=True writes=18176
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BGC round=3 index=15 concurrent=True writes=18688
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BGC round=4 index=17 concurrent=True writes=18944
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BGC round=5 index=19 concurrent=True writes=19456
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BGC round=6 index=21 concurrent=True writes=19968
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BGC round=7 index=23 concurrent=True writes=20480
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BGC round=8 index=25 concurrent=True writes=21248
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BGC round=9 index=27 concurrent=True writes=21504
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BGC concurrent Gen2 collections and write barriers PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BGC PASS exit=0

@@ -54,9 +54,8 @@ try {
         Test-RejectedCommand $case[0] $case[2] dotnet $publish
     }
     $template | Set-Content -LiteralPath Test.csproj
-    $nonconcurrent = 'OpenOrbis supports non-concurrent workstation GC only.'
-    Test-RejectedCommand 'server' $nonconcurrent dotnet ($publish + '-p:ServerGarbageCollection=true')
-    Test-RejectedCommand 'concurrent' $nonconcurrent dotnet ($publish + '-p:ConcurrentGarbageCollection=true')
+    Test-RejectedCommand 'server' 'OpenOrbis supports workstation GC only.' dotnet ($publish + '-p:ServerGarbageCollection=true')
+    Test-RejectedCommand 'concurrent' 'Set ConcurrentGarbageCollection to true or false.' dotnet ($publish + '-p:ConcurrentGarbageCollection=invalid')
     Test-RejectedCommand 'globalization' 'only supports invariant globalization' dotnet ($publish + '-p:InvariantGlobalization=false')
     Test-RejectedCommand 'platform' 'OpenOrbis supports only x64' dotnet ($publish + '-p:PlatformTarget=x86')
     Test-RejectedCommand 'rid' 'Omit RID' dotnet ($publish + @('-r','linux-x64'))
