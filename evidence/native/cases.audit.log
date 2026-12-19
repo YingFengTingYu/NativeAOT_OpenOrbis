@@ -1,0 +1,14 @@
+ok Jaguar AVX/BMI1/F16C plus AVX2 byte pattern in a data symbol exit=0
+ok OELF without section headers exit=0
+ok Linux interpreter exit=1
+ok Linux DT_NEEDED exit=1
+ok foreign static C library exit=1
+ok SCE import string exit=1
+ok modified SELF code exit=1
+ok AVX2 exit=1
+ok AVX2 in a relocatable object exit=1
+ok FMA exit=1
+ok BMI2 exit=1
+ok AVX512 exit=1
+ok unconfirmed code or data requires review exit=1
+ok ILC required mask exit=1

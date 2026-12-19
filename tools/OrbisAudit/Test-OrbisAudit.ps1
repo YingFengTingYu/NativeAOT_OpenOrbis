@@ -44,21 +44,32 @@ g_requiredCpuFeatures: .long $Required
 }
 
 function Assert-Audit([string]$Case, [string]$Match, [string]$Raw='fixture.elf', [string]$Orbis='fixture.oelf',
-                      [string]$Self='eboot.bin', [string]$Map='fixture.map') {
+                      [string]$Self='eboot.bin', [string]$Map='fixture.map', [switch]$ObjectOnly) {
     $PSNativeCommandUseErrorActionPreference = $false
-    $log = & dotnet $auditor $Raw $Orbis $Self --map $Map 2>&1 | Out-String
+    $options = if ($ObjectOnly) { '--object', 'fixture.o' } else { $Raw, $Orbis, $Self, '--map', $Map }
+    $log = & dotnet $auditor @options 2>&1 | Out-String
     $exit = $LASTEXITCODE
     $expected = if ($Match.StartsWith('PASS')) { 0 } else { 1 }
     if ($exit -ne $expected -or $log -notmatch $Match) { throw "$Case expected '$Match', exit $exit$([Environment]::NewLine)$log" }
-    Write-Host "ok $Case exit=$exit"
+    Write-Output "ok $Case exit=$exit"
 }
 
 Push-Location $Out
 try {
     $link = @('-m', 'elf_x86_64', '-pie', '--script', "$env:OO_PS4_TOOLCHAIN/link.x", '--eh-frame-hdr', '-L', $lib,
-              'fixture.o', '-lc', '-lkernel', "$lib/crt1.o", "$lib/crti.o", "$lib/crtn.o")
+              'fixture.o', '-lc', '-lkernel', '-lSceVideoOut', '-lSceGnmDriver', "$lib/crt1.o", "$lib/crti.o", "$lib/crtn.o")
     Build-Fixture "vaddps %ymm0,%ymm1,%ymm2; andn %eax,%ebx,%ecx; vcvtph2ps %xmm1,%xmm2"
     Assert-Audit 'Jaguar AVX/BMI1/F16C plus AVX2 byte pattern in a data symbol' 'PASS OpenOrbis'
+    $oelf = [IO.File]::ReadAllBytes("$Out/fixture.oelf")
+    $self = [IO.File]::ReadAllBytes("$Out/eboot.bin")
+    $embedded = 32 + [BitConverter]::ToUInt16($self, 24) * 32
+    foreach ($i in ((40..47) + (58..63))) {
+        $oelf[$i] = 0
+        $self[$embedded + $i] = 0
+    }
+    [IO.File]::WriteAllBytes("$Out/sectionless.oelf", $oelf)
+    [IO.File]::WriteAllBytes("$Out/sectionless.bin", $self)
+    Assert-Audit 'OELF without section headers' 'PASS OpenOrbis' -Orbis sectionless.oelf -Self sectionless.bin
     ld.lld @link '--dynamic-linker=/lib64/ld-linux-x86-64.so.2' -o loader.elf
     Assert-Audit 'Linux interpreter' 'unexpected PT_INTERP' -Raw loader.elf
     '.text' | Set-Content empty.S -Encoding ascii
@@ -78,6 +89,7 @@ try {
     Assert-Audit 'modified SELF code' 'SELF segment 0 differs' -Self bad.bin
     Build-Fixture 'vpaddd %ymm1,%ymm1,%ymm1'
     Assert-Audit 'AVX2' 'FORBIDDEN AVX2'
+    Assert-Audit 'AVX2 in a relocatable object' 'FORBIDDEN AVX2' -ObjectOnly
     Build-Fixture 'vfmadd132ps %xmm1,%xmm2,%xmm3'
     Assert-Audit 'FMA' 'FORBIDDEN FMA'
     Build-Fixture 'bzhi %eax,%ecx,%edx'
