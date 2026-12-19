@@ -1,0 +1,9 @@
+{
+  "commit": "11557f2eb60b3b00712c8887c30852de7615d6df",
+  "modules": {
+    "Keyboard": ["sceKeyboardReadState"],
+    "Mouse": ["sceMouseClose", "sceMouseInit", "sceMouseOpen", "sceMouseRead"],
+    "SaveData": ["sceSaveDataGetMountInfo", "sceSaveDataInitialize3", "sceSaveDataMount2",
+                 "sceSaveDataTerminate", "sceSaveDataUmountWithBackup"]
+  }
+}

@@ -20,7 +20,11 @@ PROJECT = """<Project Sdk="Microsoft.NET.Sdk">
 """
 # The erroneous negative fixtures use known Pad.h and libkernel.h prototypes.
 SOURCE = """using System.Runtime.InteropServices;
+#if WRONG_PROFILE
+namespace OpenOrbis.ShadPS4;
+#else
 namespace OpenOrbis;
+#endif
 
 public static unsafe partial class Pad
 {
@@ -117,6 +121,7 @@ def main():
         passed.append(name)
 
     case("valid")
+    case("wrong-profile", "WRONG_PROFILE", expected=("public static class in OpenOrbis",))
     case("stale-map", expected=("symbol list differs", "library digest mismatch"))
     case("wrong-flags", "WRONG_FLAGS", expected=("ExactSpelling", "managed name", "public static extern"))
     bad = PAD.replace("scePadClose,", "scePadClose,skipped") + \

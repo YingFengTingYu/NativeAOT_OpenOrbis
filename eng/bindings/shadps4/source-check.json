@@ -1,0 +1,116 @@
+{
+  "shadPS4": "11557f2eb60b3b00712c8887c30852de7615d6df",
+  "sdl": "d5af35e3fbb5bb6555ed00e69740d52af2a4e877",
+  "scancodesSha256": "9bf52ccfdff797034c492fc480dd9143c478c99afd2adf6d12e6440c47f33977",
+  "sources": {
+    "src/common/types.h": "d3f683316c81841456578d5faa3796ffda157c693dba7b558e18220a3b12a4bc",
+    "src/core/libraries/system/userservice.h": "eec8f98d35c6fb4ac409f0543b97f7243fae957083c82a2cbaeed15e379c7005",
+    "src/core/libraries/save_data/savedata_error.h": "c08c53e08b13e3ebc08dc180d12880925207534de79483ec16956ec29aaf87c3",
+    "src/common/cstring.h": "28c833a4fcd37d9b0e6658fd8088a959b474cd8801527356affd0b06c5007e26",
+    "src/core/libraries/keyboard/keyboard.cpp": "21a27332a3c7f771ab4624f1a9d00c1e9551ce20f0b88f45a154d412bfec6cf0",
+    "src/core/libraries/keyboard/keyboard.h": "b46d033f91bdbce40f170ba6e252524d5ce5603eb4d2ddbcd0124b0cc3f360e9",
+    "src/core/libraries/mouse/mouse.h": "6b5e86b5741a6d469453e3bf3e0037ba378a9b194278c0880ca7d201655dfdbe",
+    "src/core/libraries/mouse/mouse.cpp": "c8e340a809ad4ee93ed22d51b58a545c9df2bc31bee1b650e5e75c2b75a98f9e",
+    "src/core/libraries/save_data/savedata.cpp": "b9d621b545ca345af2644c2d88353e44827d9070673e13fe18f67d29caa85d81",
+    "src/core/libraries/save_data/savedata.h": "92f8f3d70b18854a23b5e4e07cb9354640faed8f55d0420fdadaf12a2d6bad38"
+  },
+  "headers": {
+    "Keyboard": "bc87279abf07fe86a57edc5bf1618c1ca78ace3eef331c4f36c1e9cde9364c9d",
+    "Mouse": "c34b028dcf143e04fcb8c2fad9d4e879d3218134b80e0a5c4bfcd2f213160341",
+    "SaveData": "1985f6656ccfb4861919e14180edefc99f65e0c461d8cd4e8e0f89cc2742fe12"
+  },
+  "functions": [
+    {
+      "symbol": "sceKeyboardReadState",
+      "source": "keyboard/keyboard.cpp",
+      "line": 80
+    },
+    {
+      "symbol": "sceMouseClose",
+      "source": "mouse/mouse.cpp",
+      "line": 24
+    },
+    {
+      "symbol": "sceMouseInit",
+      "source": "mouse/mouse.cpp",
+      "line": 64
+    },
+    {
+      "symbol": "sceMouseOpen",
+      "source": "mouse/mouse.cpp",
+      "line": 86
+    },
+    {
+      "symbol": "sceMouseRead",
+      "source": "mouse/mouse.cpp",
+      "line": 110
+    },
+    {
+      "symbol": "sceSaveDataGetMountInfo",
+      "source": "save_data/savedata.cpp",
+      "line": 1023
+    },
+    {
+      "symbol": "sceSaveDataInitialize3",
+      "source": "save_data/savedata.cpp",
+      "line": 1234
+    },
+    {
+      "symbol": "sceSaveDataMount2",
+      "source": "save_data/savedata.cpp",
+      "line": 1305
+    },
+    {
+      "symbol": "sceSaveDataTerminate",
+      "source": "save_data/savedata.cpp",
+      "line": 1704
+    },
+    {
+      "symbol": "sceSaveDataUmountWithBackup",
+      "source": "save_data/savedata.cpp",
+      "line": 1758
+    }
+  ],
+  "layouts": [
+    {
+      "type": "OrbisKeyboardData",
+      "source": "keyboard/keyboard.h",
+      "fields": 7
+    },
+    {
+      "type": "OrbisMouseOpenParam",
+      "source": "mouse/mouse.h",
+      "fields": 2
+    },
+    {
+      "type": "OrbisMouseData",
+      "source": "mouse/mouse.h",
+      "fields": 8
+    },
+    {
+      "type": "OrbisSaveDataDirName",
+      "source": "save_data/savedata.h",
+      "fields": 1
+    },
+    {
+      "type": "OrbisSaveDataMountPoint",
+      "source": "save_data/savedata.cpp",
+      "fields": 1
+    },
+    {
+      "type": "OrbisSaveDataMount2",
+      "source": "save_data/savedata.cpp",
+      "fields": 5
+    },
+    {
+      "type": "OrbisSaveDataMountInfo",
+      "source": "save_data/savedata.cpp",
+      "fields": 3
+    },
+    {
+      "type": "OrbisSaveDataMountResult",
+      "source": "save_data/savedata.cpp",
+      "fields": 5
+    }
+  ]
+}

@@ -34,6 +34,8 @@ foreach ($group in ($entries | Where-Object { !$_.reason } | Group-Object module
 }
 if (!$modules.Count) { throw 'Empty native import map.' }
 $modules | ConvertTo-Json -Depth 4 | Set-Content "$Out/modules.json" -Encoding utf8NoBOM
-$csv = (($entries | ConvertTo-Csv) -join "`n") + "`n"
+$csv = (($entries | Select-Object module,header,symbol,reason,
+    @{n='profile';e={if ($_.profile) { $_.profile } else { 'OpenOrbis-v0.5.4' }}},headerRejection |
+    ConvertTo-Csv) -join "`n") + "`n"
 [IO.File]::WriteAllText("$Out/coverage.csv", $csv, [Text.UTF8Encoding]::new($false))
 Write-Host "OpenOrbis.Bindings contains $($byName.Count) imports from $($modules.Count) libraries."

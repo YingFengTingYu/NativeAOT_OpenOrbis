@@ -14,9 +14,9 @@
 ## 产物和验收
 
 - 输出目录下的 `*.g.cs` 可并入允许 unsafe 的 C# 项目。重复生成会清理带本生成器标记的过期模块。请保留生成源在构建输出目录内。
-- `coverage.csv` 按模块和符号唯一记录 `module,header,symbol,reason`。只有 `reason` 为空才表示生成。缺少可解析 C 声明的头可用空 `symbol` 记录头级原因。手工映射 Pad、AudioOut、UserService、SystemService、VideoOut 不重复计入。
+- `coverage.csv` 按模块和符号唯一记录 `module,header,symbol,reason,profile,headerRejection`。只有 `reason` 为空才表示生成。`profile` 区分原始声明与仅适用于固定模拟器的 ABI。后一类在 `headerRejection` 保留拒绝 OpenOrbis 原声明的原因。缺少可解析 C 声明的头可用空 `symbol` 记录头级原因。手工映射 Pad、AudioOut、UserService、SystemService、VideoOut 不重复计入。
 - 同级 `generated.work/` 中的 `abi.csv` 汇总各模块，`native/` 保存 C 断言与解析诊断，`checks/` 保存 C# 验证代码，`managed-abi.log` 记录宿主测试。使用别的输出目录名时，工作目录同样加 `.work` 后缀。
-- 当前锁定输入的 158 个自动处理头共 13,809 条记录。23 个模块生成 342 个静态导入，核对 92 个类型布局和 365 个字段。自测会比较两次生成的文件，覆盖不同并发数、目录名中的空格、过期文件和多类拒绝项。
+- 当前锁定输入的 158 个自动处理头共 13,809 条记录。其中 23 个模块直接来自公开的 OpenOrbis C 原型，含 342 个静态导入，核对 92 个类型布局和 365 个字段。模拟器补充项另见[核对记录](shadps4/source-check.json)。自测会比较两次生成的文件，覆盖不同并发数、目录名中的空格、过期文件、未复核的 ABI 改动和多类拒绝项。
 - 这些数值代表编译、导出和 ABI 检查。模拟器实际调用范围以对应探针日志为准。真机未验证。
 
 ## ABI 边界
@@ -31,4 +31,20 @@ Clang 以 `--target=x86_64-ps4-elf` 和 GNU C11 解析 AST。禁用宿主 includ
 
 空参数列表 `f()`、可变参数、未确认的占位、缺少导出、未经审查的模块、特权及敏感接口均不生成。对 `JpegEnc.h` 中引用不存在类型的单行声明，先记录拒绝，再对删除该行的临时副本重新解析。不会修改工具链原件或生成猜测的替代签名。
 
-`Conflicts.cs` 保存与 [shadPS4 v0.21.0 对应固定提交的公开实现](https://github.com/shadps4-emu/shadPS4/tree/11557f2eb60b3b00712c8887c30852de7615d6df/src/core/libraries) 逐项复核时发现的冲突。模拟器差异仅作为拒绝的依据。例如 `rtc/rtc.h` 中日历的微秒字段为 32 位，OpenOrbis 的 `TimeTable` 为 16 位。另有 `kernel/threads/pthread.h` 中的指针属性存储、`kernel/file_system.h` 的 stat 布局、`kernel/memory.h` 的输出指针和 `gnmdriver/gnmdriver.cpp` 的部分绘制参数。更换上游版本后需重新复核这些差异。
+`Conflicts.cs` 保存与 [shadPS4 v.0.21.0 对应固定提交的公开实现](https://github.com/shadps4-emu/shadPS4/tree/11557f2eb60b3b00712c8887c30852de7615d6df/src/core/libraries) 逐项复核时发现的冲突。例子包括 RTC 日历的微秒字段、pthread 属性存储、目录 stat 布局和 GNM 绘制参数。原始 `OpenOrbis` 命名空间继续拒绝这些声明。
+
+## 仅限 shadPS4 的补充绑定
+
+`OpenOrbis.ShadPS4` 是显式选择的独立命名空间。它只收录 OpenOrbis v0.5.4 已有同名头文件记录及同库导出、且固定的模拟器确实有可核对实现的函数。签名和布局来自[独立编写的 ABI 描述](shadps4/)，只用于模拟器，未经验证的真机应用请勿依赖。每项必须列入 `review.json`，且生成器会检查 [source-check.json](shadps4/source-check.json) 中已经过源码比对的声明哈希。SDK 不含模拟器源码或实现。
+
+例如，键盘读取用 `OpenOrbis.ShadPS4.Keyboard.ReadState(handle, out var state)`。固定模拟器只更新键数与键码，可能按全部 512 个 SDL 扫描码写入。封装在临时缓冲区中保留完整空间，只返回前 32 个键。原始 `sceKeyboardReadState` 的输出指针也必须指向扩展缓冲区。SaveData 挂载使用 64 字节并按 8 字节对齐的结果结构，保留挂载点和目录名与原有绑定的互操作。初始化参数用空指针，状态值按 OpenOrbis 约定保留完整的 32 位错误码。
+
+重新核对时使用 Python 3.10+、Git 和锁定工具链。下面的 `$source` 是包含目标提交的公开 shadPS4 源码仓库。脚本仅从对应 Git 对象读取，验证 SysV 调用约定、函数注册、参数、返回类型、结构体大小、对齐及所列字段，并校验 SDL 头文件的哈希。Clang 只通过标准输入接收临时声明。重新生成不会将模拟器源文件写入 SDK。
+
+```powershell
+$sdl = 'https://raw.githubusercontent.com/shadexternals/sdl3/d5af35e3fbb5bb6555ed00e69740d52af2a4e877/include/SDL3/SDL_scancode.h'
+New-Item -ItemType Directory -Force ./artifacts/bindings | Out-Null
+Invoke-WebRequest $sdl -OutFile ./artifacts/bindings/SDL_scancode.h
+python -B eng/bindings/verify-shadps4.py --source $source --scancodes ./artifacts/bindings/SDL_scancode.h --out ./artifacts/bindings/source-check.json
+git diff --no-index eng/bindings/shadps4/source-check.json ./artifacts/bindings/source-check.json
+```

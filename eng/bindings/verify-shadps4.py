@@ -1,0 +1,202 @@
+"""Cross-check the optional emulator ABI against a local checkout of the pinned public source.
+
+Only the declarations needed for this comparison reach clang's stdin. No emulator
+headers, source fragments or object code are written into the SDK or the report.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+from functools import cache
+
+HERE = Path(__file__).resolve().parent
+PROFILE = HERE / "shadps4"
+REVIEW = json.loads((PROFILE / "review.json").read_text(encoding="utf-8"))
+LOCK = json.loads((HERE.parent / "shadps4.lock.json").read_text(encoding="utf-8-sig"))
+SDL = "d5af35e3fbb5bb6555ed00e69740d52af2a4e877"
+SCANCODES = "9bf52ccfdff797034c492fc480dd9143c478c99afd2adf6d12e6440c47f33977"
+BASE = "src/core/libraries/"
+IMPLEMENTATIONS = {
+    "Keyboard": "keyboard/keyboard.cpp",
+    "Mouse": "mouse/mouse.cpp",
+    "SaveData": "save_data/savedata.cpp",
+}
+# Each item gives the defining source, type and fields. The left side of
+# a=b is our C projection, the right side is the spelling in the source.
+RECORDS = {
+    "Keyboard": [
+        ("keyboard/keyboard.h", "OrbisKeyboardData",
+         "timestamp reserved=padding unk1 nkeys locks mods keycodes"),
+    ],
+    "Mouse": [
+        ("mouse/mouse.h", "OrbisMouseOpenParam", "flag reserved=reserve"),
+        ("mouse/mouse.h", "OrbisMouseData", "timestamp connected buttons x_axis y_axis wheel tilt reserved=reserve"),
+    ],
+    "SaveData": [
+        ("save_data/savedata.h", "OrbisSaveDataDirName", "data"),
+        ("save_data/savedata.cpp", "OrbisSaveDataMountPoint", "data"),
+        ("save_data/savedata.cpp", "OrbisSaveDataMount2", "userId dirName blocks mountMode reserved=_reserved"),
+        ("save_data/savedata.cpp", "OrbisSaveDataMountInfo", "blocks freeBlocks reserved=_reserved"),
+        ("save_data/savedata.cpp", "OrbisSaveDataMountResult",
+         "mountPoint=mount_point requiredBlocks=required_blocks unused=_unused mountStatus=mount_status reserved=_reserved"),
+    ],
+}
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def one(pattern, data, label):
+    hits = list(re.finditer(pattern, data, re.M))
+    require(len(hits) == 1, f"{label}: found {len(hits)} matches")
+    return hits[0]
+
+
+class Sources:
+    def __init__(self, repo: Path):
+        self.repo = repo
+        self.files = {}
+
+    def git(self, *args):
+        return subprocess.check_output(["git", "-C", self.repo, *args])
+
+    @cache
+    def read(self, path):
+        # Ignore working tree edits. Read only blobs that belong to the exact release.
+        data = self.git("show", LOCK["commit"] + ":" + path)
+        self.files[path] = digest(data)
+        return data.decode("utf-8-sig")
+
+    def library(self, name):
+        return self.read(BASE + name)
+
+    def preamble(self, scancodes):
+        require(LOCK["commit"] == REVIEW["commit"], "shadPS4 release changed")
+        require(self.git("rev-parse", LOCK["commit"] + ":externals/sdl3").decode().strip() == SDL,
+                "unreviewed SDL version")
+        data = scancodes.read_bytes().replace(b"\r\n", b"\n")
+        require(digest(data) == SCANCODES and re.search(rb"SDL_SCANCODE_COUNT\s*=\s*512\b", data),
+                "recheck the keyboard scratch buffer")
+        kinds = self.read("src/common/types.h")
+        one(r"^#define PS4_SYSV_ABI __attribute__\(\(sysv_abi\)\)\s*$", kinds, "x64 SysV")
+        aliases = []
+        for name, c in (("s", "int"), ("u", "uint")):
+            for bits in (8, 16, 32, 64):
+                alias = f"using {name}{bits} = std::{c}{bits}_t;"
+                require(alias in kinds, alias)
+                aliases.append(alias.replace("std::", ""))
+        require("using OrbisUserServiceUserId = s32;" in self.library("system/userservice.h"), "user ID width")
+        require("enum class Error : u32" in self.library("save_data/savedata_error.h"), "save status width")
+        require("T data[N]{};" in self.read("src/common/cstring.h"), "save string storage")
+        require("i < SDL_SCANCODE_COUNT" in self.library("keyboard/keyboard.cpp"), "keyboard loop")
+        return "\n".join(aliases) + """
+namespace Libraries::UserService { using OrbisUserServiceUserId = s32; }
+namespace std { template<class T, size_t N> struct array { T value[N]; }; }
+namespace Common { template<size_t N> struct CString { char value[N]; }; }
+using Common::CString;
+"""
+
+    def records(self, module, checks):
+        lines = ["namespace Reference {"]
+        if module == "Mouse":
+            require("enum class MouseOpenBehaviour : u8" in self.library("mouse/mouse.h"), "mouse behavior")
+            lines.append("using MouseOpenBehaviour = u8;")
+        if module == "SaveData":
+            impl = self.library(IMPLEMENTATIONS[module])
+            for name in ("OrbisSaveDataMountMode", "OrbisSaveDataMountStatus"):
+                require(f"enum class {name} : u32" in impl, name)
+                lines.append(f"using {name} = u32;")
+            require("using OrbisSaveDataBlocks = u64;" in impl, "save blocks")
+            lines.append("using OrbisSaveDataBlocks = u64;")
+            for name, text in (("OrbisSaveDataMountPointDataMaxsize", impl),
+                               ("OrbisSaveDataDirnameDataMaxsize", self.library("save_data/savedata.h"))):
+                lines.append(one(rf"^constexpr (?:int|size_t) {name} = \d+;", text, name)[0])
+        assertions = []
+        for path, name, fields in RECORDS.get(module, []):
+            text = self.library(path)
+            match = one(rf"^(?:struct|union) {name} \{{[^{{}}]*^\}};", text, name)
+            lines.append(match[0])
+            c, ref = "::" + name, "Reference::" + name
+            assertions.append(f"static_assert(sizeof({c}) == sizeof({ref}) && alignof({c}) == alignof({ref}));")
+            for item in fields.split():
+                a, _, b = item.partition("=")
+                b = b or a
+                assertions.append(f"static_assert(__builtin_offsetof({c},{a}) == __builtin_offsetof({ref},{b})"
+                                  f" && sizeof({c}::{a}) == sizeof({ref}::{b}));")
+            checks.append({"type": name, "source": path, "fields": len(fields.split())})
+        return "\n".join(lines + ["}"] + assertions)
+
+    def declarations(self, module, symbols, checks):
+        path = IMPLEMENTATIONS[module]
+        source = self.library(path)
+        lib = "libkernel" if module == "libkernel" else "libSce" + module
+        lines = ["namespace Signatures {"]
+        assertions = []
+        for symbol in symbols:
+            require(re.fullmatch(r"sce\w+", symbol), symbol)
+            impl = one(rf"^([A-Za-z_][\w :*<>]*) PS4_SYSV_ABI {symbol}\(([^{{}};]*)\)\s*\{{", source, symbol)
+            one(rf'LIB_FUNCTION\("[^"]+",\s*"{lib}",\s*\d+,\s*"{lib}",\s*{symbol}\s*\);', source, symbol)
+            result, args = impl.groups()
+            if module == "SaveData" and result == "Error":
+                # Preserve the complete 32-bit error code. The C surface returns
+                # its signed representation, following OpenOrbis SaveData.h.
+                result = "int32_t"
+            lines.append(f"{result} {symbol}({args});")
+            if symbol == "sceKeyboardReadState":
+                # The raw binding requires room for all possible scancodes.
+                assertions.append("static_assert(__is_same(decltype(&Signatures::sceKeyboardReadState), "
+                                  "s32 (*)(s32, OrbisKeyboardData*)));")
+                assertions.append("static_assert(__is_same(decltype(&::sceKeyboardReadState), "
+                                  "s32 (*)(s32, OrbisKeyboardReadBuffer*)));")
+                assertions.append("static_assert(__is_same(decltype(OrbisKeyboardReadBuffer::state), "
+                                  "OrbisKeyboardData));")
+            else:
+                assertions.append(f"static_assert(__is_same(decltype(&::{symbol}), "
+                                  f"decltype(&Signatures::{symbol})));")
+            checks.append({"symbol": symbol, "source": path, "line": source.count("\n", 0, impl.start()) + 1})
+        return "\n".join(lines + ["}"] + assertions)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--source", type=Path, required=True)
+    ap.add_argument("--scancodes", type=Path, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--toolchain", type=Path, default=os.environ.get("OO_PS4_TOOLCHAIN"))
+    ap.add_argument("--clang", default="clang++")
+    args = ap.parse_args()
+    require(args.toolchain, "set OO_PS4_TOOLCHAIN or pass --toolchain")
+    require("clang version 18.1.8" in subprocess.check_output([args.clang, "--version"]).decode(), "expected clang 18.1.8")
+    src = Sources(args.source)
+    aliases = src.preamble(args.scancodes)
+    report = {"shadPS4": LOCK["commit"], "sdl": SDL, "scancodesSha256": SCANCODES,
+              "sources": src.files, "headers": {}, "functions": [], "layouts": []}
+    env = {k: v for k, v in os.environ.items() if k not in ("CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH")}
+    for module, symbols in REVIEW["modules"].items():
+        header = PROFILE / (module + ".h")
+        report["headers"][module] = digest(header.read_bytes().replace(b"\r\n", b"\n"))
+        code = "\n".join(["#include <stddef.h>", "#include <stdint.h>", f'#include "{header.name}"',
+                          aliases, src.records(module, report["layouts"]),
+                          src.declarations(module, symbols, report["functions"])])
+        subprocess.run([args.clang, "--target=x86_64-ps4-elf", "-xc++", "-std=gnu++20",
+                        "-fsyntax-only", "-nostdinc", "-isystem", args.toolchain / "include",
+                        "-I", PROFILE, "-"], input=code.encode(), check=True, env=env, cwd=PROFILE)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(f"PASS shadPS4 source ABI imports={len(report['functions'])} layouts={len(report['layouts'])} "
+          f"fields={sum(t['fields'] for t in report['layouts'])}")
+
+
+if __name__ == "__main__":
+    main()

@@ -21,7 +21,7 @@ if ((& "$Llvm/clang.exe" --version | Select-Object -First 1) -notmatch 'clang ve
 foreach ($path in $work,"$work/offline",$Output) { [IO.Directory]::CreateDirectory($path) | Out-Null }
 $common = @('-c','Release','-m:1','--source',"$work/offline",'-p:ImportDirectoryBuildProps=false','-p:ImportDirectoryBuildTargets=false')
 dotnet build "$PSScriptRoot/Generator.csproj" @common "-p:BaseIntermediateOutputPath=$work/obj/generator/" -o "$work/generator"
-dotnet "$work/generator/Generator.dll" $Toolchain $Llvm $work $Jobs
+dotnet "$work/generator/Generator.dll" $Toolchain $Llvm $work $Jobs "$PSScriptRoot/shadps4"
 dotnet build "$PSScriptRoot/Verify.csproj" @common "-p:BaseIntermediateOutputPath=$work/obj/verify/" "-p:BindingWork=$work" -o "$work/verify"
 dotnet "$work/verify/Verify.dll" | Tee-Object -FilePath "$work/managed-abi.log"
 # Publish only validated output. Preserve any hand-written source in the destination.

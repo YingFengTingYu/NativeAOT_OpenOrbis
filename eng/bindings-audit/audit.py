@@ -16,6 +16,8 @@ import sys
 from link_probe import IDENTIFIER, run, sha256, verify
 
 HERE = Path(__file__).resolve().parent
+NATIVE_PROFILE = "OpenOrbis-v0.5.4"
+EMULATOR_PROFILE = "shadPS4-v.0.21.0"
 
 
 def read_imports(assembly: Path, out: Path) -> dict:
@@ -74,6 +76,13 @@ def audit(args, report):
     if not imports:
         issues.append("no P/Invoke methods in the assembly")
 
+    review = json.loads((HERE.parent / "bindings/shadps4/review.json").read_text(encoding="utf-8"))
+    emulator = json.loads((HERE.parent / "shadps4.lock.json").read_text(encoding="utf-8-sig"))
+    if emulator["commit"] != review["commit"] or EMULATOR_PROFILE != "shadPS4-" + emulator["version"]:
+        raise ValueError("Recheck the emulator ABI against the locked shadPS4 revision")
+    supplements = {(("kernel" if name == "libkernel" else "Sce" + name), symbol): name
+                   for name, symbols in review["modules"].items() for symbol in symbols}
+    report["shadPS4"] = {"commit": review["commit"], "profile": EMULATOR_PROFILE}
     expected = {}
     skipped = set()
     duplicates = set()
@@ -113,6 +122,15 @@ def audit(args, report):
                 header = row["header"].replace("\\", "/")
                 header_set.add(header)
                 expected[item] = {"source": source, "line": rows.line_num, "header": header}
+                profile = row.get("profile", NATIVE_PROFILE)
+                rejection = row.get("headerRejection", "")
+                if item in supplements:
+                    if (profile != EMULATOR_PROFILE or not rejection or
+                            header != f"orbis/{supplements[item]}.h"):
+                        issues.append(f"{where}: invalid or missing shadPS4 provenance for {symbol}")
+                    expected[item].update(profile=profile, headerRejection=rejection)
+                elif profile != NATIVE_PROFILE or rejection:
+                    issues.append(f"{where}: unreviewed ABI profile for {symbol}")
         if not manifest["rows"]:
             issues.append(f"{source}: empty manifest")
     if not expected:
@@ -145,8 +163,11 @@ def audit(args, report):
             problems.append("conflicting or invalid manifest entry")
         if occurrences[item] != 1:
             problems.append("duplicate DLL import")
-        if method["namespace"] != "OpenOrbis" or not method["publicStaticClass"]:
-            problems.append("expected a public static class in OpenOrbis")
+        namespace = "OpenOrbis.ShadPS4" if item in supplements else "OpenOrbis"
+        if method["namespace"] != namespace or not method["publicStaticClass"]:
+            problems.append("expected a public static class in " + namespace)
+        if item in supplements and method["class"] != ("Kernel" if module == "kernel" else supplements[item]):
+            problems.append("unexpected shadPS4 class")
         if not method["publicStaticMethod"] or not method["external"]:
             problems.append("expected a public static extern P/Invoke")
         if method["method"] != symbol:
@@ -192,6 +213,7 @@ def audit(args, report):
             totals[key] += record[key]
     totals["modulesWithImports"] = sum(x["imports"] > 0 for x in details.values())
     totals["modulesLinked"] = sum(x["status"] == "verified" for x in details.values())
+    totals["emulatorOnly"] = sum((m["module"], m["symbol"]) in supplements for m in imports)
     totals["executed"] = 0
     report["modules"] = list(details.values())
     report["totals"] = dict(totals)
@@ -253,6 +275,8 @@ def markdown(report):
     lines += [f"Verified {t['verified']} of {t['imports']} imports across {t['modulesLinked']} linked modules. "
               f"The manifests contain {t['generated']} generated rows and {t['skipped']} skipped rows. "
               "Modules with only skipped rows appear in report.json.", "",
+              f"{t['emulatorOnly']} imports use separately reviewed shadPS4 ABI declarations. "
+              "See the profile and headerRejection columns in coverage.csv.", "",
               "| Module | Generated | Skipped | DLL imports | Exports found | ELF link | Verified imports | Executed |",
               "|---|---:|---:|---:|---:|---|---:|---:|"]
     for row in report["modules"]:

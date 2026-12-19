@@ -1,6 +1,6 @@
 // Public-source compatibility review against shadPS4 11557f2eb60b3b00712c8887c30852de7615d6df.
-// The emulator is used only to reject questionable declarations. Do not generate
-// any replacement signature from it. See README.md for source locations.
+// Always reject these declarations in the OpenOrbis profile. Independently
+// reviewed emulator-only forms are in a different namespace; see shadps4/.
 static class Conflicts
 {
     public static string Rejection(string symbol, string prototype)

@@ -30,7 +30,8 @@ if ((Test-Path -LiteralPath "$second/BindingTestObsolete.g.cs") -or
     throw 'Stale file isolation failed'
 }
 $files = @(Get-Content -LiteralPath "$first.work/sources.txt") + 'coverage.csv'
-if ($files.Count -ne 24) { throw "Unexpected manifest count $($files.Count)" }
+$review = Get-Content -LiteralPath "$PSScriptRoot/shadps4/review.json" -Raw | ConvertFrom-Json -AsHashtable
+if ($files.Count -ne 24 + $review.modules.Count) { throw "Unexpected manifest count $($files.Count)" }
 foreach ($file in $files) {
     if ((Get-FileHash -LiteralPath "$first/$file").Hash -ne (Get-FileHash -LiteralPath "$second/$file").Hash) {
         throw "Non-reproducible file $file"
@@ -40,14 +41,30 @@ Write-Host 'PASS serial and parallel generation, paths with spaces, stale file i
 $coverage = Import-Csv -LiteralPath "$first/coverage.csv"
 $index = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
 $emitted = 0
+$profile = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+foreach ($entry in $review.modules.GetEnumerator()) {
+    $name = if ($entry.Key -ceq 'libkernel') { 'kernel' } else { "Sce$($entry.Key)" }
+    foreach ($symbol in $entry.Value) {
+        if (!$profile.Add("$name/$symbol")) { throw "Duplicate entry in shadPS4 profile $symbol" }
+    }
+}
+$expectedCount = 342 + $profile.Count
 foreach ($row in $coverage) {
-    $index.Add("$($row.module)/$($row.symbol)",$row.reason)
+    $key = "$($row.module)/$($row.symbol)"
+    $index.Add($key,$row.reason)
+    if ($profile.Remove($key)) {
+        if ($row.profile -cne 'shadPS4-v.0.21.0' -or $row.reason -or !$row.headerRejection) {
+            throw "Missing emulator-only provenance for $key"
+        }
+    } elseif ($row.profile -cne 'OpenOrbis-v0.5.4' -or $row.headerRejection) {
+        throw "Unexpected alternate profile for $key"
+    }
     if (!$row.reason) { $emitted++ }
     if ($row.module -in 'ScePad','SceVideoOut','SceUserService','SceAudioOut','SceSystemService') {
         throw "Manual API leaked into generated coverage $($row.module)"
     }
 }
-if ($index.Count -ne 13809 -or $emitted -ne 342) { throw "Coverage drift $($index.Count) rows and $emitted imports" }
+if ($index.Count -ne 13809 -or $emitted -ne $expectedCount -or $profile.Count) { throw "Coverage drift $($index.Count) rows and $emitted imports" }
 $expected = @{
     'kernel/sceKernelGetSystemSwVersion' = '^$'
     'kernel/scePthreadCreate' = '^$'
@@ -57,6 +74,10 @@ $expected = @{
     'SceUsbd/sceUsbdGetConfigDescriptor' = '^$'
     'SceGnmDriver/sceGnmAddEqEvent' = 'no parameter prototype'
     'SceKeyboard/sceKeyboardRead' = 'not reversed'
+    'SceKeyboard/sceKeyboardReadState' = '^$'
+    'SceMouse/sceMouseOpen' = '^$'
+    'SceSaveData/sceSaveDataMount2' = '^$'
+    'SceMouse/sceMouseSetPointerSpeed' = 'no parameter prototype'
     'kernel/sceKernelDebugOutText' = 'variadic'
     'kernel/sceKernelHasNeoMode' = 'marked guessed'
     'kernel/sceKernelAvailableFlexibleMemorySize' = 'ABI conflict'
@@ -80,6 +101,12 @@ function Assert-NativeRejection([string]$Program, [string[]]$Arguments, [string]
     Write-Host "PASS rejected $Pattern"
 }
 Assert-NativeRejection 'dotnet' @("$first.work/generator/Generator.dll","$root/incomplete",$Llvm,"$root/rejected",'1') 'Unexpected OpenOrbis header/stub tree'
+$reviewPath = "$root/altered/eng/bindings/shadps4"
+[IO.Directory]::CreateDirectory($reviewPath) | Out-Null
+Copy-Item -LiteralPath "$PSScriptRoot/../shadps4.lock.json" -Destination "$root/altered/eng"
+Get-ChildItem -LiteralPath "$PSScriptRoot/shadps4" -File | Copy-Item -Destination $reviewPath -Force
+Add-Content -LiteralPath "$reviewPath/Keyboard.h" -Value 'int sceKeyboardUnreviewed(void);'
+Assert-NativeRejection 'dotnet' @("$first.work/generator/Generator.dll",$Toolchain,$Llvm,"$root/rejected",'1',$reviewPath) 'Unverified shadPS4 header Keyboard'
 $invalid = "#include <orbis/libkernel.h>" + [Environment]::NewLine + '_Static_assert(sizeof(OrbisKernelSwVersion) == 1, "intentional ABI mismatch");'
 $invalid | Set-Content -LiteralPath "$root/bad-size.c" -Encoding ascii
 Assert-NativeRejection "$Llvm/clang.exe" @('--target=x86_64-ps4-elf','-xc','-std=gnu11','-nostdinc','-isystem',"$Toolchain/include",'-fsyntax-only',"$root/bad-size.c") 'intentional ABI mismatch'
