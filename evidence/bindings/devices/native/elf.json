@@ -1,0 +1,31 @@
+{
+  "sha256": "f2048e997ce5f5ee5f8a05c1879cbc18d28f3665fc3e15c9e1d87c07f7c7898a",
+  "machine": "x86_64",
+  "interpreter": null,
+  "needed": [
+    "libkernel.so",
+    "libSceUserService.so",
+    "libSceKeyboard.so",
+    "libSceMouse.so",
+    "libSceSaveData.so"
+  ],
+  "checkedImports": [
+    "sceKeyboardInit",
+    "sceKeyboardOpen",
+    "sceKeyboardReadState",
+    "sceKeyboardClose",
+    "sceMouseInit",
+    "sceMouseOpen",
+    "sceMouseRead",
+    "sceMouseClose",
+    "sceSaveDataInitialize3",
+    "sceSaveDataMount2",
+    "sceSaveDataGetMountInfo",
+    "sceSaveDataUmount",
+    "sceSaveDataUmountWithBackup",
+    "sceSaveDataTerminate",
+    "sceUserServiceInitialize",
+    "sceUserServiceGetInitialUser",
+    "sceUserServiceTerminate"
+  ]
+}

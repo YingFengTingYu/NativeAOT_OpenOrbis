@@ -1,0 +1,63 @@
+{
+  "SceAudio3d": [
+    "sceAudio3dGetDefaultOpenParameters"
+  ],
+  "SceCommonDialog": [
+    "sceCommonDialogInitialize",
+    "sceCommonDialogIsUsed"
+  ],
+  "SceErrorDialog": [
+    "sceErrorDialogGetStatus",
+    "sceErrorDialogInitialize",
+    "sceErrorDialogTerminate",
+    "sceErrorDialogUpdateStatus"
+  ],
+  "SceGnmDriver": [
+    "sceGnmDispatchDirect",
+    "sceGnmDispatchInitDefaultHardwareState",
+    "sceGnmDrawIndex",
+    "sceGnmInsertPopMarker"
+  ],
+  "SceHttp": [
+    "sceHttpParseStatusLine",
+    "sceHttpUriEscape",
+    "sceHttpUriUnescape"
+  ],
+  "SceImeDialog": [
+    "sceImeDialogGetStatus"
+  ],
+  "SceMsgDialog": [
+    "sceMsgDialogGetStatus"
+  ],
+  "SceNet": [
+    "sceNetEpollCreate",
+    "sceNetEpollDestroy",
+    "sceNetEpollWait",
+    "sceNetErrnoLoc",
+    "sceNetEtherNtostr",
+    "sceNetEtherStrton",
+    "sceNetInetNtop",
+    "sceNetInetPtonEx",
+    "sceNetInit"
+  ],
+  "SceRtc": [
+    "sceRtcCheckValid",
+    "sceRtcCompareTick",
+    "sceRtcGetDaysInMonth",
+    "sceRtcGetTick",
+    "sceRtcGetTickResolution",
+    "sceRtcIsLeapYear",
+    "sceRtcSetTick",
+    "sceRtcTickAddSeconds"
+  ],
+  "SceSaveDataDialog": [
+    "sceSaveDataDialogGetStatus",
+    "sceSaveDataDialogInitialize",
+    "sceSaveDataDialogTerminate",
+    "sceSaveDataDialogUpdateStatus"
+  ],
+  "SceSystemService": [
+    "sceSystemServiceGetDisplaySafeAreaInfo",
+    "sceSystemServiceReceiveEvent"
+  ]
+}

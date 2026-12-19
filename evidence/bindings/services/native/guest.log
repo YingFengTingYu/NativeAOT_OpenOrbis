@@ -1,0 +1,8 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SERVICE rtc leap=2024 march=1 micros=789123
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SERVICE net ipv4=loopback ethernet=roundtrip epoll=timeout
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SERVICE http escape=roundtrip code=204 reason=verified
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SERVICE gnm dispatch=3x5x7 indices=3 short-buffer=rejected
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SERVICE audio3d granularity=256 max-objects=512 bounded-write=32
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SERVICE dialogs error=cycle save=cycle msg=idle ime=idle
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SERVICE system safe-area=1 events=empty
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SERVICES C PASS exit=0
