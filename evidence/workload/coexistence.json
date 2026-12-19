@@ -1,0 +1,29 @@
+[
+  {
+    "id": "vita",
+    "manifest": "11.0.1/11.0.100",
+    "project": "Appvita",
+    "published": "Appvita.vpk",
+    "bytes": 575610,
+    "sha256": "BC8052D92F4DA555B500E5769D45D0B17EBE84955F82D997415BCFF5ACF5794A",
+    "guestExitCode": null
+  },
+  {
+    "id": "libnx",
+    "manifest": "11.0.1/11.0.100",
+    "project": "Applibnx",
+    "published": "Applibnx.nro",
+    "bytes": 1581112,
+    "sha256": "2AB8F256DDB186C2174B9F48412D1D6F5DDD0CE4563E082719659CB3E0B87C97",
+    "guestExitCode": null
+  },
+  {
+    "id": "openorbis",
+    "manifest": "11.0.1/11.0.100",
+    "project": "Appopenorbis",
+    "published": "eboot.bin",
+    "bytes": 1428896,
+    "sha256": "4BFB0AA90B4ECC59AADB1850DB7F3AA06EDD46914DF2FD5F6FB6AD5D2924FD58",
+    "guestExitCode": 0
+  }
+]

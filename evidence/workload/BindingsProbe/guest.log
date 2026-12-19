@@ -1,0 +1,6 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BINDINGS SystemService language=1 overlaid=0 background=0
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BINDINGS UserService initial user is signed in
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BINDINGS Pad connected=1 buttons=0x00000000 left=128,128
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BINDINGS VideoOut resolution=1280x720 pitch=1280
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BINDINGS AudioOut silent frames=512 result=1024 time=651169
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] BINDINGS PASS exit=0

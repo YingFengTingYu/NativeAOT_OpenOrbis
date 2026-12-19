@@ -1,0 +1,52 @@
+[
+  {
+    "test": "server",
+    "exit": 1,
+    "diagnostic": "OpenOrbis supports non-concurrent workstation GC only."
+  },
+  {
+    "test": "concurrent",
+    "exit": 1,
+    "diagnostic": "OpenOrbis supports non-concurrent workstation GC only."
+  },
+  {
+    "test": "globalization",
+    "exit": 1,
+    "diagnostic": "only supports invariant globalization"
+  },
+  {
+    "test": "platform",
+    "exit": 1,
+    "diagnostic": "OpenOrbis supports only x64"
+  },
+  {
+    "test": "rid",
+    "exit": 1,
+    "diagnostic": "Omit RID"
+  },
+  {
+    "test": "region",
+    "exit": 1,
+    "diagnostic": "power of two in MiB"
+  },
+  {
+    "test": "module",
+    "exit": 1,
+    "diagnostic": "Unknown OpenOrbis import library"
+  },
+  {
+    "test": "arm64",
+    "exit": 1,
+    "diagnostic": "OpenOrbis requires --targetarch:x64"
+  },
+  {
+    "test": "native-isa",
+    "exit": 1,
+    "diagnostic": "OpenOrbis requires --instruction-set:base,-optimistic"
+  },
+  {
+    "test": "unresolved",
+    "exit": 1,
+    "diagnostic": "undefined symbol: absent_test_symbol"
+  }
+]

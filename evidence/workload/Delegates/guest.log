@@ -1,0 +1,5 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] DELEGATES entered
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] DELEGATES 1100 captured delegates and GC PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] DELEGATES foreign thread, TLS and nested reverse call PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] DELEGATES finalizer PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] DELEGATES PASS exit=0

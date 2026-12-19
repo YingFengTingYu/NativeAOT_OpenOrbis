@@ -1,0 +1,6 @@
+{
+  "sdk": "11.0.101",
+  "workload": "openorbis 11.0.1/11.0.100 SDK 11.0.100",
+  "template": "OpenOrbis application (.NET 11 NativeAOT, community) openorbis [C#] Console/Games/OpenOrbis/NativeAOT",
+  "activated": false
+}
