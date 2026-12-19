@@ -117,7 +117,8 @@ sealed class Generator(string root, string bin, string work, string review)
         if (verified.Count != 0) throw new InvalidDataException("Unmatched shadPS4 review records");
         foreach (string sub in new[] { "emit", "checks", "native" }) Directory.CreateDirectory(Path.Join(work, sub));
         var modules = Directory.EnumerateFiles(Path.Join(root, "include", "orbis"), "*.h")
-            .Select(h => new Module(Path.GetFileNameWithoutExtension(h))).Where(m => !m.Manual).ToArray();
+            .Select(h => new Module(Path.GetFileNameWithoutExtension(h)))
+            .Where(m => !m.Manual || profiles.ContainsKey(m.Name)).ToArray();
         Parallel.ForEach(modules, new ParallelOptions { MaxDegreeOfParallelism = jobs }, module =>
         {
             try { Generate(module); }
@@ -218,7 +219,7 @@ sealed class Generator(string root, string bin, string work, string review)
             Log("sceJpegEncEncode", "undefined OrbisJpgEncOutputInfo in v0.5.4");
         }
         var ast = Clang(m, "-fsyntax-only", "-Xclang", "-ast-dump=json", header);
-        if (ast.Exit != 0 && m.Guest) throw new InvalidDataException(ast.Err);
+        if (ast.Exit != 0 && (m.Guest || profiles.ContainsKey(m.Name))) throw new InvalidDataException(ast.Err);
         if (ast.Err.Length != 0) Write($"native/{m.Class}.diagnostics.txt", ast.Err.Replace(root, "<toolchain>"));
         using var doc = JsonDocument.Parse(ast.Out);
         var decls = doc.RootElement.Inner().ToArray();
@@ -238,6 +239,7 @@ sealed class Generator(string root, string bin, string work, string review)
         foreach (var group in functions)
         {
             string name = group.Key;
+            if (m.Manual && profile?.Contains(name) != true) continue;
             var d = group.First();
             string reason = failure != "" ? failure : m.Reason(d);
             if (reason == "" && group.Any(x => x.Type() != d.Type())) reason = "inconsistent declarations";
@@ -249,7 +251,9 @@ sealed class Generator(string root, string bin, string work, string review)
             }
             if (profile != null && profile.Contains(name))
             {
-                if (reason == "" || !available.Contains(name))
+                if ((reason != "C declaration has no parameter prototype" &&
+                    !reason.StartsWith("shadPS4 v0.21.0 ABI conflict: ", StringComparison.Ordinal)) ||
+                    !available.Contains(name))
                     throw new InvalidDataException($"Expected rejected but exported C name {name} for shadPS4");
                 declined.Add(name, reason);
             }

@@ -20,18 +20,23 @@
     "src/core/libraries/kernel/equeue.h": "580ab77f39181c77e5d573c446ea1f145dde66add7618cf45ff97834a79bb05b",
     "src/core/libraries/network/http.h": "aafbf52549b180da018f9f71cdcceb268c4bb4419d18d9bbd9edc31218ea25d6",
     "src/core/libraries/network/http.cpp": "0b4d783948c086d11610d8d7bbdd97bb389a8af70fdc55f650b33f560c12dd34",
+    "src/core/libraries/ime/ime_common.h": "79cd46842dfe955c980c5dd3d940a806d3c0b38712c5ff898a05bfd65f695a79",
+    "src/core/libraries/ime/ime_dialog.h": "ee6356199233ae9a3be6a3bd99a807b117700cfa33bcf58b00f3b6108d0162d1",
+    "src/core/libraries/rtc/rtc.h": "d8bbf6d28e1d4faed1ccb7d7148c825ce2c32f12138ead89f0911011da5cb721",
+    "src/core/libraries/ime/ime_dialog.cpp": "3711dc822b87b967f0480ae64a299cec9dd60af5dbfe532a670a1fffa75eefdc",
     "src/core/libraries/keyboard/keyboard.h": "b46d033f91bdbce40f170ba6e252524d5ce5603eb4d2ddbcd0124b0cc3f360e9",
     "src/core/libraries/mouse/mouse.h": "6b5e86b5741a6d469453e3bf3e0037ba378a9b194278c0880ca7d201655dfdbe",
     "src/core/libraries/mouse/mouse.cpp": "c8e340a809ad4ee93ed22d51b58a545c9df2bc31bee1b650e5e75c2b75a98f9e",
     "src/core/libraries/system/msgdialog.cpp": "885a5d7011facef255c4bdcb4677a8bd66d0e8c0e8220bdcbc54db734abb19cf",
     "src/core/libraries/net/net_types.h": "b1b8c8d05170ad03764556a37d04493a822a619ec047cccb7205eeb8b34fb3d6",
     "src/core/libraries/net/net.cpp": "f8e5bc66d18fa27c558723dc9c62fbbe5f980d899a460e8d6b4979a35811d413",
-    "src/core/libraries/rtc/rtc.h": "d8bbf6d28e1d4faed1ccb7d7148c825ce2c32f12138ead89f0911011da5cb721",
     "src/core/libraries/rtc/rtc.cpp": "012d17b929e12284ebd8b47117c8e4e715af4ce7332bd7694fa5437b66787033",
     "src/core/libraries/save_data/savedata.cpp": "b9d621b545ca345af2644c2d88353e44827d9070673e13fe18f67d29caa85d81",
     "src/core/libraries/save_data/savedata.h": "92f8f3d70b18854a23b5e4e07cb9354640faed8f55d0420fdadaf12a2d6bad38",
     "src/core/libraries/save_data/dialog/savedatadialog.cpp": "ff0ab5256e910f0d9595778c36400aa7747e524197e8d4fbc0c33e733ddaf4f9",
-    "src/core/libraries/save_data/dialog/savedatadialog_ui.h": "fd4b42f1299ba6b926f24b8edc2e31277bc87c162372c65e4ba1c6583d933004"
+    "src/core/libraries/save_data/dialog/savedatadialog_ui.h": "fd4b42f1299ba6b926f24b8edc2e31277bc87c162372c65e4ba1c6583d933004",
+    "src/core/libraries/system/systemservice.h": "9f243cba50e2db41a5ad2d20c11ea09398e862832567e5217a3b12573d545517",
+    "src/core/libraries/system/systemservice.cpp": "21937cc8619919bdd421e6b09640fadba0f9215a6f5210816e8767edac0000fe"
   },
   "headers": {
     "Audio3d": "6593f168cfc458c82904a95a1107abd3aaa47595550baee751a9cc3079a2a14b",
@@ -40,13 +45,15 @@
     "ErrorDialog": "de52e795901b8c32478e292266f286d3d52dfa27844626edeed400cc431ed8ec",
     "GnmDriver": "26d0f63fe8dcfeafe3f75bc34eaf4ee323316cbe442c289fad030b2d090d664c",
     "Http": "41c57c39a76fbad1c9fc9a94cee541e1d6526bd37e32e625cb39110782aafc4c",
+    "ImeDialog": "aa7ef5101cf3e52c9cc91ae13b640ae0044294648bb47bc46235f36d2d57cb04",
     "Keyboard": "bc87279abf07fe86a57edc5bf1618c1ca78ace3eef331c4f36c1e9cde9364c9d",
     "Mouse": "c34b028dcf143e04fcb8c2fad9d4e879d3218134b80e0a5c4bfcd2f213160341",
     "MsgDialog": "1fea3c98eb433b1f918040b87e81af496945b8a4d6881842cb0966af93b56029",
     "Net": "9998fa406df7eafa1d3d4439ce11cf7bcbc9e2bf2b86b139b5ae10b910b0cc59",
     "Rtc": "49c7c6f4b6fdcac8a40a96a1294d996d99b20a1f9191708517eee9da4cc12787",
     "SaveData": "1985f6656ccfb4861919e14180edefc99f65e0c461d8cd4e8e0f89cc2742fe12",
-    "SaveDataDialog": "c2ac47bb9b8f43c4f151ce409fc6ed618d7aa444988a067dec8bd5e49a90d518"
+    "SaveDataDialog": "c2ac47bb9b8f43c4f151ce409fc6ed618d7aa444988a067dec8bd5e49a90d518",
+    "SystemService": "a73af1f9ea5d561a287ed8bdd9b95ee4034f4762183d2a2816b11c3ff0f4370e"
   },
   "functions": [
     {
@@ -520,6 +527,46 @@
       "line": 2044
     },
     {
+      "symbol": "sceImeDialogAbort",
+      "source": "ime/ime_dialog.cpp",
+      "line": 548
+    },
+    {
+      "symbol": "sceImeDialogForceClose",
+      "source": "ime/ime_dialog.cpp",
+      "line": 571
+    },
+    {
+      "symbol": "sceImeDialogGetPanelPositionAndForm",
+      "source": "ime/ime_dialog.cpp",
+      "line": 625
+    },
+    {
+      "symbol": "sceImeDialogGetPanelSize",
+      "source": "ime/ime_dialog.cpp",
+      "line": 669
+    },
+    {
+      "symbol": "sceImeDialogGetPanelSizeExtended",
+      "source": "ime/ime_dialog.cpp",
+      "line": 751
+    },
+    {
+      "symbol": "sceImeDialogGetStatus",
+      "source": "ime/ime_dialog.cpp",
+      "line": 951
+    },
+    {
+      "symbol": "sceImeDialogSetPanelPosition",
+      "source": "ime/ime_dialog.cpp",
+      "line": 1304
+    },
+    {
+      "symbol": "sceImeDialogTerm",
+      "source": "ime/ime_dialog.cpp",
+      "line": 1322
+    },
+    {
       "symbol": "sceKeyboardReadState",
       "source": "keyboard/keyboard.cpp",
       "line": 80
@@ -873,6 +920,16 @@
       "symbol": "sceSaveDataDialogUpdateStatus",
       "source": "save_data/dialog/savedatadialog.cpp",
       "line": 137
+    },
+    {
+      "symbol": "sceSystemServiceGetDisplaySafeAreaInfo",
+      "source": "system/systemservice.cpp",
+      "line": 1727
+    },
+    {
+      "symbol": "sceSystemServiceReceiveEvent",
+      "source": "system/systemservice.cpp",
+      "line": 2014
     }
   ],
   "layouts": [
@@ -895,6 +952,36 @@
       "type": "OrbisHttpNBEvent",
       "source": "network/http.h",
       "fields": 4
+    },
+    {
+      "type": "OrbisImeColor",
+      "source": "ime/ime_common.h",
+      "fields": 4
+    },
+    {
+      "type": "OrbisImeKeycode",
+      "source": "ime/ime_common.h",
+      "fields": 7
+    },
+    {
+      "type": "OrbisImePositionAndForm",
+      "source": "ime/ime_common.h",
+      "fields": 7
+    },
+    {
+      "type": "OrbisImeDialogSetting",
+      "source": "ime/ime_common.h",
+      "fields": 16
+    },
+    {
+      "type": "OrbisImeSettingsExtended",
+      "source": "ime/ime_common.h",
+      "fields": 16
+    },
+    {
+      "type": "OrbisDialogResult",
+      "source": "ime/ime_dialog.h",
+      "fields": 2
     },
     {
       "type": "OrbisKeyboardData",
@@ -985,6 +1072,16 @@
       "type": "OrbisSaveDataMountResult",
       "source": "save_data/savedata.cpp",
       "fields": 5
+    },
+    {
+      "type": "OrbisSystemServiceDisplaySafeAreaInfo",
+      "source": "system/systemservice.h",
+      "fields": 2
+    },
+    {
+      "type": "OrbisSystemServiceEvent",
+      "source": "system/systemservice.h",
+      "fields": 2
     }
   ]
 }

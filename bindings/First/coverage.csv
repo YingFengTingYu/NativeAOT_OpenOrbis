@@ -518,7 +518,6 @@ SceSystemService,orbis/SystemService.h,sceSystemServiceEnableSuspendConfirmation
 SceSystemService,orbis/SystemService.h,sceSystemServiceGetAppFocusedAppStatus,Untyped void placeholder in OpenOrbis v0.5.4
 SceSystemService,orbis/SystemService.h,sceSystemServiceGetAppStatus,Untyped void placeholder in OpenOrbis v0.5.4
 SceSystemService,orbis/SystemService.h,sceSystemServiceGetAppType,Untyped void placeholder in OpenOrbis v0.5.4
-SceSystemService,orbis/SystemService.h,sceSystemServiceGetDisplaySafeAreaInfo,Untyped void placeholder in OpenOrbis v0.5.4
 SceSystemService,orbis/SystemService.h,sceSystemServiceGetEventForDaemon,Untyped void placeholder in OpenOrbis v0.5.4
 SceSystemService,orbis/SystemService.h,sceSystemServiceGetGpuLoadEmulationMode,Untyped void placeholder in OpenOrbis v0.5.4
 SceSystemService,orbis/SystemService.h,sceSystemServiceGetLocalProcessStatusList,Untyped void placeholder in OpenOrbis v0.5.4
@@ -547,7 +546,6 @@ SceSystemService,orbis/SystemService.h,sceSystemServiceNavigateToGoBackWithValue
 SceSystemService,orbis/SystemService.h,sceSystemServiceNavigateToGoHome,Untyped void placeholder in OpenOrbis v0.5.4
 SceSystemService,orbis/SystemService.h,sceSystemServicePowerTick,Untyped void placeholder in OpenOrbis v0.5.4
 SceSystemService,orbis/SystemService.h,sceSystemServiceRaiseExceptionLocalProcess,Untyped void placeholder in OpenOrbis v0.5.4
-SceSystemService,orbis/SystemService.h,sceSystemServiceReceiveEvent,Untyped void placeholder in OpenOrbis v0.5.4
 SceSystemService,orbis/SystemService.h,sceSystemServiceReenableMusicPlayer,Untyped void placeholder in OpenOrbis v0.5.4
 SceSystemService,orbis/SystemService.h,sceSystemServiceRegisterDaemon,Untyped void placeholder in OpenOrbis v0.5.4
 SceSystemService,orbis/SystemService.h,sceSystemServiceReleaseFb0,Untyped void placeholder in OpenOrbis v0.5.4

@@ -12,6 +12,7 @@ sealed class Output(Module module, List<Method> methods)
     bool Shared(Definition d) => module.Emulator && module.Name switch {
         "SaveData" => d.Name is "OrbisSaveDataDirName" or "OrbisSaveDataMountPoint",
         "Net" => d.Name is "OrbisNetInAddr" or "OrbisNetEtherAddr",
+        "ImeDialog" => d.Name != "OrbisImePositionAndForm",
         _ => false
     };
     string Aliases => string.Join('\n', defs.Where(Shared).Select(d =>

@@ -107,6 +107,16 @@
       "sceHttpUriUnescape",
       "sceHttpWaitRequest"
     ],
+    "ImeDialog": [
+      "sceImeDialogAbort",
+      "sceImeDialogForceClose",
+      "sceImeDialogGetPanelPositionAndForm",
+      "sceImeDialogGetPanelSize",
+      "sceImeDialogGetPanelSizeExtended",
+      "sceImeDialogGetStatus",
+      "sceImeDialogSetPanelPosition",
+      "sceImeDialogTerm"
+    ],
     "Keyboard": [
       "sceKeyboardReadState"
     ],
@@ -191,6 +201,10 @@
       "sceSaveDataDialogProgressBarSetValue",
       "sceSaveDataDialogTerminate",
       "sceSaveDataDialogUpdateStatus"
+    ],
+    "SystemService": [
+      "sceSystemServiceGetDisplaySafeAreaInfo",
+      "sceSystemServiceReceiveEvent"
     ]
   }
 }

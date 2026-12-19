@@ -28,6 +28,7 @@ IMPLEMENTATIONS = {
     "ErrorDialog": "ime/error_dialog.cpp",
     "GnmDriver": "gnmdriver/gnmdriver.cpp",
     "Http": "network/http.cpp",
+    "ImeDialog": "ime/ime_dialog.cpp",
     "Keyboard": "keyboard/keyboard.cpp",
     "Mouse": "mouse/mouse.cpp",
     "MsgDialog": "system/msgdialog.cpp",
@@ -35,10 +36,32 @@ IMPLEMENTATIONS = {
     "Rtc": "rtc/rtc.cpp",
     "SaveData": "save_data/savedata.cpp",
     "SaveDataDialog": "save_data/dialog/savedatadialog.cpp",
+    "SystemService": "system/systemservice.cpp",
 }
 # Each item gives the defining source, type and fields. The left side of
 # a=b is our C projection, the right side is the spelling in the source.
 RECORDS = {
+    "SystemService": [
+        ("system/systemservice.h", "OrbisSystemServiceDisplaySafeAreaInfo", "ratio reserved"),
+        ("system/systemservice.h", "OrbisSystemServiceEvent", "eventType=event_type param"),
+    ],
+    "ImeDialog": [
+        ("ime/ime_common.h", "OrbisImeColor", "r g b a"),
+        ("ime/ime_common.h", "OrbisImeKeycode", "keycode character status type userId=user_id resourceId=resource_id timestamp"),
+        ("ime/ime_common.h", "OrbisImePositionAndForm",
+         "type posx posy horizontalAlignment=horizontal_alignment verticalAlignment=vertical_alignment width height"),
+        ("ime/ime_common.h", "OrbisImeDialogSetting=OrbisImeDialogParam",
+         "userId=user_id type supportedLanguages=supported_languages enterLabel=enter_label inputMethod=input_method "
+         "filter option maxTextLength=max_text_length inputTextBuffer=input_text_buffer posx posy "
+         "horizontalAlignment=horizontal_alignment verticalAlignment=vertical_alignment placeholder title reserved"),
+        ("ime/ime_common.h", "OrbisImeSettingsExtended=OrbisImeParamExtended",
+         "option colorBase=color_base colorLine=color_line colorTextField=color_text_field colorPreedit=color_preedit "
+         "colorButtonDefault=color_button_default colorButtonFunction=color_button_function "
+         "colorButtonSymbol=color_button_symbol colorText=color_text colorSpecial=color_special priority "
+         "additionalDictionaryPath=additional_dictionary_path extKeyboardFilter=ext_keyboard_filter "
+         "disableDevice=disable_device extKeyboardMode=ext_keyboard_mode reserved"),
+        ("ime/ime_dialog.h", "OrbisDialogResult=OrbisImeDialogResult", "endstatus reserved"),
+    ],
     "Audio3d": [
         ("audio3d/audio3d.h", "OrbisAudio3dOpenParameters",
          "size_this granularity rate max_objects queue_depth buffer_mode padding=_pad num_beds"),
@@ -142,6 +165,26 @@ using Common::CString;
 
     def records(self, module, checks):
         lines = ["namespace Reference {"]
+        if module == "SystemService":
+            lines.append(one(r"^enum class OrbisSystemServiceEventType \{[^{}]*^\};",
+                             self.library("system/systemservice.h"), "event type")[0])
+            lines.append("static_assert(__is_same(__underlying_type(OrbisSystemServiceEventType), int));")
+        if module == "ImeDialog":
+            common = self.library("ime/ime_common.h")
+            dialog = self.library("ime/ime_dialog.h")
+            lines.extend(["using f32 = float;", "static_assert(sizeof(char16_t) == sizeof(wchar_t));",
+                          "struct OrbisImeKeycode;", "#define PS4_SYSV_ABI __attribute__((sysv_abi))"])
+            for name in ("OrbisImeType", "OrbisImeLanguage", "OrbisImeEnterLabel", "OrbisImeInputMethod",
+                         "OrbisImeOption", "OrbisImeHorizontalAlignment", "OrbisImeVerticalAlignment",
+                         "OrbisImePanelPriority", "OrbisImeExtOption", "OrbisImeDisableDevice",
+                         "OrbisImePanelType", "OrbisImeKeyboardType", "OrbisImeDialogEndStatus"):
+                width = one(rf"^enum class {name} : (u32|u64) \{{", dialog + common, name)[1]
+                lines.append(f"using {name} = {width};")
+            for callback in ("OrbisImeTextFilter", "OrbisImeExtKeyboardFilter"):
+                lines.append(one(rf"^using {callback} = PS4_SYSV_ABI int [^;]*;", common, callback)[0])
+            lines.append("namespace Libraries::Rtc { " + one(r"^struct OrbisRtcTick \{[^{}]*^\};",
+                         self.library("rtc/rtc.h"), "timestamp")[0] + " }")
+            lines.append("namespace Libraries::UserService { using OrbisUserServiceUserId = s32; }")
         if module == "Mouse":
             require("enum class MouseOpenBehaviour : u8" in self.library("mouse/mouse.h"), "mouse behavior")
             lines.append("using MouseOpenBehaviour = u8;")
@@ -162,13 +205,15 @@ using Common::CString;
                                ("OrbisSaveDataDirnameDataMaxsize", self.library("save_data/savedata.h"))):
                 lines.append(one(rf"^constexpr (?:int|size_t) {name} = \d+;", text, name)[0])
         assertions = []
-        for path, name, fields in RECORDS.get(module, []):
+        for path, names, fields in RECORDS.get(module, []):
+            name, _, original = names.partition("=")
+            original = original or name
             text = self.library(path)
-            match = one(rf"^(?:struct|union) {name} \{{[^{{}}]*^\}};", text, name)
+            match = one(rf"^(?:struct|union) {original} \{{(?s:.*?)^\}};", text, original)
             if module == "Audio3d":
                 require(match[0] in self.library("audio3d/audio3d_openal.h"), "different OpenAL layout " + name)
             lines.append(match[0])
-            c, ref = "::" + name, "Reference::" + name
+            c, ref = "::" + name, "Reference::" + original
             assertions.append(f"static_assert(sizeof({c}) == sizeof({ref}) && alignof({c}) == alignof({ref}));")
             for item in fields.split():
                 a, _, b = item.partition("=")
@@ -194,7 +239,13 @@ using Common::CString;
                 for h in ("audio3d/audio3d.h", "audio3d/audio3d_openal.h"):
                     require(alias in self.library(h), name)
                 lines.append(alias)
-        if module.endswith("Dialog"):
+        if module == "ImeDialog":
+            require("enum class Error : u32" in self.library("ime/ime_common.h"), "IME error width")
+            require("enum class OrbisImeDialogStatus : u32" in self.library("ime/ime_dialog.h"), "IME status width")
+            lines.extend(["using Error = int32_t;", "using OrbisImeDialogStatus = u32;",
+                          "using OrbisImeDialogParam = OrbisImeDialogSetting;",
+                          "using OrbisImeParamExtended = OrbisImeSettingsExtended;"])
+        elif module.endswith("Dialog"):
             common = self.library("system/commondialog.h")
             for name in ("Error", "Status"):
                 require(f"enum class {name} : u32" in common, name)
@@ -212,7 +263,7 @@ using Common::CString;
         assertions = []
         for symbol in symbols:
             require(re.fullmatch(r"sce\w+", symbol), symbol)
-            impl = one(rf"^([A-Za-z_][\w :*<>]*) PS4_SYSV_ABI {symbol}\(([^{{}};]*)\)\s*\{{", source, symbol)
+            impl = one(rf"^([A-Za-z_][\w :*<>]*) PS4_SYSV_ABI\s+{symbol}\(([^{{}};]*)\)\s*\{{", source, symbol)
             one(rf'LIB_FUNCTION\("[^"]+",\s*"{lib}",\s*\d+,\s*"{lib}",\s*{symbol}\s*\);', source, symbol)
             result, args = impl.groups()
             if module == "Audio3d":

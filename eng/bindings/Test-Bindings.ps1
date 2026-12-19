@@ -60,11 +60,16 @@ foreach ($row in $coverage) {
         throw "Unexpected alternate profile for $key"
     }
     if (!$row.reason) { $emitted++ }
-    if ($row.module -in 'ScePad','SceVideoOut','SceUserService','SceAudioOut','SceSystemService') {
+    if ($row.profile -cne 'shadPS4-v.0.21.0' -and
+        $row.module -in 'ScePad','SceVideoOut','SceUserService','SceAudioOut','SceSystemService') {
         throw "Manual API leaked into generated coverage $($row.module)"
     }
 }
-if ($index.Count -ne 13809 -or $emitted -ne $expectedCount -or $profile.Count) { throw "Coverage drift $($index.Count) rows and $emitted imports" }
+$manual = Import-Csv -LiteralPath "$PSScriptRoot/../../bindings/First/coverage.csv"
+foreach ($row in $manual) {
+    if ($index.ContainsKey("$($row.module)/$($row.symbol)")) { throw "Duplicate coverage for $($row.symbol)" }
+}
+if ($index.Count + $manual.Count -ne 14504 -or $emitted -ne $expectedCount -or $profile.Count) { throw "Coverage drift $($index.Count) rows and $emitted imports" }
 $expected = @{
     'kernel/sceKernelGetSystemSwVersion' = '^$'
     'kernel/scePthreadCreate' = '^$'
@@ -76,6 +81,9 @@ $expected = @{
     'SceGnmDriver/sceGnmDriverTriggerCapture' = 'no parameter prototype'
     'SceKeyboard/sceKeyboardRead' = 'not reversed'
     'SceKeyboard/sceKeyboardReadState' = '^$'
+    'SceSystemService/sceSystemServiceReceiveEvent' = '^$'
+    'SceImeDialog/sceImeDialogGetStatus' = '^$'
+    'SceImeDialog/sceImeDialogInitInternal' = 'no parameter prototype'
     'SceMouse/sceMouseOpen' = '^$'
     'SceSaveData/sceSaveDataMount2' = '^$'
     'SceMouse/sceMouseSetPointerSpeed' = 'no parameter prototype'
