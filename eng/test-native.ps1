@@ -16,12 +16,14 @@ $tests = [ordered]@{
     vm = 'VM PASS exit=0'
     'vm-stress' = 'VM STRESS PASS exit=0'
     system = 'SYSTEM PASS exit=0'
+    extra = 'EXTRA PASS exit=0'
     unlink = 'UNLINK FAIL file still exists exit=40'
 }
 foreach ($probe in $tests.Keys) {
     $case = "$Out/$probe"
     $expected = 0
     switch ($probe) {
+        extra { & "$PSScriptRoot/build-system-extra-probe.ps1" -Runtime $Runtime -Out $case }
         system { & "$PSScriptRoot/build-system-probe.ps1" -Runtime $Runtime -Out $case }
         unlink {
             & "$PSScriptRoot/build-system-probe.ps1" -Runtime $Runtime -Out $case -UnlinkControl
