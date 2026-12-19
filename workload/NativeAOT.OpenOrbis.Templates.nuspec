@@ -3,12 +3,14 @@
   <metadata>
     <id>NativeAOT.OpenOrbis.Templates</id>
     <version>11.0.1-preview.1</version>
+    <readme>README.md</readme>
     <authors>NativeAOT_OpenOrbis contributors</authors>
     <description>C# application for the community net11.0-openorbis target.</description>
     <packageTypes><packageType name="Template" /></packageTypes>
     <repository type="git" url="https://github.com/YingFengTingYu/NativeAOT_OpenOrbis" />
   </metadata>
   <files>
+    <file src="README.md" target="" />
     <file src="template/OpenOrbisApp.csproj" target="content" />
     <file src="template/Program.cs" target="content" />
     <file src="template/.template.config/template.json" target="content/.template.config" />

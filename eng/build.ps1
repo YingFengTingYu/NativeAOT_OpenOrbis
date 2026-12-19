@@ -42,6 +42,8 @@ if ($Test) {
 }
 python "$PSScriptRoot/build-runtime.py" --runtime $Runtime --out "$Artifacts/native" --jobs $Jobs
 & "$PSScriptRoot/ilc/build-ilc.ps1" -Runtime $Runtime -Output "$Artifacts/ilc" -Jobs $Jobs
+# VS may have added a second clang on PATH.
+& "$PSScriptRoot/setup.ps1" -Root $ToolchainCache -WithEmulator:$Test
 & "$PSScriptRoot/pack.ps1" -Runtime $Runtime -Artifacts $Artifacts
 if ($Test) {
     & "$Artifacts/kit/install.ps1" -Root "$Artifacts/test-cli" -ToolchainCache $ToolchainCache -WithEmulator

@@ -3,6 +3,7 @@
   <metadata>
     <id>NativeAOT.OpenOrbis.Sdk</id>
     <version>11.0.1-preview.1</version>
+    <readme>README.md</readme>
     <authors>NativeAOT_OpenOrbis contributors</authors>
     <description>NativeAOT, the OpenOrbis platform layer and publish integration for Windows x64.</description>
     <packageTypes><packageType name="MSBuildSdk" /></packageTypes>

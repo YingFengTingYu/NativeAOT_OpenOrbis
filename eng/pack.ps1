@@ -46,13 +46,17 @@ foreach ($name in 'CoreLib','Reflection.Execution','TypeLoader','StackTraceMetad
 Copy-Item "$ilc/pack/*.TXT" "$pack/notices"
 Copy-Item "$Runtime/src/native/external/llvm-libunwind/LICENSE.TXT" "$pack/notices/llvm-libunwind.txt"
 Copy-Item "$Runtime/LICENSE.TXT" "$pack/notices/dotnet-runtime.txt"
+Copy-Item "$repo/NOTICE.md" "$pack/notices/NOTICE.md"
+Copy-Item "$env:OO_PS4_TOOLCHAIN/LICENSE" "$pack/notices/openorbis.txt"
+Copy-Item "$repo/workload/README.md" $pack
 Copy-Item "$nuget/iced/1.21.0/LICENSE.txt" "$pack/notices/iced.txt"
 [xml]$spec = Get-Content -LiteralPath "$repo/workload/NativeAOT.OpenOrbis.Sdk.nuspec" -Raw
 $files = $spec.DocumentElement.SelectSingleNode("*[local-name()='files']")
 foreach ($entry in (Get-ChildItem -File -Recurse -LiteralPath $pack | Sort-Object FullName)) {
     $node = $spec.CreateElement('file', $spec.DocumentElement.NamespaceURI)
     $node.SetAttribute('src', $entry.FullName)
-    $node.SetAttribute('target', [IO.Path]::GetRelativePath($pack, $entry.DirectoryName))
+    $target = [IO.Path]::GetRelativePath($pack, $entry.DirectoryName)
+    $node.SetAttribute('target', $(if ($target -eq '.') { '' } else { $target }))
     [void]$files.AppendChild($node)
 }
 $spec.Save("$stage/NativeAOT.OpenOrbis.Sdk.nuspec")
@@ -60,7 +64,7 @@ foreach ($dir in 'packages','workload','eng') { New-Item -ItemType Directory -Fo
 dotnet pack "$stage/NativeAOT.OpenOrbis.Sdk.nuspec" -o "$kit/packages"
 dotnet pack "$repo/workload/NativeAOT.OpenOrbis.Templates.nuspec" -o "$kit/packages"
 Copy-Item "$repo/workload/WorkloadManifest.*" "$kit/workload"
-Copy-Item "$repo/workload/install.ps1","$repo/workload/activate.ps1" $kit
+Copy-Item "$repo/workload/install.ps1","$repo/workload/activate.ps1","$repo/workload/README.md","$repo/NOTICE.md" $kit
 foreach ($file in 'setup.ps1','check-toolchain.ps1','versions.json','shadps4.lock.json','install-shadps4.ps1','run-shadps4.ps1') {
     Copy-Item "$PSScriptRoot/$file" "$kit/eng"
 }

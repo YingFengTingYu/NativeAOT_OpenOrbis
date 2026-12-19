@@ -48,8 +48,10 @@ foreach ($path in "sdk/$sdk","host/fxr/$runtime","templates/$runtime",'packs/NET
 }
 # Reuse installed reference packs for projects targeting older frameworks
 # without inheriting workload registration from the global SDK.
-foreach ($family in 'Microsoft.NETCore.App.Ref','Microsoft.AspNetCore.App.Ref') {
+foreach ($family in 'Microsoft.NETCore.App.Ref','Microsoft.AspNetCore.App.Ref',
+        'Microsoft.WindowsDesktop.App.Ref','Microsoft.NETCore.App.Host.win-x64') {
     if (!(Test-Path "$SourceDotnet/packs/$family")) { continue }
+    [void][IO.Directory]::CreateDirectory("$cli/packs/$family")
     Get-ChildItem -LiteralPath "$SourceDotnet/packs/$family" -Directory |
         Where-Object Name -Match '^(8|10)\.0\.\d+$' |
         Copy-Item -Destination "$cli/packs/$family" -Recurse
