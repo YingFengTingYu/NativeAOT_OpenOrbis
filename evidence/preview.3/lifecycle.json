@@ -1,0 +1,15 @@
+{
+  "installerSha256": "8f768274c7767a9e979fcf7fe3dc829eedc3705b45a050f9178ffbcdfe909bbd",
+  "mode": "file",
+  "sdk": "11.0.101",
+  "checks": [
+    "Rejected corrupt ZIP before registration",
+    "Restored previous SDK after locked template interrupted upgrade",
+    "Upgraded published preview.2 and removed previous payload",
+    "Installed twice without duplicate registration",
+    "Restored SDK after locked template interrupted uninstall",
+    "Removed owned pack, template, manifest and registration",
+    "Reinstalled into a path containing spaces",
+    "Published clean template as a PKG with dotnet publish"
+  ]
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "test": "format",
+    "exit": 1,
+    "diagnostic": "Set OpenOrbisFormat to Pkg"
+  },
+  {
+    "test": "title-id",
+    "exit": 1,
+    "diagnostic": "OpenOrbisTitleId needs"
+  },
+  {
+    "test": "content-id",
+    "exit": 1,
+    "diagnostic": "must contain the same OpenOrbisTitleId"
+  },
+  {
+    "test": "package-version",
+    "exit": 1,
+    "diagnostic": "OpenOrbisVersion in NN.NN format"
+  },
+  {
+    "test": "title-length",
+    "exit": 1,
+    "diagnostic": "127 UTF-8 bytes"
+  },
+  {
+    "test": "non-ascii",
+    "exit": 1,
+    "diagnostic": "ASCII package path"
+  },
+  {
+    "test": "escape",
+    "exit": 1,
+    "diagnostic": "Unsafe OpenOrbis package path"
+  },
+  {
+    "test": "reserved",
+    "exit": 1,
+    "diagnostic": "Reserved OpenOrbis package path"
+  },
+  {
+    "test": "server",
+    "exit": 1,
+    "diagnostic": "OpenOrbis supports workstation GC only."
+  },
+  {
+    "test": "concurrent",
+    "exit": 1,
+    "diagnostic": "Set ConcurrentGarbageCollection to true or false."
+  },
+  {
+    "test": "globalization",
+    "exit": 1,
+    "diagnostic": "Set InvariantGlobalization to true or false."
+  },
+  {
+    "test": "platform",
+    "exit": 1,
+    "diagnostic": "OpenOrbis supports only x64"
+  },
+  {
+    "test": "rid",
+    "exit": 1,
+    "diagnostic": "Omit RID"
+  },
+  {
+    "test": "region",
+    "exit": 1,
+    "diagnostic": "power of two in MiB"
+  },
+  {
+    "test": "module",
+    "exit": 1,
+    "diagnostic": "Unknown OpenOrbis import library"
+  },
+  {
+    "test": "arm64",
+    "exit": 1,
+    "diagnostic": "OpenOrbis requires --targetarch:x64"
+  },
+  {
+    "test": "native-isa",
+    "exit": 1,
+    "diagnostic": "OpenOrbis requires --instruction-set:base,-optimistic"
+  },
+  {
+    "test": "unresolved",
+    "exit": 1,
+    "diagnostic": "undefined symbol: absent_test_symbol"
+  }
+]

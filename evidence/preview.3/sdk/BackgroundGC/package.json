@@ -1,0 +1,17 @@
+{
+  "titleId": "DNET15025",
+  "contentId": "IV0000-DNET15025_00-F1830490206181FB",
+  "version": "01.00",
+  "titles": {
+    "TITLE": "BackgroundGC"
+  },
+  "files": [
+    "eboot.bin",
+    "sce_sys/param.sfo",
+    "sce_sys/icon0.png"
+  ],
+  "ebootSha256": "242a2933e6403f1f0dc798058572905df149d2d4e19ce393d3585f4e28638841",
+  "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
+  "pkgSha256": "6e405481adb4c25334f1a3662c7ccd376eb565ef09c17ece8d0a60dd6a409c49",
+  "checks": 28
+}

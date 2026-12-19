@@ -1,0 +1,13 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SYSTEM entered
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SYSTEM allocation env OS threadpool clocks ok
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SYSTEM monotonic UTC nonsecure-random ok; secure-random rejected
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SYSTEM frozen heap mapping ok
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SYSTEM affinity=0xffffffffffffffff cpumode=0
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SYSTEM detached worker id errno monitor ok
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SYSTEM address wait signal timeout ok
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SYSTEM redirected stdout ok
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SYSTEM app0 stat open flock seek read errno ok
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SYSTEM app0 directory enumeration ok
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SYSTEM temp create vectors copy fsync truncate rename ok
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SYSTEM unlink unsupported: kernel retained file, PAL returned EIO
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] SYSTEM PASS exit=0

@@ -1,0 +1,17 @@
+{
+  "titleId": "DNET60164",
+  "contentId": "IV0000-DNET60164_00-641B3ACC713901E8",
+  "version": "01.00",
+  "titles": {
+    "TITLE": "Arithmetic"
+  },
+  "files": [
+    "eboot.bin",
+    "sce_sys/param.sfo",
+    "sce_sys/icon0.png"
+  ],
+  "ebootSha256": "0ca2cbaec4246aec69769857464016d7f3f6d32b3d9a1e809b9d25c896b74002",
+  "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
+  "pkgSha256": "2cd334cf645df8b99de15bfb1f55a92455c6e3b111c10e91515f8bd9c7608b33",
+  "checks": 28
+}

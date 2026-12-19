@@ -1,0 +1,14 @@
+Entry Name : Entry Type(Size / Max Size) = Entry Value
+APP_TYPE : Integer(4/4) = 0x00000001
+APP_VER : Utf8(6/8) = 02.10
+ATTRIBUTE : Integer(4/4) = 0x00000000
+CATEGORY : Utf8(3/4) = gd
+CONTENT_ID : Utf8(37/48) = IV0000-DEMO21001_00-OPENORBISDEMO001
+DOWNLOAD_DATA_SIZE : Integer(4/4) = 0x00000000
+PUBTOOLINFO : Utf8(82/512) = c_date=20261219,img0_l0_size=7,img0_l1_size=0,img0_sc_ksize=512,img0_pc_ksize=832
+PUBTOOLVER : Integer(4/4) = 0x02890000
+SYSTEM_VER : Integer(4/4) = 0x00000000
+TITLE : Utf8(14/128) = Demo & 演示
+TITLE_11 : Utf8(7/128) = 演示
+TITLE_ID : Utf8(10/12) = DEMO21001
+VERSION : Utf8(6/8) = 02.10

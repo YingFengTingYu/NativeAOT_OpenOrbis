@@ -1,0 +1,4 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] HW.CS entered
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] HW.CS main caught=2 finally=2
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] HW.CS 28 integer faults caught, finally, thread and GC PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] HW.CS PASS exit=0

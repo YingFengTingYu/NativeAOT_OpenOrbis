@@ -1,0 +1,23 @@
+RAW sha256=6cad70aa41ff6183005c9111979ecc278e2d47aa90ecc33001fed476e7024557 entry=0x45f00 interp=none needed=libSceRandom.so,libkernel.so
+OELF sha256=fd39403c461ea4634a52bd1529a1e44c12ef214901767430a9343c189c38752a entry=0x45f00 interp=/libexec/ld-elf.so.1 needed=libkernel.prx,libSceRandom.prx
+SCE modules=libkernel,libSceRandom imports=libkernel,libSceRandom
+PT_TLS address=0xf0ae0 init=0 bytes=224 alignment=32
+MAPPINGS alloc=26 zeroFill=1 tls=1 pageTail=0 pageSize=16384
+SELF sha256=0ca2cbaec4246aec69769857464016d7f3f6d32b3d9a1e809b9d25c896b74002 embeddedHeaders=match matchedSegments=4
+MAP OpenOrbis/lib/crt1.o,crti.o,crtn.o,libc.a
+ILC g_requiredCpuFeatures=0x00000000
+ISA sections=.text,__managedcode,__unbox,.init,.fini,.plt codeBytes=646297 decoded=188423 linearOnly=28801 fs0Loads=50 invalid=0 forbidden=0 review=0
+FEATURES INTEL8086=26317 INTEL186=14 INTEL386=35870 INTEL486=113 X64=118909 BMI1=8 CMOV=1081 CPUID=9 FPU=88 MULTIBYTENOP=1263 PAUSE=68 POPCNT=4 SSE=2229 SSE2=2232 SSE3=31 SSE4_1=157 SSE4_2=6 SSSE3=28 XSAVE=3
+DISPATCH .text+0x3cbda minipal_getcpufeatures cpuid
+DISPATCH .text+0x3cbe3 minipal_getcpufeatures cpuid
+DISPATCH .text+0x3cc28 minipal_getcpufeatures xgetbv
+DISPATCH .text+0x3cc4f minipal_getcpufeatures cpuid
+DISPATCH .text+0x3cc5d minipal_getcpufeatures cpuid
+DISPATCH .text+0x3cc87 minipal_getcpufeatures cpuid
+DISPATCH .text+0x3cd7f minipal_getcpufeatures cpuid
+DISPATCH .text+0x3cdfa minipal_getcpufeatures cpuid
+DISPATCH .text+0x3ce1e minipal_getcpufeatures cpuid
+DISPATCH .text+0x3ce54 minipal_getcpufeatures cpuid
+DISPATCH .text+0x3cdd9 minipal_getcpufeatures xgetbv
+DISPATCH .text+0x3ccca minipal_getcpufeatures xgetbv
+PASS OpenOrbis ELF, SELF and static Jaguar ISA checks

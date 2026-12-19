@@ -1,0 +1,5 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] ICU.CS entered
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] ICU.CS time zone ID, managed catch and finally PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] ICU.CS specific cultures=623 zh-CN Monday=星期一
+[Tty] <Info> (.NET TP Worker) logger.cpp:62 log_flush: [stdout] ICU.CS locale data, normalization, collation, casing and parallel cultures PASS
+[Tty] <Info> (.NET TP Worker) logger.cpp:62 log_flush: [stdout] ICU.CS PASS exit=0

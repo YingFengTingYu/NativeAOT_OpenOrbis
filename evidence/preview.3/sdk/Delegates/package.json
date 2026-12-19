@@ -1,0 +1,17 @@
+{
+  "titleId": "DNET04981",
+  "contentId": "IV0000-DNET04981_00-D503461EAB19220A",
+  "version": "01.00",
+  "titles": {
+    "TITLE": "Delegates"
+  },
+  "files": [
+    "eboot.bin",
+    "sce_sys/param.sfo",
+    "sce_sys/icon0.png"
+  ],
+  "ebootSha256": "d133b1f71c4fdbbc93ade9b889d21630e1569272b84d00acc648c27ccc637d9a",
+  "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
+  "pkgSha256": "5dfd207a79390bb89a18fea9eeb7a9310fa89251d5c46d743b3a796c480d403f",
+  "checks": 28
+}

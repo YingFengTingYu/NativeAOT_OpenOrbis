@@ -1,0 +1,23 @@
+RAW sha256=c4ed40464710849b5758aa27d50d27a2738198e6566a838f6939b05fde9138f1 entry=0x47530 interp=none needed=libSceAudioOut.so,libScePad.so,libSceSystemService.so,libSceUserService.so,libSceVideoOut.so,libSceRandom.so,libkernel.so
+OELF sha256=3f3d03242c42a547068c41f88f64383b098d81fd68fbcb35ce898752c899f771 entry=0x47530 interp=/libexec/ld-elf.so.1 needed=libkernel.prx,libScePad.prx,libSceSystemService.prx,libSceUserService.prx,libSceVideoOut.prx,libSceRandom.prx,libSceAudioOut.prx
+SCE modules=libkernel,libScePad,libSceSystemService,libSceUserService,libSceVideoOut,libSceRandom,libSceAudioOut imports=libkernel,libScePad,libSceSystemService,libSceUserService,libSceVideoOut,libSceRandom,libSceAudioOut
+PT_TLS address=0x14cb40 init=0 bytes=224 alignment=32
+MAPPINGS alloc=26 zeroFill=1 tls=1 pageTail=0 pageSize=16384
+SELF sha256=22d2f61a92708a72966891fe00942e3ab82b8f4b8f2eb4e3041fcc593568c30c embeddedHeaders=match matchedSegments=4
+MAP OpenOrbis/lib/crt1.o,crti.o,crtn.o,libc.a
+ILC g_requiredCpuFeatures=0x00000000
+ISA sections=.text,__managedcode,__unbox,.init,.fini,.plt codeBytes=883344 decoded=260471 linearOnly=40407 fs0Loads=51 invalid=0 forbidden=0 review=0
+FEATURES INTEL8086=36837 INTEL186=14 INTEL386=49516 INTEL486=118 X64=165939 BMI1=8 CMOV=1214 CPUID=9 FPU=88 MULTIBYTENOP=1267 PAUSE=68 POPCNT=4 SSE=2699 SSE2=2435 SSE3=38 SSE4_1=185 SSE4_2=6 SSSE3=30 XSAVE=3
+DISPATCH .text+0x3ceda minipal_getcpufeatures cpuid
+DISPATCH .text+0x3cee3 minipal_getcpufeatures cpuid
+DISPATCH .text+0x3cf28 minipal_getcpufeatures xgetbv
+DISPATCH .text+0x3cf4f minipal_getcpufeatures cpuid
+DISPATCH .text+0x3cf5d minipal_getcpufeatures cpuid
+DISPATCH .text+0x3cf87 minipal_getcpufeatures cpuid
+DISPATCH .text+0x3d07f minipal_getcpufeatures cpuid
+DISPATCH .text+0x3d0fa minipal_getcpufeatures cpuid
+DISPATCH .text+0x3d11e minipal_getcpufeatures cpuid
+DISPATCH .text+0x3d154 minipal_getcpufeatures cpuid
+DISPATCH .text+0x3d0d9 minipal_getcpufeatures xgetbv
+DISPATCH .text+0x3cfca minipal_getcpufeatures xgetbv
+PASS OpenOrbis ELF, SELF and static Jaguar ISA checks

@@ -1,0 +1,7 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NET.CS entered
+[Tty] <Info> (.NET TP Worker) logger.cpp:62 log_flush: [stdout] NET.CS IPv4 localhost and family detection PASS
+[Tty] <Info> (.NET TP Worker) logger.cpp:62 log_flush: [stdout] NET.CS TCP connect/accept options PASS
+[Tty] <Info> (.NET TP Worker) logger.cpp:62 log_flush: [stdout] NET.CS TCP cancellation, 64 round trips, polling and EOF PASS
+[Tty] <Info> (.NET TP Worker) logger.cpp:62 log_flush: [stdout] NET.CS UDP datagram and sender endpoint PASS
+[Tty] <Info> (.NET TP Worker) logger.cpp:62 log_flush: [stdout] NET.CS connection refused PASS
+[Tty] <Info> (.NET TP Worker) logger.cpp:62 log_flush: [stdout] NET.CS PASS exit=0

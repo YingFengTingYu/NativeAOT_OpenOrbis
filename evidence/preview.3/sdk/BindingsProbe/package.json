@@ -1,0 +1,17 @@
+{
+  "titleId": "DNET85638",
+  "contentId": "IV0000-DNET85638_00-46F3FE01B62D5292",
+  "version": "01.00",
+  "titles": {
+    "TITLE": "BindingsProbe"
+  },
+  "files": [
+    "eboot.bin",
+    "sce_sys/param.sfo",
+    "sce_sys/icon0.png"
+  ],
+  "ebootSha256": "22d2f61a92708a72966891fe00942e3ab82b8f4b8f2eb4e3041fcc593568c30c",
+  "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
+  "pkgSha256": "8967245bd72ccf3b28c5c6ae9379f4746223d36b3c808b5ce4387b6d264aa5f3",
+  "checks": 28
+}

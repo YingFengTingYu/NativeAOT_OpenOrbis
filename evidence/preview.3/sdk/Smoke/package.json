@@ -1,0 +1,17 @@
+{
+  "titleId": "DNET22857",
+  "contentId": "IV0000-DNET22857_00-29B52BFCCCD01518",
+  "version": "01.00",
+  "titles": {
+    "TITLE": "Smoke"
+  },
+  "files": [
+    "eboot.bin",
+    "sce_sys/param.sfo",
+    "sce_sys/icon0.png"
+  ],
+  "ebootSha256": "3b67a6e7be8f95ed9ac1dcec0653de320d93eadf0edf4125f01123a536d675f0",
+  "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
+  "pkgSha256": "12be8ab3800a7e02d10cfccce1f63f12d45188f47a733eeba4548337d2cd10a0",
+  "checks": 28
+}

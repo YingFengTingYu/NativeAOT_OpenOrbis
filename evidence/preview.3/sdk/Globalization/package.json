@@ -1,0 +1,17 @@
+{
+  "titleId": "DNET05654",
+  "contentId": "IV0000-DNET05654_00-F6C209786756DA04",
+  "version": "01.00",
+  "titles": {
+    "TITLE": "Globalization"
+  },
+  "files": [
+    "eboot.bin",
+    "sce_sys/param.sfo",
+    "sce_sys/icon0.png"
+  ],
+  "ebootSha256": "45eb0a2560460379ffdc2294325875b4a67c8d88be1dec52683fb9a78127e360",
+  "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
+  "pkgSha256": "da99af64d5f0ce7d27c18d19b569e146a58b81056fe00b4fa83fdfe5d6b062e8",
+  "checks": 28
+}
