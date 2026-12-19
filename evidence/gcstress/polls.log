@@ -1,0 +1,4 @@
+Spin: poll calls=2, unpolled cycle or recursion=False
+MultiEntry: poll calls=2, unpolled cycle or recursion=False
+RecurA: poll calls=1, unpolled cycle or recursion=False
+RecurB: poll calls=1, unpolled cycle or recursion=False
