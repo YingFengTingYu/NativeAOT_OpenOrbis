@@ -176,6 +176,7 @@ inputs = hashlib.sha256(Path(__file__).read_bytes())
 for header in sorted(port.rglob("*.h")):
     inputs.update(header.relative_to(port).as_posix().encode())
     inputs.update(header.read_bytes())
+inputs.update((ROOT / "eng/bindings/shadps4/SaveData.h").read_bytes())
 inputs.update(LOCK["openorbis"]["sha256"].encode())
 inputs.update(LOCK["runtime"].encode())
 inputs.update((obj/"AsmOffsets.inc").read_bytes())

@@ -26,6 +26,7 @@
       "lib/libkernel.so": "0b52fd74a9ec02eed0e03a691b087cc2910f0901d0bcdd643c5d666aaa76d9c3",
       "lib/libSceRandom.so": "945d0116c25c4f2263e9d2caaa84e19fc88e9707a7dda6bd7b8add07cff0b990",
       "lib/libSceNet.so": "2d3839e6c31d7a3c7f9f2041a337062aa03f01726631a8d0fa579e4446d8de5b",
+      "lib/libSceSaveData.so": "27a73629d456648bcc1b8958bb1ad11883cf81191b8f5b177d7eedd3579ac79b",
       "lib/libc++.a": "9c0ddc37ccba2ab11b2a61a330af941c1bc0c806c8f6fade92db682049836e9a",
       "lib/libc++abi.a": "1f4b9aae6bbb78f2a175ac82b9fc5089f134299414c7c96aa71ad721ae041d2f",
       "lib/libclang_rt.builtins-x86_64.a": "fff0b4a5717e607bd9834e7349368a577d985022efb5868581786f89590d762f",

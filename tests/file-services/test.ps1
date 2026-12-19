@@ -69,5 +69,15 @@ foreach ($name in 'sceKernelFcntl','_fcntl','_fstatfs','pipe') {
 $stubs | Set-Content -LiteralPath "$Out/logs/raw/stubs.log" -Encoding utf8NoBOM
 Build-FileControl pal @("$PSScriptRoot/pal.c", "$native/io.c", "$native/mapping.c")
 & $runner "$Out/pal/eboot.bin" -Output "$Out/logs/pal" -Expect 'LOCK PAL PASS exit=0'
+Build-FileControl mount @("$PSScriptRoot/mount.c") @('-lSceUserService', '-lSceSaveData')
+& $runner "$Out/mount/eboot.bin" -Output "$Out/logs/mount" -Expect 'QUOTA C PASS exit=0'
 Test-FileProgram LockProbe Program.cs 'FILE C# PASS exit=0'
+Test-FileProgram DriveProbe Drives.cs 'DRIVE C# PASS exit=0'
+Test-FileProgram QuotaProbe Quota.cs 'QUOTA C# PASS exit=0'
+foreach ($name in 'LockProbe','DriveProbe','QuotaProbe') {
+    $needed = Get-Content -LiteralPath "$Out/logs/$name/audit.log" -Head 1
+    if (($needed.Contains('libSceSaveData.so')) -ne ($name -ne 'LockProbe')) {
+        throw "Unexpected SaveData imports for $name."
+    }
+}
 Write-Host "File service results in $Out/logs"
