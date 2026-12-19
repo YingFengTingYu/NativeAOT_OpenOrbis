@@ -21,6 +21,8 @@ Windows x64，.NET SDK 11.0.101，工作负载 `openorbis 11.0.1/11.0.100`，Ope
 
 ## 复现
 
+[公开下载复验](download)在发布后完成。从 [v11.0.1-preview.3](https://github.com/YingFengTingYu/NativeAOT_OpenOrbis/releases/tag/v11.0.1-preview.3) 重新下载四个附件，与本地发布输入逐个计算 SHA-256 并比对。对下载的脚本和 ZIP 重跑文件版安装、回滚、卸载、重装、普通 `dotnet publish` 与 PKG 解包运行。客体退出 0，发布标签仍指向构建和验收时使用的 [a9f7919](https://github.com/YingFengTingYu/NativeAOT_OpenOrbis/commit/a9f7919efa615b4dc765254842da93401406f308)。
+
 按[源码构建流程](../../README.md#从源码复现)生成 `$out`，执行 `eng/collect-results.ps1` 和 `eng/release.ps1`。另在未激活独立 CLI 的 PowerShell 7 中使用下列命令。仅在临时文件版工作负载内做回滚测试。可从 [preview.2 发布页](https://github.com/YingFengTingYu/NativeAOT_OpenOrbis/releases/tag/v11.0.1-preview.2)取得原版安装器及 ZIP。下列示例假设两者放到 `$prev`，`$cache` 仍是构建使用的工具链缓存。
 
 ```powershell

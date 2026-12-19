@@ -1,0 +1,22 @@
+[
+  {
+    "name": "install-openorbis.ps1",
+    "bytes": 15831,
+    "sha256": "8f768274c7767a9e979fcf7fe3dc829eedc3705b45a050f9178ffbcdfe909bbd"
+  },
+  {
+    "name": "install-openorbis.ps1.sha256",
+    "bytes": 89,
+    "sha256": "06255b4fd1f257406185817d0fc29a6370ed1cae27fdfe6ea36e0e06e122a629"
+  },
+  {
+    "name": "NativeAOT_OpenOrbis-11.0.1-preview.3-win-x64.zip",
+    "bytes": 30794439,
+    "sha256": "575df2b85a7c8deedc7aa49f3fc4d300acf3158e18b5f1c230ba7ad304651b0d"
+  },
+  {
+    "name": "NativeAOT_OpenOrbis-11.0.1-preview.3-win-x64.zip.sha256",
+    "bytes": 116,
+    "sha256": "81f436de3eea5ee987f890943ad4b1fa55cfa3878b474ecadb0963c714270b2a"
+  }
+]
