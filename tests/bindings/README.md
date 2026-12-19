@@ -16,3 +16,18 @@
 原生对照曾在 `sceRtcCompareTick` 上发现与常见三路比较函数不同的行为。锁定的 shadPS4 [源码](https://github.com/shadps4-emu/shadPS4/blob/11557f2eb60b3b00712c8887c30852de7615d6df/src/core/libraries/rtc/rtc.cpp)对前者大于后者返回 0，小于等于则返回 1。两条路径都核对两个方向，另直接检查 64 位 tick 差值。此行为仅适用于锁定模拟器。
 
 脚本的 `evidence` 子目录保留精简输出、退出码、实际链接和执行分级。完整模拟器日志可能包含本机信息，留在本地测试目录。静态生成检查见[绑定生成器](../../eng/bindings)及[导入审计](../../eng/bindings-audit)。
+
+## 汇总与复查
+
+下面的命令将两套探针与对应安装包的导入审计合并，要求 Python 3.10 以上。`$pack` 为当前工作负载包内含 `OpenOrbis.Bindings.dll` 的 `bindings` 目录，`$sdkEvidence` 指向同版 `eng/collect-results.ps1` 输出。若只汇总这两个独立项目，可以省略 `--sdk-evidence` 参数。
+
+```powershell
+$root = (New-Item -ItemType Directory ./artifacts/binding-results).FullName
+Copy-Item "$pack/report.json","$pack/coverage.csv","$pack/coverage.md","$pack/imports.csv" -Destination $root
+Copy-Item -Recurse ./artifacts/devices/evidence "$root/devices"
+Copy-Item -Recurse ./artifacts/services/evidence "$root/services"
+python -B tests/bindings/summarize.py --root $root --sdk-evidence $sdkEvidence
+python -B tests/bindings/summarize.py --root $root --sdk-evidence $sdkEvidence --check
+```
+
+脚本读取显式核对的成功路径与导入名称，核对实际程序集、原生 ELF、执行镜像、模拟器版本和日志中的成功标记。`binding-status.csv` 逐项区分仅链接、模拟器调用、模拟器占位及仅测试错误路径。`probe-summary.json` 按库名及符号去重。任何一次探针调用均不能证明该接口全部参数、分支或真机行为正确。
