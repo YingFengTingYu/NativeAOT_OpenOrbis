@@ -46,6 +46,7 @@ $cases = [ordered]@{
               'MANAGED exception PASS','MANAGED generic PASS','MANAGED callback PASS','MANAGED PASS exit=0')
     GcStress = @('POLL recursion PASS','POLL busy spin 8 GC PASS','POLL multi-entry 8 GC PASS','POLL PASS exit=0')
     BackgroundGC = @('BGC concurrent Gen2 collections and write barriers PASS','BGC PASS exit=0')
+    HardwareArithmetic = @('HW.CS 28 integer faults caught, finally, thread and GC PASS','HW.CS PASS exit=0')
     Arithmetic = @('ARITH divide by zero PASS','ARITH signed division overflow PASS','ARITH checked overflow PASS','ARITH PASS exit=0')
     NullChecks = @('NULL SSE2 memory operands PASS','NULL matrix and object references PASS','NULL PASS exit=0')
     TailDispatch = @('TAIL direct and indirect PASS','TAIL generic virtual dispatch and delegates PASS','TAIL null receivers PASS','TAIL PASS exit=0')

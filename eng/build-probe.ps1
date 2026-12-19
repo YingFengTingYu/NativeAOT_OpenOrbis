@@ -1,7 +1,7 @@
 #requires -Version 7.3
 [CmdletBinding()]
 param(
-    [ValidateSet('control','generated','bss','mutex','tls','constructors','vm','vm-stress','net')]
+    [ValidateSet('control','generated','bss','mutex','tls','constructors','vm','vm-stress','net','signals')]
     [string]$Probe = 'control',
     [string]$Out = "$PSScriptRoot/../artifacts/$Probe",
     [string]$Toolchain = $env:OO_PS4_TOOLCHAIN,

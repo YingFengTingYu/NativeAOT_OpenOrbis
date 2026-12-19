@@ -1,4 +1,5 @@
-    // Orbis has no POSIX SIGFPE delivery to managed exception handlers.
+    // Avoid a signal round trip for ordinary C# division. The platform PAL
+    // also handles hardware faults in raw integer division intrinsics.
     // The divisor stays in a register so that a volatile memory operand
     // cannot change between this check and the actual idiv/div instruction.
     noway_assert(divisor->isUsedFromReg());

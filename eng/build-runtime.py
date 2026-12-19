@@ -124,8 +124,6 @@ overlay("UnixNativeCodeManager.cpp", [
     ("    ETW::LoaderLog::ModuleLoad(pModule);",
      "#ifdef FEATURE_EVENT_TRACE\n    ETW::LoaderLog::ModuleLoad(pModule);\n#endif")])
 overlay("startup.cpp", [
-    ("    PalSetHardwareExceptionHandler(RhpHardwareExceptionHandler);",
-     "#ifndef TARGET_OPENORBIS\n    PalSetHardwareExceptionHandler(RhpHardwareExceptionHandler);\n#endif"),
     ("int cpuFeatures = minipal_getcpufeatures();",
      "int cpuFeatures = minipal_getcpufeatures() & IntrinsicConstants_Invalid;")])
 # Keep Thread's ABI (including unwind offsets) and use cooperative GC polls on this platform.
