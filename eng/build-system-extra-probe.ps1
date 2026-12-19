@@ -21,12 +21,13 @@ $common = @('--target=x86_64-ps4-elf', '-march=x86-64-v2', '-fPIC', '-O2', '-ffu
 Push-Location $Out
 try {
     clang @common -c "$Pal/io.c" -o io.o
+    clang @common -c "$Pal/mapping.c" -o mapping.o
     clang @common -c "$Pal/system.c" -o system.o
     clang @common -c "$Extra/extras.c" -o extras.o
     clang @common -c "$Extra/network.c" -o network.o
     clang @common -c "$PSScriptRoot/../tests/native/extra.c" -o probe.o
     . "$PSScriptRoot/orbis-linker.ps1"
     Write-OrbisLinkerScript $Toolchain "$PWD/orbis.x"
-    ld.lld -m elf_x86_64 -pie --script orbis.x --eh-frame-hdr -L $lib -o extra.elf probe.o system.o io.o extras.o network.o -lSceNet -lSceRandom -lc -lkernel "$lib/crt1.o" "$lib/crti.o" "$lib/crtn.o"
+    ld.lld -m elf_x86_64 -pie --script orbis.x --eh-frame-hdr -L $lib -o extra.elf probe.o system.o io.o mapping.o extras.o network.o -lSceNet -lSceRandom -lc -lkernel "$lib/crt1.o" "$lib/crti.o" "$lib/crtn.o"
     & "$Toolchain/bin/windows/create-fself.exe" "-in=extra.elf" "-out=extra.oelf" --eboot "eboot.bin" --paid 0x3800000000000011
 } finally { Pop-Location }

@@ -38,7 +38,9 @@ try
     }
 
     string temp = $"/temp/mapping-{Environment.TickCount64}.bin";
-    File.WriteAllBytes(temp, new byte[16384]);
+    byte[] file = new byte[16384];
+    file[1023] = 42;
+    File.WriteAllBytes(temp, file);
     var mode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
     try
     {
@@ -50,19 +52,11 @@ try
     {
         Console.WriteLine("EXTRA.CS chmod rejected unsupported mode with ENOTSUP");
     }
-    try
+    using (var mapped = MemoryMappedFile.CreateFromFile(temp, FileMode.Open, null, 0, MemoryMappedFileAccess.Read))
+    using (var view = mapped.CreateViewAccessor(1023, 100, MemoryMappedFileAccess.Read))
     {
-        using var mapped = MemoryMappedFile.CreateFromFile(temp, FileMode.Open, null, 0, MemoryMappedFileAccess.Read);
-        using var view = mapped.CreateViewAccessor(0, 0, MemoryMappedFileAccess.Read);
-        return 16;
-    }
-    catch (IOException ex) when (ex.HResult == 45)
-    {
-        Console.WriteLine($"EXTRA.CS file-backed mapping rejected, IOException HResult={ex.HResult}");
-    }
-    catch (NotSupportedException ex)
-    {
-        Console.WriteLine($"EXTRA.CS file-backed mapping rejected, {ex.GetType().Name}");
+        if (view.ReadByte(0) != 42 || view.CanWrite || view.Capacity != 100) return 16;
+        Console.WriteLine("EXTRA.CS file-backed read-only mapping PASS");
     }
     Console.WriteLine("EXTRA.CS PASS exit=0");
     return 0;

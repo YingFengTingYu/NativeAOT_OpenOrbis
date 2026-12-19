@@ -51,7 +51,9 @@ if (!(Select-String -LiteralPath "$object/audit.log" -SimpleMatch 'PASS OpenOrbi
 if (Select-String -LiteralPath "$object/audit.log" -SimpleMatch 'storage.prx') { throw 'PRX was linked statically.' }
 $auditor = (dotnet msbuild $file -getProperty:OpenOrbisSdkRoot).Trim()
 dotnet "$auditor/audit/OrbisAudit.dll" --object "$native/module.o" | Tee-Object -FilePath "$Out/module-audit.log"
-& $runner "$Out/publish/StorageProbe.pkg" -Output "$Out/logs/managed" -Expect 'STORAGE C# PASS exit=0'
+# The Unix MemoryMappedFile implementation creates a GUID for anonymous
+# memory. Supply host entropy only to this locally built, trusted test.
+& $runner "$Out/publish/StorageProbe.pkg" -HostEntropy -Output "$Out/logs/managed" -Expect 'STORAGE C# PASS exit=0'
 $prx = "$Out/logs/managed/package/uroot/plugins/storage.prx"
 if ((Get-FileHash -LiteralPath "$native/plugins/storage.prx").Hash -ne (Get-FileHash -LiteralPath $prx).Hash) {
     throw 'The packaged PRX differs from the native control.'
@@ -63,4 +65,22 @@ foreach ($test in 'native','managed') {
     if (!($events -match 'Module started : storage\.prx')) { throw "Missing PRX start event for $test" }
     $events | Set-Content -LiteralPath "$Out/logs/$test/module.log" -Encoding utf8NoBOM
 }
+$log = Get-Content -LiteralPath "$Out/logs/managed/user/log/shad_log.txt" -Raw
+$begin = $log.IndexOf('STORAGE C# memory reuse begin', [StringComparison]::Ordinal)
+$end = $log.IndexOf('STORAGE C# 32 memory map reuse cycles PASS', [StringComparison]::Ordinal)
+if ($begin -lt 0 -or $end -le $begin) { throw 'Missing memory reuse markers.' }
+$section = $log.Substring($begin, $end - $begin)
+$allocated = [regex]::Matches($section, 'sceKernelAllocateDirectMemory: [^\r\n]*len = 0x8000, [^\r\n]*physAddrOut = (0x[0-9a-f]+)')
+$released = [regex]::Matches($section, 'sceKernelReleaseDirectMemory: called start = (0x[0-9a-f]+), len = 0x8000\b')
+$allocatedAddresses = @($allocated | ForEach-Object { $_.Groups[1].Value } | Sort-Object)
+$releasedAddresses = @($released | ForEach-Object { $_.Groups[1].Value } | Sort-Object)
+if ($released.Count -lt 32 -or $allocated.Count -ne $released.Count -or
+    ($allocatedAddresses -join ',') -ne ($releasedAddresses -join ',')) {
+    throw "Expected 32 matching direct memory allocations and releases, saw $($allocated.Count) allocations and $($released.Count) releases."
+}
+[ordered]@{
+    cycles = 32; regionBytes = 32768
+    allocations = $allocated.Count; releases = $released.Count
+    releasedAddressesMatch = $true
+} | ConvertTo-Json | Set-Content -LiteralPath "$Out/logs/managed/reuse.json" -Encoding utf8NoBOM
 Write-Host "Storage test logs in $Out/logs"

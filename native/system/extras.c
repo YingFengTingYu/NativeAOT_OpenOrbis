@@ -248,16 +248,8 @@ void SystemNative_FreeLibrary(void *handle)
     errno = saved;
 }
 
-// The guest only has private anonymous mappings, with no POSIX shared-memory
-// namespace. Do not call shadPS4's unimplemented msync or fcntl entrypoints.
-int32_t SystemNative_IsMemfdSupported(void) { return 0; }
-
-intptr_t SystemNative_MemfdCreate(const char *name, int32_t isReadonly)
-{
-    (void)name; (void)isReadonly;
-    return unsupported();
-}
-
+// MemoryMappedFile uses process-local backing objects. There is no POSIX
+// shared-memory namespace or descriptor inheritance on this target.
 intptr_t SystemNative_ShmOpen(const char *name, int32_t flags, int32_t mode)
 {
     (void)name; (void)flags; (void)mode;
@@ -273,12 +265,6 @@ int32_t SystemNative_ShmUnlink(const char *name)
 int32_t SystemNative_MAdvise(void *address, uint64_t length, int32_t advice)
 {
     (void)address; (void)length; (void)advice;
-    return unsupported();
-}
-
-int32_t SystemNative_MSync(void *address, uint64_t length, int32_t flags)
-{
-    (void)address; (void)length; (void)flags;
     return unsupported();
 }
 

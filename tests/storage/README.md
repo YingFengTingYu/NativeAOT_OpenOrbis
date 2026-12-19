@@ -26,3 +26,26 @@ static extern int Add(int left, int right);
 - 加载范围限定在 `/app0` 内，接受相对路径或完整路径，使用正斜杠。文件名由英文字母、数字、下划线、短横线和点组成，扩展名为小写 `.prx`，各路径段不能以点开头或结尾。全路径最多 255 字节。
 - 公开的 libkernel 接口处理模块启动和导出查找。加载前检查 SELF 容器与内嵌 ELF 的基本格式。开发者应确保模块来源可信，并使用正确的调用约定和参数类型。不会搜索系统库或可写目录，也不提供全局默认符号查找。
 - shadPS4 v.0.21.0 在日志中把 `sceKernelStopUnloadModule` 标为占位。程序会释放托管调用所持的 PAL 句柄，并请求内核停止模块。模块是否实际卸载、终止函数是否执行均未验证。真机未验证。
+
+## MemoryMappedFile
+
+可直接使用 .NET 的文件映射接口。例如读取打包资源的指定区间。
+
+```csharp
+using System.IO.MemoryMappedFiles;
+
+using var mapped = MemoryMappedFile.CreateFromFile("/app0/plugins/storage.prx",
+    FileMode.Open, null, 0, MemoryMappedFileAccess.Read);
+using var bytes = mapped.CreateViewAccessor(16389, 32, MemoryMappedFileAccess.Read);
+Console.WriteLine(bytes.ReadByte(0));
+```
+
+| 类型 | 实现与边界 |
+| --- | --- |
+| 只读文件 | 使用 `sceKernelMmap`，支持任意偏移和末尾短页。Windows 版模拟器会把只读映射初始化成文件内容副本，无法保证其他句柄的后续修改可见。单个只读视图按页对齐后的大小最多为 32 位无符号整数可表示的长度 |
+| 共享读写文件 | 同一文件上的读写视图可共享数据。Windows 模拟器要求读写描述符的视图按 16 KiB 向上取整后仍在文件内，超出时返回 `ENOTSUP`，保持文件长度。只读资源建议显式指定 `MemoryMappedFileAccess.Read` |
+| 刷新和生命周期 | `Flush()` 对读写文件调用 `sceKernelFsync` 后逐段读取并核实内容，包括非页对齐偏移。模拟器的 `msync` 是占位。验证覆盖文件可见性，未验证断电持久性。已创建的视图在父映射和文件句柄释放后仍可用 |
+| `CopyOnWrite` | 创建视图时立即复制，私有修改不会回写。每个视图额外占用相应大小的灵活内存 |
+| `CreateNew(null, size)` | 由可共享的直接内存支持。视图映射整个物理分配并暴露指定区间，最后一个引用释放时回收。C# 测试连续申请、读写和释放 32 轮。Unix 框架会为可写匿名映射生成 GUID，测试脚本只为自行构建的可信样例启用 `-HostEntropy`。只读匿名映射和文件映射无需该参数 |
+
+匿名对象句柄只供 .NET 映射层使用，不能作为 libkernel 文件描述符传给其他库。命名映射、跨进程共享、可执行映射、描述符继承以及手动传入未经 PAL 打开的文件描述符均不支持。原生控制对照了共享文件读回、文件游标、直接内存别名和释放顺序。

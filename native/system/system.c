@@ -278,57 +278,6 @@ void SystemNative_LowLevelFutex_WakeByAddressSingle(int32_t *address)
     SystemNative_LowLevelMonitor_Release(lock);
 }
 
-// FrozenObjectHeapManager reserves private anonymous segments with PROT_NONE,
-// then changes protection in 64 KiB chunks. Use flexible mappings so mprotect
-// works on real mapped pages. Refuse unsupported backing files and executable
-// mappings instead of treating them as ordinary heap memory.
-static size_t page_length(uint64_t length)
-{
-    if (!length || length > SIZE_MAX - (PageSize - 1)) {
-        errno = EINVAL;
-        return 0;
-    }
-    return (length + PageSize - 1) & ~(size_t)(PageSize - 1);
-}
-
-void *SystemNative_MMap(void *address, uint64_t length, int32_t protection, int32_t flags,
-                        intptr_t fd, int64_t offset)
-{
-    if (flags != (PAL_MAP_PRIVATE | PAL_MAP_ANONYMOUS) || fd != -1 || offset != 0 ||
-        (protection & ~(PAL_PROT_READ | PAL_PROT_WRITE))) {
-        errno = ENOTSUP;
-        return NULL;
-    }
-    size_t bytes = page_length(length);
-    if (!bytes || kernel_error(sceKernelMapFlexibleMemory(&address, bytes, protection, 0)))
-        return NULL;
-    return address;
-}
-
-int32_t SystemNative_MProtect(void *address, uint64_t length, int32_t protection)
-{
-    if (protection & ~(PAL_PROT_READ | PAL_PROT_WRITE)) {
-        errno = ENOTSUP;
-        return -1;
-    }
-    if ((uintptr_t)address % PageSize) {
-        errno = EINVAL;
-        return -1;
-    }
-    size_t bytes = page_length(length);
-    return bytes ? kernel_error(sceKernelMprotect(address, bytes, protection)) : -1;
-}
-
-int32_t SystemNative_MUnmap(void *address, uint64_t length)
-{
-    if ((uintptr_t)address % PageSize) {
-        errno = EINVAL;
-        return -1;
-    }
-    size_t bytes = page_length(length);
-    return bytes ? kernel_error(sceKernelMunmap(address, bytes)) : -1;
-}
-
 // libkernel.h declares this name without a typed prototype. Bind its actual
 // return type and arguments without changing the SDK header.
 extern int32_t orbis_clock_gettime(uint32_t id, OrbisKernelTimespec *time)

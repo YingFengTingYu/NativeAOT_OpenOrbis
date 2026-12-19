@@ -12,6 +12,7 @@
 #include "pal_uid.h"
 #include "pal_string.c"
 #include "socket_io.h"
+#include "mapping.h"
 
 _Atomic(const OrbisSocketOps *) orbis_socket_ops;
 
@@ -89,6 +90,7 @@ static int read_status(const char *path, int fd, FileStatus *out)
 
 int32_t SystemNative_FStat(intptr_t fd, FileStatus *out)
 {
+    if (orbis_memory_id(fd)) return orbis_memory_stat((int)fd, out);
     return read_status(NULL, (int)fd, out);
 }
 
@@ -137,13 +139,15 @@ intptr_t SystemNative_Open(const char *path, int32_t flags, int32_t mode)
     if (flags & PAL_O_TRUNC) native |= O_TRUNC;
     if (flags & PAL_O_SYNC) native |= O_SYNC;
     if (flags & PAL_O_DIRECTORY) native |= O_DIRECTORY;
-    return io_result(sceKernelOpen(path, native, (OrbisKernelMode)mode));
+    int fd = (int)io_result(sceKernelOpen(path, native, (OrbisKernelMode)mode));
+    if (fd < 0) return -1;
+    return orbis_track_open(fd, access);
 }
 
 int32_t SystemNative_Close(intptr_t fd)
 {
     if (is_socket_id(fd)) return atomic_load(&orbis_socket_ops)->close(fd);
-    return (int32_t)io_result(sceKernelClose((int)fd));
+    return orbis_close_file(fd);
 }
 
 int32_t SystemNative_Read(intptr_t fd, void *buffer, int32_t size)
@@ -182,6 +186,7 @@ int64_t SystemNative_LSeek(intptr_t fd, int64_t offset, int32_t whence)
 
 int32_t SystemNative_FTruncate(intptr_t fd, int64_t size)
 {
+    if (orbis_memory_id(fd)) return orbis_memory_resize((int)fd, size);
     return (int32_t)io_result(sceKernelFtruncate((int)fd, size));
 }
 
