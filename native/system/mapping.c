@@ -1,8 +1,10 @@
-// System.IO.MemoryMappedFiles and the NativeAOT frozen heap on OpenOrbis.
+// File descriptor lifetime, advisory ranges, System.IO.MemoryMappedFiles
+// and the NativeAOT frozen heap on OpenOrbis.
 #include <orbis/libkernel.h>
 #include <stdatomic.h>
 #include <sys/mman.h>
 #include "mapping.h"
+#include "ranges.h"
 
 enum { Page = 16384 };
 _Static_assert(PAL_PROT_READ == ORBIS_KERNEL_PROT_CPU_READ &&
@@ -13,6 +15,7 @@ typedef struct Backing {
     int fd, access;
     unsigned views;
     bool closed;
+    FileRange *ranges;
     // Only used by process-local memory objects.
     off_t physical;
     size_t capacity;
@@ -116,10 +119,52 @@ int orbis_close_file(intptr_t fd)
     if (!f) error = orbis_memory_id(fd) ? EBADF : kernel_error(sceKernelClose((int)fd));
     else if (f->closed) error = EBADF;
     else {
+        // A mapping may keep the kernel fd alive after the managed close.
+        // Advisory locks belong to the file handle, not to any of its views.
+        release_ranges(&f->ranges);
         // A view remains valid after its parent file handle is disposed.
         f->closed = true;
         error = release_if_closed(f);
     }
+    unlock();
+    return result(error);
+}
+
+// The pinned emulator returns success from an unimplemented F_SETLK. Track
+// cooperating opens in this PAL only. This does not lock out native I/O,
+// other processes, or callers that read/write without first requesting a lock.
+static int update_ranges(Backing *f, uint64_t start, uint64_t end, int type)
+{
+    if (!f || f->closed) return EBADF;
+    if (orbis_memory_id(f->fd)) return ENOTSUP;
+    if ((type == ReadRange && f->access == PAL_O_WRONLY) ||
+        (type == WriteRange && f->access == PAL_O_RDONLY)) return EBADF;
+    FileStatus self;
+    if (SystemNative_FStat(f->fd, &self)) return errno;
+    if ((self.Mode & PAL_S_IFMT) != PAL_S_IFREG || !self.Ino) return ENOTSUP;
+
+    if (type != UnlockRange) {
+        for (Backing *other = files; other; other = other->next) {
+            if (other == f || !range_conflicts(other->ranges, start, end, type)) continue;
+            // shadPS4 can reopen a descriptor when renaming. Query the
+            // current identity rather than caching a path or stale inode.
+            FileStatus status;
+            if (SystemNative_FStat(other->fd, &status)) return errno;
+            if (status.Dev == self.Dev && status.Ino == self.Ino) return EAGAIN;
+        }
+    }
+    return replace_range(&f->ranges, start, end, type);
+}
+
+int32_t SystemNative_LockFileRegion(intptr_t fd, int64_t offset, int64_t length, int16_t type)
+{
+    if (fd < 0 || fd > INT32_MAX) return result(EBADF);
+    if (offset < 0 || length < 0 || type < ReadRange || type > UnlockRange) return result(EINVAL);
+    if (length && length - 1 > INT64_MAX - offset) return result(EOVERFLOW);
+    // Zero length includes all subsequent file growth.
+    uint64_t end = length ? (uint64_t)offset + (uint64_t)length : UINT64_MAX;
+    lock();
+    int error = update_ranges(find_file((int)fd), (uint64_t)offset, end, type);
     unlock();
     return result(error);
 }
