@@ -6,12 +6,31 @@
     "commit": "b458dfd9d2f5c40aa249b127c9b9b4488afdc686",
     "url": "https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz",
     "sha256": "3c7cd5bb593ca74fa1c13fd59f3938dc0fc07985167f7275063019e63abe4526",
-    "path": "OpenOrbis/PS4Toolchain"
+    "path": "OpenOrbis/PS4Toolchain",
+    "files": {
+      "link.x": "e52b4bf39ecf6db66c861d130fe89a67aec6e34c5af394faf60331a1655769c1",
+      "bin/windows/create-fself.exe": "fb3cfbe5883e5a0827600d9cee24bfe019894c8897cd0a33fe71bbbc50f65718",
+      "lib/crt1.o": "4173c4401c0b5d0a72c2641f712982bb38a78e346515278a32fa99d4bbf9dd86",
+      "lib/crti.o": "db272440036cb7259bc88fc94b34e5d4966e7cd72ad778995688607c95d58455",
+      "lib/crtn.o": "4455d3ab8b9893624eebf605495c610f1b7156684118d394b0278bbea6c2f250",
+      "lib/libkernel.so": "0b52fd74a9ec02eed0e03a691b087cc2910f0901d0bcdd643c5d666aaa76d9c3",
+      "lib/libSceRandom.so": "945d0116c25c4f2263e9d2caaa84e19fc88e9707a7dda6bd7b8add07cff0b990",
+      "lib/libclang_rt.builtins-x86_64.a": "fff0b4a5717e607bd9834e7349368a577d985022efb5868581786f89590d762f",
+      "lib/libc.a": "dd3f25830490bc0aab6a87a1bce890a502e2ec874ac8c3169e37210c4e49aef7"
+    }
   },
   "llvm": {
     "version": "18.1.8",
     "url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20240619/llvm-mingw-20240619-ucrt-x86_64.zip",
     "sha256": "810703594a7e3eea03385b5329c7ea3bd65f5e496b44cf1b68c17ff436d265e7",
-    "path": "llvm-mingw-20240619-ucrt-x86_64/bin"
+    "path": "llvm-mingw-20240619-ucrt-x86_64/bin",
+    "files": {
+      "clang.exe": "2e1c3555b5c733d619b62f1f35d6defb5358cf94a01b2263b81f9ecfc0e9e08a",
+      "clang-18.exe": "cf792ccc8bfe9ea710cb4e6717fb72b79356654071d3382377d007cfbe2ae3d2",
+      "libclang-cpp.dll": "58154796dbec870fe5ff24b253580b39615d2b1985ca63624d65098861631e8b",
+      "libLLVM-18.dll": "2444e77bb417f376f908973b6d6205b629812f1beccea2a65aa9da3cd304aaa5",
+      "ld.lld.exe": "124e09397a8a6d2ef05179117f9cc5d78743f55c551c86779384d574b2c06747",
+      "llvm-nm.exe": "ce5c098f67a8a73d3f6625fb9ca2ab8642edc8a8cfe223baf8d6e372b2564a17"
+    }
   }
 }

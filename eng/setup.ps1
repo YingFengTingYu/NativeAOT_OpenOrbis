@@ -21,5 +21,7 @@ foreach ($item in $lock.openorbis, $lock.llvm) {
 $env:OO_PS4_TOOLCHAIN = (Resolve-Path "$Root/$($lock.openorbis.path)").Path
 $llvmBin = (Resolve-Path "$Root/$($lock.llvm.path)").Path
 if (($env:Path -split ';')[0] -ne $llvmBin) { $env:Path = "$llvmBin;$env:Path" }
+. "$PSScriptRoot/check-toolchain.ps1"
+Assert-OrbisToolchain $lock $env:OO_PS4_TOOLCHAIN $llvmBin
 if ($WithEmulator) { $env:SHADPS4 = & "$PSScriptRoot/install-shadps4.ps1" -Directory "$Root/shadps4" }
 Write-Host "OpenOrbis $($lock.openorbis.version) / $(& clang --version | Select-Object -First 1)"

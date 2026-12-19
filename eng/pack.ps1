@@ -27,7 +27,7 @@ foreach ($dir in 'eng','ilc','audit','framework/native','framework/lib/net11.0',
     New-Item -ItemType Directory -Force "$pack/$dir" | Out-Null
 }
 Copy-Item "$repo/Sdk" -Recurse -Destination $pack
-Copy-Item "$PSScriptRoot/compile.ps1","$PSScriptRoot/link.ps1","$PSScriptRoot/orbis-linker.ps1","$PSScriptRoot/versions.json","$PSScriptRoot/ilc/ilc.lock.json" "$pack/eng"
+Copy-Item "$PSScriptRoot/compile.ps1","$PSScriptRoot/check-toolchain.ps1","$PSScriptRoot/link.ps1","$PSScriptRoot/orbis-linker.ps1","$PSScriptRoot/versions.json","$PSScriptRoot/ilc/ilc.lock.json" "$pack/eng"
 Copy-Item "$ilc/bin/ilc/*.dll","$ilc/bin/ilc/ilc.exe","$ilc/bin/ilc/ilc.*.json" "$pack/ilc"
 Copy-Item "$auditor/bin/Release/net11.0/*.dll","$auditor/bin/Release/net11.0/*.json" "$pack/audit"
 Copy-Item "$Artifacts/native/libNativeAOT.OpenOrbis.a" "$pack/runtime"
@@ -53,7 +53,7 @@ dotnet pack "$stage/NativeAOT.OpenOrbis.Sdk.nuspec" -o "$kit/packages"
 dotnet pack "$repo/workload/NativeAOT.OpenOrbis.Templates.nuspec" -o "$kit/packages"
 Copy-Item "$repo/workload/WorkloadManifest.*" "$kit/workload"
 Copy-Item "$repo/workload/install.ps1","$repo/workload/activate.ps1" $kit
-foreach ($file in 'setup.ps1','versions.json','shadps4.lock.json','install-shadps4.ps1','run-shadps4.ps1') {
+foreach ($file in 'setup.ps1','check-toolchain.ps1','versions.json','shadps4.lock.json','install-shadps4.ps1','run-shadps4.ps1') {
     Copy-Item "$PSScriptRoot/$file" "$kit/eng"
 }
 $hashes = [ordered]@{}

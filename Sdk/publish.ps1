@@ -10,17 +10,10 @@ if (!$env:OO_PS4_TOOLCHAIN -or !(Test-Path "$env:OO_PS4_TOOLCHAIN/link.x")) {
     throw 'Activate the installed SDK with its activate.ps1 before publishing.'
 }
 $oo = (Resolve-Path -LiteralPath $env:OO_PS4_TOOLCHAIN).Path
-if (!(Test-Path -LiteralPath "$oo/.openorbis-archive-sha256") -or
-    (Get-Content -Raw -LiteralPath "$oo/.openorbis-archive-sha256").Trim() -ne $versions.openorbis.sha256) {
-    throw 'Expected the pinned sysroot from the OpenOrbis SDK installer.'
-}
 $clang = (Get-Command clang.exe -CommandType Application | Select-Object -First 1).Source
 $llvm = Split-Path $clang
-if (!(Test-Path "$llvm/.openorbis-archive-sha256") -or
-    (Get-Content "$llvm/.openorbis-archive-sha256" -Raw).Trim() -ne $versions.llvm.sha256 -or
-    !((& $clang --version | Select-Object -First 1).Contains($versions.llvm.version))) {
-    throw 'The pinned OpenOrbis LLVM toolchain must be first on PATH.'
-}
+. "$root/eng/check-toolchain.ps1"
+Assert-OrbisToolchain $versions $oo $llvm
 $refs = @()
 $direct = @()
 $modules = @()
