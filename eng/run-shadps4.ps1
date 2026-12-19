@@ -41,20 +41,32 @@ $startInfo.CreateNoWindow = $true
 $startInfo.WindowStyle = 'Hidden'
 $startInfo.RedirectStandardOutput = $true
 $startInfo.RedirectStandardError = $true
-$process = [Diagnostics.Process]::Start($startInfo)
+# Each instance commits a console-sized memory region before starting the guest.
+# Serialize runs even when MSBuild/test processes use different output directories.
+$gate = [Threading.Mutex]::new($false, 'Local\OpenOrbis.ShadPS4.Test')
+$owned = $false
 try {
-    $stdout = $process.StandardOutput.ReadToEndAsync()
-    $stderr = $process.StandardError.ReadToEndAsync()
-    $timedOut = !$process.WaitForExit($TimeoutSeconds * 1000)
-    if ($timedOut) {
-        $process.Kill()
-        $process.WaitForExit()
+    try { $owned = $gate.WaitOne([TimeSpan]::FromHours(1)) }
+    catch [Threading.AbandonedMutexException] { $owned = $true }
+    if (!$owned) { throw 'Timed out waiting for the emulator test slot.' }
+    $process = [Diagnostics.Process]::Start($startInfo)
+    try {
+        $stdout = $process.StandardOutput.ReadToEndAsync()
+        $stderr = $process.StandardError.ReadToEndAsync()
+        $timedOut = !$process.WaitForExit($TimeoutSeconds * 1000)
+        if ($timedOut) {
+            $process.Kill()
+            $process.WaitForExit()
+        }
+        $hostCode = $process.ExitCode
+        [IO.File]::WriteAllText((Join-Path $Output 'stdout.log'), $stdout.Result, $utf8)
+        [IO.File]::WriteAllText((Join-Path $Output 'stderr.log'), $stderr.Result, $utf8)
     }
-    $hostCode = $process.ExitCode
-    [IO.File]::WriteAllText((Join-Path $Output 'stdout.log'), $stdout.Result, $utf8)
-    [IO.File]::WriteAllText((Join-Path $Output 'stderr.log'), $stderr.Result, $utf8)
+    finally { $process.Dispose() }
+} finally {
+    if ($owned) { $gate.ReleaseMutex() }
+    $gate.Dispose()
 }
-finally { $process.Dispose() }
 
 $path = Join-Path $user 'log\shad_log.txt'
 $log = if (Test-Path -LiteralPath $path) { [IO.File]::ReadAllText($path) } else { '' }
