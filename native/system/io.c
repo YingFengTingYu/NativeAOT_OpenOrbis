@@ -6,6 +6,8 @@
 #include <sys/file.h>
 #include <unistd.h>
 #include "pal_io.h"
+#include "pal_random.h"
+#include "pal_time.h"
 #include "pal_console.h"
 #include "pal_signal.h"
 #include "pal_process.h"
@@ -106,6 +108,32 @@ int32_t SystemNative_LStat(const char *path, FileStatus *out)
     // The supported guest mounts have no symbolic links. OpenOrbis libc's
     // lstat delegates to an unimplemented fstatat. Use libkernel directly.
     return SystemNative_Stat(path, out);
+}
+
+static int set_times(const char *path, int fd, const TimeSpec *times)
+{
+    if (!times) return fail(EFAULT);
+    OrbisKernelTimeval values[2];
+    for (size_t i = 0; i < 2; ++i) {
+        if ((uint64_t)times[i].tv_nsec >= 1000000000) return fail(EINVAL);
+        values[i].tv_sec = times[i].tv_sec;
+        values[i].tv_usec = times[i].tv_nsec / 1000;
+    }
+    return (int)io_result(path ? sceKernelUtimes(path, values) : sceKernelFutimes(fd, values));
+}
+
+int32_t SystemNative_UTimensat(const char *path, TimeSpec *times)
+{
+    char buffer[MaxPathBytes + 1];
+    path = guest_path(path, buffer);
+    return path ? set_times(path, -1, times) : -1;
+}
+
+int32_t SystemNative_FUTimens(intptr_t fd, TimeSpec *times)
+{
+    if (fd < 0 || fd > INT32_MAX) return fail(EBADF);
+    if (orbis_memory_id(fd) || is_socket_id(fd)) return fail(ENOTSUP);
+    return set_times(NULL, (int)fd, times);
 }
 
 int32_t SystemNative_ReadLink(const char *path, char *buffer, int32_t length)
@@ -228,6 +256,39 @@ int32_t SystemNative_MkDir(const char *path, int32_t mode)
     char buffer[MaxPathBytes + 1];
     path = guest_path(path, buffer);
     return path ? (int32_t)io_result(sceKernelMkdir(path, (OrbisKernelMode)mode)) : -1;
+}
+
+// Path.GetTempFileName and Directory.CreateTempSubdirectory use six ASCII
+// placeholders in a caller-owned UTF-8 buffer. Names are not secrets.
+// Enforce uniqueness with exclusive creation, never a check followed by open.
+static intptr_t create_temporary(char *path, int32_t suffix, bool directory)
+{
+    if (!path) return fail(EFAULT);
+    size_t length = strnlen(path, MaxPathBytes + 1);
+    if (length > MaxPathBytes) return fail(ENAMETOOLONG);
+    if (suffix < 0 || length < (size_t)suffix + 6) return fail(EINVAL);
+    char *pattern = path + length - suffix - 6;
+    if (memcmp(pattern, "XXXXXX", 6)) return fail(EINVAL);
+    static const char alphabet[] = "abcdefghijklmnopqrstuvwxyz234567";
+    for (int attempt = 0; attempt < 128; ++attempt) {
+        uint8_t bytes[6];
+        SystemNative_GetNonCryptographicallySecureRandomBytes(bytes, 6);
+        for (size_t i = 0; i < 6; ++i) pattern[i] = alphabet[bytes[i] & 31];
+        intptr_t result = directory ? SystemNative_MkDir(path, 0700) :
+            SystemNative_Open(path, PAL_O_RDWR | PAL_O_CREAT | PAL_O_EXCL, 0600);
+        if (result >= 0 || errno != EEXIST) return result;
+    }
+    return fail(EEXIST);
+}
+
+char *SystemNative_MkdTemp(char *path)
+{
+    return create_temporary(path, 0, true) < 0 ? NULL : path;
+}
+
+intptr_t SystemNative_MksTemps(char *path, int32_t suffix)
+{
+    return create_temporary(path, suffix, false);
 }
 
 int32_t SystemNative_RmDir(const char *path)

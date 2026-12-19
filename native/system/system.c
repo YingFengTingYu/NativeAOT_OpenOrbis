@@ -21,9 +21,14 @@
 #include "pal_memory.c"
 #pragma clang diagnostic pop
 
+// CoreLib uses the TMPDIR variable for the Unix temporary directory. Orbis
+// mounts /temp, not /tmp. Keep direct reads and the managed snapshot in sync.
+static char default_tmpdir[] = "TMPDIR=/temp";
+
 char *SystemNative_GetEnv(const char *variable)
 {
-    return getenv(variable);
+    char *value = getenv(variable);
+    return !value && !strcmp(variable, "TMPDIR") ? default_tmpdir + sizeof("TMPDIR=") - 1 : value;
 }
 
 static int kernel_error(int error)
@@ -315,10 +320,11 @@ char **SystemNative_GetEnviron(void)
     size_t count = 0;
     if (environ)
         while (environ[count]) ++count;
-    char **copy = calloc(count + 1, sizeof(*copy));
+    bool add_tmpdir = !getenv("TMPDIR");
+    char **copy = calloc(count + 1 + add_tmpdir, sizeof(*copy));
     if (copy) {
-        for (size_t i = 0; i < count; ++i) {
-            copy[i] = strdup(environ[i]);
+        for (size_t i = 0; i < count + add_tmpdir; ++i) {
+            copy[i] = strdup(i < count ? environ[i] : default_tmpdir);
             if (!copy[i]) {
                 SystemNative_FreeEnviron(copy);
                 return NULL;

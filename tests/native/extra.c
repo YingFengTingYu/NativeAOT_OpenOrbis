@@ -4,6 +4,7 @@
 #include "pal_networking.h"
 #include "pal_networkchange.h"
 #include "pal_process.h"
+#include "pal_time.h"
 
 #define CHECK(expr) do { if (!(expr)) { printf("EXTRA fail line=%d errno=%d: %s\n", __LINE__, errno, #expr); return __LINE__; } } while (0)
 
@@ -61,6 +62,20 @@ int main(void)
     CHECK(SystemNative_MUnmap(b, 16) == -1 && errno == EINVAL);
     CHECK(!SystemNative_MUnmap(b, 15) && !SystemNative_Close(memory));
     puts("EXTRA shared memory, private snapshot and view lifetime PASS");
+
+    TimeSpec times[2] = { { 0, 0 }, { 0, 1000000000 } };
+    CHECK(SystemNative_UTimensat("eboot.bin", times) == -1 && errno == EINVAL);
+    times[1].tv_nsec = -1;
+    CHECK(SystemNative_UTimensat("eboot.bin", times) == -1 && errno == EINVAL);
+    CHECK(SystemNative_FUTimens(-1, times) == -1 && errno == EBADF);
+    CHECK(SystemNative_UTimensat(NULL, times) == -1 && errno == EFAULT);
+    CHECK(SystemNative_UTimensat("eboot.bin", NULL) == -1 && errno == EFAULT);
+    char invalid[] = "bad-XXXXX.tmp";
+    CHECK(SystemNative_MksTemps(invalid, 4) == -1 && errno == EINVAL);
+    CHECK(SystemNative_MksTemps(invalid, -1) == -1 && errno == EINVAL);
+    CHECK(!SystemNative_MkdTemp(invalid) && errno == EINVAL);
+    CHECK(!SystemNative_MkdTemp(NULL) && errno == EFAULT);
+    puts("EXTRA malformed timestamps and temporary names rejected");
 
     CHECK(SystemNative_ChMod("missing.ps4", 0644) == -1 && errno == ENOENT);
     CHECK(SystemNative_ChMod("eboot.bin", 0644) == -1 && errno == EROFS);

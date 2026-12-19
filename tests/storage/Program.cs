@@ -134,6 +134,44 @@ internal static class Program
         Console.WriteLine("STORAGE C# read-only zeroes and short file boundaries PASS");
     }
 
+    private static void TestTemporaryPaths()
+    {
+        if (Path.GetTempPath() != "/temp/" || Environment.GetEnvironmentVariables()["TMPDIR"] as string != "/temp")
+            throw new Exception("Temporary mount is missing");
+        var dir = Directory.CreateTempSubdirectory("storage-");
+        if (!dir.Exists || !dir.FullName.StartsWith("/temp/storage-", StringComparison.Ordinal))
+            throw new Exception("Wrong temporary directory");
+        string file = Path.GetTempFileName();
+        if (!file.StartsWith("/temp/tmp", StringComparison.Ordinal) || !file.EndsWith(".tmp", StringComparison.Ordinal) ||
+            new FileInfo(file).Length != 0) throw new Exception("Wrong temporary file");
+        File.WriteAllText(file, "data");
+        string second = Path.GetTempFileName();
+        if (file == second || File.ReadAllText(file) != "data") throw new Exception("Temporary file overwritten");
+        Environment.SetEnvironmentVariable("TMPDIR", dir.FullName);
+        try
+        {
+            string nested = Path.GetTempFileName();
+            if (!File.Exists(nested) || Path.GetDirectoryName(nested) != dir.FullName)
+                throw new Exception("Custom temporary directory ignored");
+        }
+        finally { Environment.SetEnvironmentVariable("TMPDIR", "/temp"); }
+        Directory.CreateTempSubdirectory().Delete();
+        Console.WriteLine("STORAGE C# temporary directory, unique files and custom TMPDIR PASS");
+
+        DateTime read = DateTimeOffset.FromUnixTimeSeconds(1700000000).UtcDateTime;
+        DateTime write = read.AddSeconds(20);
+        File.SetLastAccessTimeUtc(file, read);
+        File.SetLastWriteTimeUtc(file, write);
+        if (File.GetLastAccessTimeUtc(file) != read || File.GetLastWriteTimeUtc(file) != write)
+            throw new Exception("Wrong path timestamps");
+        using var handle = File.OpenHandle(file, FileMode.Open, FileAccess.ReadWrite);
+        File.SetLastWriteTimeUtc(handle, write.AddMinutes(1));
+        File.SetLastAccessTimeUtc(handle, read.AddMinutes(1));
+        if (File.GetLastAccessTimeUtc(handle) != read.AddMinutes(1) || File.GetLastWriteTimeUtc(handle) != write.AddMinutes(1))
+            throw new Exception("Wrong handle timestamps");
+        Console.WriteLine("STORAGE C# last access and last write by path and SafeFileHandle PASS");
+    }
+
     private static void TestRepeatedUse()
     {
         Console.WriteLine("STORAGE C# memory reuse begin");
@@ -154,6 +192,7 @@ internal static class Program
         try
         {
             TestModule();
+            TestTemporaryPaths();
             TestReadOnly();
             TestFile();
             TestAnonymous();

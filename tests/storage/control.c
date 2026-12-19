@@ -1,5 +1,6 @@
 // SDK-only guest control. No .NET PAL is linked into this image.
 #include <orbis/libkernel.h>
+#include <orbis/_types/errors.h>
 #include <fcntl.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -9,6 +10,34 @@
 #define CHECK(expr) do { if (!(expr)) { printf("STORAGE C fail line %d: %s\n", __LINE__, #expr); return __LINE__; } } while (0)
 
 enum { page = 16384, size = page * 3 };
+
+static int test_timestamps(void)
+{
+    const char *folder = "/temp/storage-control";
+    const char *path = "/temp/storage-control/item.tmp";
+    CHECK(!sceKernelMkdir(folder, 0700));
+    CHECK((uint32_t)sceKernelMkdir(folder, 0700) == ORBIS_KERNEL_ERROR_EEXIST);
+    int fd = sceKernelOpen(path, O_CREAT | O_RDWR | O_EXCL, 0600);
+    CHECK(fd > 2);
+    CHECK((uint32_t)sceKernelOpen(path, O_CREAT | O_RDWR | O_EXCL, 0600) == ORBIS_KERNEL_ERROR_EEXIST);
+    puts("STORAGE C exclusive file and directory creation PASS");
+    OrbisKernelTimeval times[2] = { { 1700000000, 0 }, { 1700000020, 0 } };
+    OrbisKernelStat st = {0};
+    CHECK(!sceKernelUtimes(path, times) && !sceKernelStat(path, &st));
+    // Kernel stat layout has 16-bit mode and link count, unlike SDK 0.5.4.
+    struct timespec result[2];
+    memcpy(result, (const uint8_t *)&st + 24, sizeof(result));
+    printf("STORAGE C utimes path access=%ld modified=%ld\n", (long)result[0].tv_sec, (long)result[1].tv_sec);
+    CHECK(result[0].tv_sec == times[0].tv_sec && result[1].tv_sec == times[1].tv_sec);
+    times[0].tv_sec += 60;
+    times[1].tv_sec += 60;
+    CHECK(!sceKernelFutimes(fd, times) && !sceKernelFstat(fd, &st));
+    memcpy(result, (const uint8_t *)&st + 24, sizeof(result));
+    printf("STORAGE C futimes fd access=%ld modified=%ld\n", (long)result[0].tv_sec, (long)result[1].tv_sec);
+    CHECK(result[0].tv_sec == times[0].tv_sec && result[1].tv_sec == times[1].tv_sec);
+    CHECK(!sceKernelClose(fd));
+    return 0;
+}
 
 static int test_memory(void)
 {
@@ -73,7 +102,8 @@ int main(void)
     CHECK(!sceKernelDlsym(id, "storage_add", (void **)&add) && add && add(17, 25) == 42);
     CHECK(!sceKernelStopUnloadModule(id, 0, NULL, 0, NULL, &result) && result == 0);
     puts("STORAGE C PRX storage_add = 42, missing symbol rejected, stop requested");
-    int error = test_file();
+    int error = test_timestamps();
+    if (!error) error = test_file();
     if (!error) error = test_memory();
     if (error) return error;
     puts("STORAGE C PASS exit=0");

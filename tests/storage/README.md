@@ -2,6 +2,12 @@
 
 在 Windows x64 上使用已安装的独立 SDK，运行 `./tests/storage/test.ps1 -Sdk $Sdk`。脚本先构建一个只有加法函数的 OpenOrbis 自制库和一个 C 对照程序，再从 `dotnet new openorbis` 创建独立项目，执行 `dotnet publish`，校验 PKG 并用 shadPS4 启动解出的程序。脚本核对两边使用的 PRX 文件哈希及加载日志，并对托管主程序执行 ELF 审计。模块对象文件另做指令检查。
 
+## 临时目录和文件时间戳
+
+`Path.GetTempPath()` 默认返回 Orbis 的 `/temp/`，也可使用 `TMPDIR` 环境变量指定已存在且可写的目录。`Path.GetTempFileName()` 以排他方式创建空文件，`Directory.CreateTempSubdirectory()` 创建新目录。名称用来避免冲突，不应当作保密凭证。测试使用隔离的模拟器用户目录，文件不会写入用户已有的存档目录。
+
+`File.SetLastAccessTimeUtc` 和 `File.SetLastWriteTimeUtc` 支持按路径或 `SafeFileHandle` 调用。PAL 把纳秒转换成内核接受的微秒。Windows 版 shadPS4 通过 `_wutime64` 写入，实测回读精度为秒。未对创建时间做额外承诺。空目录可删除。文件删除仍受模拟器的 `unlink` 问题影响，删除后仍存在同一个文件时报告 I/O 错误。
+
 ## 纯 C# 调用已有自制库
 
 将可信的 OpenOrbis 自制库放在项目的 `plugins` 子目录中，用户项目只需把文件作为发布内容。SDK 的内置 OpenOrbis 绑定继续使用静态导入。
