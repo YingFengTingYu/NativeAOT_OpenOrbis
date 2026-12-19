@@ -16,7 +16,8 @@
 - 输出目录下的 `*.g.cs` 可并入允许 unsafe 的 C# 项目。重复生成会清理带本生成器标记的过期模块。请保留生成源在构建输出目录内。
 - `coverage.csv` 按模块和符号唯一记录 `module,header,symbol,reason,profile,headerRejection`。只有 `reason` 为空才表示生成。`profile` 区分原始声明与仅适用于固定模拟器的 ABI。后一类在 `headerRejection` 保留拒绝 OpenOrbis 原声明的原因。缺少可解析 C 声明的头可用空 `symbol` 记录头级原因。手工映射 Pad、AudioOut、UserService、SystemService、VideoOut 不重复计入。
 - 同级 `generated.work/` 中的 `abi.csv` 汇总各模块，`native/` 保存 C 断言与解析诊断，`checks/` 保存 C# 验证代码，`managed-abi.log` 记录宿主测试。使用别的输出目录名时，工作目录同样加 `.work` 后缀。
-- 当前锁定输入的 158 个自动处理头共 13,809 条记录。其中 23 个模块直接来自公开的 OpenOrbis C 原型，含 342 个静态导入，核对 92 个类型布局和 365 个字段。模拟器补充项另见[核对记录](shadps4/source-check.json)。自测会比较两次生成的文件，覆盖不同并发数、目录名中的空格、过期文件、未复核的 ABI 改动和多类拒绝项。
+- 自动处理 159 个头共 13,811 条记录，其中 342 个导入直接来自 OpenOrbis 公开 C 原型，175 个使用下述模拟器专用声明。生成阶段共核对 130 项类型布局、512 项字段，包括两个命名空间共享的布局。自测会比较两次生成的文件，覆盖不同并发数、目录名中的空格、过期文件、未复核的 ABI 改动和多类拒绝项。
+- 合并 693 条手工核对记录中的 55 个导入后，SDK 记录 14,504 条，覆盖 34 个实际链接库、572 个绑定。SystemService 的手写接口和生成接口在两个命名空间中各有分工，主键始终是库名与符号。
 - 这些数值代表编译、导出和 ABI 检查。模拟器实际调用范围以对应探针日志为准。真机未验证。
 
 ## ABI 边界
@@ -38,6 +39,17 @@ Clang 以 `--target=x86_64-ps4-elf` 和 GNU C11 解析 AST。禁用宿主 includ
 `OpenOrbis.ShadPS4` 是显式选择的独立命名空间。它只收录 OpenOrbis v0.5.4 已有同名头文件记录及同库导出、且固定的模拟器确实有可核对实现的函数。签名和布局来自[独立编写的 ABI 描述](shadps4/)，只用于模拟器，未经验证的真机应用请勿依赖。每项必须列入 `review.json`，且生成器会检查 [source-check.json](shadps4/source-check.json) 中已经过源码比对的声明哈希。SDK 不含模拟器源码或实现。
 
 例如，键盘读取用 `OpenOrbis.ShadPS4.Keyboard.ReadState(handle, out var state)`。固定模拟器只更新键数与键码，可能按全部 512 个 SDL 扫描码写入。封装在临时缓冲区中保留完整空间，只返回前 32 个键。原始 `sceKeyboardReadState` 的输出指针也必须指向扩展缓冲区。SaveData 挂载使用 64 字节并按 8 字节对齐的结果结构，保留挂载点和目录名与原有绑定的互操作。初始化参数用空指针，状态值按 OpenOrbis 约定保留完整的 32 位错误码。
+
+| 模块和数量 | 使用范围 |
+|---|---|
+| Keyboard 1、Mouse 4、SaveData 5 | [设备与挂载样例](../../tests/bindings/Devices/Program.cs)演示与 `OpenOrbis.Keyboard`、`OpenOrbis.SaveData` 共用的类型及调用。 |
+| GnmDriver 36 | 命令编码的长度单位为 32 位字。调用方需自行保证缓冲区大小、对齐及地址有效期。 |
+| Net 19、Http 31 | 地址转换与事件队列、URI 与 HTTP。IPv4 转换的 flags 保持 0。 |
+| Rtc 34 | `OrbisRtcDateTime.microsecond` 为 32 位。固定模拟器的 `sceRtcGetTick` 可能改动输入，建议传副本。其 `sceRtcCompareTick(a,b)` 返回 `a <= b` 的布尔值。 |
+| Audio3d 15、AudioIn 5 | Audio3d 核对两种实现的共同 ABI。打开输入与实际录音未验证。 |
+| CommonDialog 2、ErrorDialog 5、SaveDataDialog 7、MsgDialog 1、ImeDialog 8、SystemService 2 | 生命周期、状态、安全区及事件查询。输入法的 `Init`、`GetResult` 仍取自 `OpenOrbis.ImeDialog`，前者的扩展参数可传 `null`。 |
+
+完整原型见[核对记录](shadps4/source-check.json)及每个模块的 C 声明。[服务样例](../../tests/bindings/Services/Program.cs)使用显式命名空间与固定长度缓冲区。网络地址、存档路径及输入法等共享类型优先使用基础命名空间，不必强制转换两份相似结构。
 
 重新核对时使用 Python 3.10+、Git 和锁定工具链。下面的 `$source` 是包含目标提交的公开 shadPS4 源码仓库。脚本仅从对应 Git 对象读取，验证 SysV 调用约定、函数注册、参数、返回类型、结构体大小、对齐及所列字段，并校验 SDL 头文件的哈希。Clang 只通过标准输入接收临时声明。重新生成不会将模拟器源文件写入 SDK。
 
