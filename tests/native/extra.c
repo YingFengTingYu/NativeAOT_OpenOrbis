@@ -74,35 +74,36 @@ int main(void)
     puts("EXTRA IPv4 IPv6 sizes, bounds, port and scope ok");
 
     intptr_t socket = 0;
-    CHECK(SystemNative_Socket(AddressFamily_AF_INET, SocketType_SOCK_DGRAM, 0, &socket) == Error_EAFNOSUPPORT);
+    CHECK(SystemNative_Socket(AddressFamily_AF_INET6, SocketType_SOCK_STREAM, 0, &socket) == Error_EAFNOSUPPORT);
     CHECK(socket == -1 && errno == EAFNOSUPPORT);
     CHECK(SystemNative_CreateNetworkChangeListenerSocket(&socket) == Error_ENOTSUP);
-    CHECK(SystemNative_Connect(-1, address, inet6) == Error_ENOTSUP);
+    CHECK(SystemNative_Connect(-1, address, inet6) == Error_EBADF);
     CHECK(SystemNative_Disconnect(-1) == Error_ENOTSUP);
     HostEntry entry;
-    CHECK(SystemNative_GetHostEntryForName((const uint8_t *)"probe.invalid", 0, &entry) == GetAddrInfoErrorFlags_EAI_SYSTEM);
-    CHECK(errno == ENOTSUP && !entry.CanonicalName && !entry.IPAddressList);
+    CHECK(!SystemNative_GetHostEntryForName((const uint8_t *)"localhost", 0, &entry));
+    CHECK(entry.IPAddressCount == 1 && !memcmp(entry.IPAddressList->Address, "\x7f\0\0\1", 4));
     SystemNative_FreeHostEntry(&entry);
-    puts("EXTRA socket creation and resolution rejected");
+    CHECK(SystemNative_GetHostEntryForName((const uint8_t *)"localhost.invalid", 0, &entry) == GetAddrInfoErrorFlags_EAI_NONAME);
+    CHECK(!entry.CanonicalName && !entry.IPAddressList);
+    puts("EXTRA IPv4 resolution and unsupported family PASS");
 
     intptr_t queue;
     SocketEvent *events;
     CHECK(!SystemNative_CreateSocketEventPort(&queue));
     CHECK(!SystemNative_CreateSocketEventBuffer(8, &events));
     int flags = SocketEvents_SA_READ | SocketEvents_SA_WRITE;
-    CHECK(!SystemNative_TryChangeSocketEventRegistration(queue, fd, 0, flags, 123));
-    CHECK(!SystemNative_TryChangeSocketEventRegistration(queue, fd, flags, 0, 123));
-    CHECK(SystemNative_TryChangeSocketEventRegistration(queue, -1, 0, flags, 1) == Error_EBADF);
-    CHECK(!SystemNative_Close(fd));
-    // Trigger a real wake. A user event must not masquerade as a ready socket.
-    CHECK(!sceKernelAddUserEvent((OrbisKernelEqueue)queue, 3));
-    CHECK(!sceKernelTriggerUserEvent((OrbisKernelEqueue)queue, 3, NULL));
+    CHECK(SystemNative_TryChangeSocketEventRegistration(queue, fd, 0, flags, 1) == Error_EBADF);
+    CHECK(!SystemNative_Socket(AddressFamily_AF_INET, SocketType_SOCK_DGRAM, 0, &socket));
+    CHECK(!SystemNative_TryChangeSocketEventRegistration(queue, socket, 0, flags, 123));
     int32_t count = 8;
-    CHECK(SystemNative_WaitForSocketEvents(queue, events, &count) == Error_ENOTSUP && count == 0);
-    CHECK(!sceKernelDeleteUserEvent((OrbisKernelEqueue)queue, 3));
+    CHECK(!SystemNative_WaitForSocketEvents(queue, events, &count) && count == 1);
+    CHECK(events->Data == 123 && (events->Events & SocketEvents_SA_WRITE));
+    CHECK(!SystemNative_TryChangeSocketEventRegistration(queue, socket, flags, 0, 123));
+    CHECK(!SystemNative_Close(socket));
+    CHECK(!SystemNative_Close(fd));
     CHECK(!SystemNative_FreeSocketEventBuffer(events));
     CHECK(!SystemNative_CloseSocketEventPort(queue));
-    puts("EXTRA kernel equeue registration, wake, unrelated filter and close ok");
+    puts("EXTRA distinct file and socket handles, epoll wake and close PASS");
     puts("EXTRA PASS exit=0");
     return 0;
 }

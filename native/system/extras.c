@@ -20,6 +20,7 @@ void SystemNative_SysLog(SysLogPriority priority, const char *message, const cha
 
 #include <orbis/libkernel.h>
 #include "pal_io.h"
+#include "socket_io.h"
 #include "pal_dynamicload.h"
 
 static int unsupported(void)
@@ -156,6 +157,6 @@ int32_t SystemNative_FcntlSetFD(intptr_t fd, int32_t flags)
 
 int32_t SystemNative_FcntlSetIsNonBlocking(intptr_t fd, int32_t isNonBlocking)
 {
-    (void)fd; (void)isNonBlocking;
+    if (is_socket_id(fd)) return atomic_load(&orbis_socket_ops)->blocking(fd, &isNonBlocking, 1);
     return unsupported();
 }

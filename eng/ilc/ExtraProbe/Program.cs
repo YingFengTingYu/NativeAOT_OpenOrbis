@@ -16,19 +16,13 @@ try
         Console.WriteLine($"EXTRA.CS endpoint={decoded} size={address.Size} PASS");
     }
 
-    if (Socket.OSSupportsIPv4 || Socket.OSSupportsIPv6 || Socket.OSSupportsUnixDomainSockets) return 12;
-    try
+    if (!Socket.OSSupportsIPv4 || Socket.OSSupportsIPv6 || Socket.OSSupportsUnixDomainSockets) return 12;
+    using (var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
     {
-        using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-        return 13;
-    }
-    catch (SocketException ex) when (ex.SocketErrorCode == SocketError.AddressFamilyNotSupported)
-    {
-        Console.WriteLine("EXTRA.CS sockets disabled, got AddressFamilyNotSupported");
-    }
-    catch (PlatformNotSupportedException)
-    {
-        Console.WriteLine("EXTRA.CS sockets disabled, got PlatformNotSupportedException");
+        socket.Bind(new IPEndPoint(IPAddress.Loopback, 0));
+        socket.Listen(1);
+        if (socket.LocalEndPoint is not IPEndPoint { Port: > 0 }) return 13;
+        Console.WriteLine("EXTRA.CS IPv4 listener and unsupported family checks PASS");
     }
 
     const string name = "no-dynamic-libraries-on-openorbis";

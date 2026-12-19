@@ -11,6 +11,9 @@
 #include "pal_process.h"
 #include "pal_uid.h"
 #include "pal_string.c"
+#include "socket_io.h"
+
+_Atomic(const OrbisSocketOps *) orbis_socket_ops;
 
 #define APP_ROOT "/app0"
 enum { MaxPathBytes = 255 };
@@ -139,6 +142,7 @@ intptr_t SystemNative_Open(const char *path, int32_t flags, int32_t mode)
 
 int32_t SystemNative_Close(intptr_t fd)
 {
+    if (is_socket_id(fd)) return atomic_load(&orbis_socket_ops)->close(fd);
     return (int32_t)io_result(sceKernelClose((int)fd));
 }
 
@@ -330,6 +334,7 @@ int32_t SystemNative_LChflagsCanSetHiddenFlag(void) { return false; }
 
 int32_t SystemNative_FcntlGetIsNonBlocking(intptr_t fd, int32_t *nonBlocking)
 {
+    if (is_socket_id(fd)) return atomic_load(&orbis_socket_ops)->blocking(fd, nonBlocking, 0);
     // Only blocking opens are permitted above. No fcntl HLE is required.
     if (fd < 0) return fail(EBADF);
     if (fd > STDERR_FILENO) {
@@ -357,6 +362,8 @@ int32_t SystemNative_WriteToNonblocking(intptr_t fd, const void *buffer, int32_t
 
 int32_t SystemNative_Poll(PollEvent *events, uint32_t count, int32_t milliseconds, uint32_t *triggered)
 {
+    if (!triggered || (!events && count)) return Error_EFAULT;
+    int sockets = 0;
     *triggered = 0;
     // Regular files and redirected output are synchronous. Other devices are
     // not exposed here: the emulator does not currently implement POSIX poll.
@@ -364,6 +371,7 @@ int32_t SystemNative_Poll(PollEvent *events, uint32_t count, int32_t millisecond
         PollEvent *event = events + i;
         event->TriggeredEvents = 0;
         if (event->FileDescriptor < 0) continue;
+        if (is_socket_id(event->FileDescriptor)) { sockets = 1; continue; }
         if (event->FileDescriptor == STDIN_FILENO) return Error_ENOTSUP;
         if (event->FileDescriptor <= STDERR_FILENO) {
             event->TriggeredEvents = event->Events & PAL_POLLOUT;
@@ -378,6 +386,8 @@ int32_t SystemNative_Poll(PollEvent *events, uint32_t count, int32_t millisecond
         }
         if (event->TriggeredEvents) ++*triggered;
     }
+    if (sockets)
+        return atomic_load(&orbis_socket_ops)->poll(events, count, *triggered ? 0 : milliseconds, triggered);
     if (!*triggered && milliseconds != 0) return Error_ENOTSUP;
     return Error_SUCCESS;
 }

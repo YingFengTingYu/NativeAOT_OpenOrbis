@@ -51,6 +51,7 @@ $cases = [ordered]@{
     SystemProbe = @('SYSTEM.CS thread pool, timer and UTC PASS','SYSTEM.CS async file write, rename, copy and readback PASS','SYSTEM.CS PASS exit=0')
     Delegates = @('DELEGATES 1100 captured delegates and GC PASS','DELEGATES foreign thread, TLS and nested reverse call PASS','DELEGATES finalizer PASS','DELEGATES PASS exit=0')
     ExtraProbe = @('EXTRA.CS PASS exit=0')
+    NetProbe = @('NET.CS IPv4 localhost and family detection PASS','NET.CS TCP cancellation, 64 round trips, polling and EOF PASS','NET.CS UDP datagram and sender endpoint PASS','NET.CS connection refused PASS','NET.CS PASS exit=0')
     HashProbe = @('HASH.CS PASS exit=0')
     PlatformProbe = @('PLATFORM rid=openorbis-x64','PLATFORM RandomNumberGenerator.Fill unsupported PASS','PLATFORM unsupported native cryptography PASS','PLATFORM PASS exit=0')
 }
