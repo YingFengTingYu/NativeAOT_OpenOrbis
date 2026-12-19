@@ -14,8 +14,11 @@ static class Guard
 
 enum Format { Object, Raw, Orbis }
 
-record Segment(uint Type, uint Flags, int Offset, ulong Address, int Size)
+record Segment(uint Type, uint Flags, int Offset, ulong Address, int Size, ulong MemorySize, ulong Alignment)
 {
+    public ulong FileEnd => checked(Address + (ulong)Size);
+    public ulong End => checked(Address + MemorySize);
+    public ulong PageEnd => checked(Address + ((MemorySize + 0x3fff) & ~0x3fffUL));
     public bool Contains(int offset, int length) =>
         offset >= Offset && length >= 0 && offset - Offset <= Size - length;
 }
@@ -23,6 +26,9 @@ record Segment(uint Type, uint Flags, int Offset, ulong Address, int Size)
 record Section(int Index, string Name, uint Type, ulong Flags, ulong Address, int Offset, int Size, int Link)
 {
     public bool IsCode => Type == 1 && (Flags & 6) == 6 && Size > 0;
+    public ulong End => checked(Address + (ulong)Size);
+    public bool IsTls => (Flags & 0x400) != 0;
+    public bool IsZeroFill => Type == 8; // SHT_NOBITS
 }
 
 record Symbol(string Name, int Type, int Section, ulong Address, int Size);
@@ -51,7 +57,7 @@ sealed class Image(string path)
 // relative to PT_SCE_DYNLIBDATA, even when llvm-readelf still finds a .dynstr.
 sealed class Elf
 {
-    public const uint Load = 1, Dynamic = 2, Interp = 3, Dynlib = 0x61000000, Relro = 0x61000010;
+    public const uint Load = 1, Dynamic = 2, Interp = 3, Tls = 7, Dynlib = 0x61000000, Relro = 0x61000010, GnuRelro = 0x6474e552;
     public const string Interpreter = "/libexec/ld-elf.so.1";
     public readonly Image Data;
     public readonly Segment[] Programs;
@@ -83,7 +89,8 @@ sealed class Elf
         for (int i = 0; i < Programs.Length; ++i)
         {
             int p = 64 + 56 * i;
-            var s = new Segment(Data.U32(p), Data.U32(p + 4), Data.Size(p + 8), Data.U64(p + 16), Data.Size(p + 32));
+            var s = new Segment(Data.U32(p), Data.U32(p + 4), Data.Size(p + 8), Data.U64(p + 16),
+                                Data.Size(p + 32), Data.U64(p + 40), Data.U64(p + 48));
             Data.Span(s.Offset, s.Size);
             Programs[i] = s;
         }
@@ -188,6 +195,67 @@ sealed class Elf
             yield return new(Data.StringAt(names.Offset, names.Size, Data.U32(p)), Data.Bytes[p + 4] & 15,
                              Data.U16(p + 6), Data.U64(p + 8), Data.Size(p + 16));
         }
+    }
+
+    public void CheckMappings(Elf raw)
+    {
+        // shadPS4 maps PT_LOAD and PT_SCE_RELRO using round_up(p_memsz, p_align).
+        // create-fself can omit padding immediately before .bss from p_memsz.
+        var maps = Programs.Where(s => s.Type is Load or Relro).OrderBy(s => s.Address).ToArray();
+        ulong previousEnd = 0;
+        foreach (var m in maps)
+        {
+            Check(m.Alignment == 0x4000 && (m.Address & 0x3fff) == 0 && (m.Offset & 0x3fff) == 0,
+                  $"expected 16 KiB OELF alignment at 0x{m.Address:x}");
+            Check(m.Address >= previousEnd && m.MemorySize >= (ulong)m.Size && (m.Flags & 4) != 0,
+                  $"invalid or overlapping OELF mapping at 0x{m.Address:x}");
+            previousEnd = m.PageEnd;
+        }
+
+        int count = 0, zeroFill = 0, tls = 0, pageTail = 0;
+        foreach (var s in raw.Sections().Where(s => (s.Flags & 2) != 0 && s.Size != 0))
+        {
+            ++count;
+            var range = $"{s.Name} [0x{s.Address:x},0x{s.End:x})";
+            if (s.IsTls)
+            {
+                // .tbss belongs to each thread and may alias other virtual ranges in the ELF.
+                ++tls;
+                bool HasTemplate(Elf image) => image.Programs.Any(t => t.Type == Tls && t.Address <= s.Address &&
+                    t.End >= s.End && (s.IsZeroFill ? t.FileEnd <= s.Address : t.FileEnd >= s.End));
+                Check(HasTemplate(raw) && HasTemplate(this), $"unmapped PT_TLS template {range}");
+                if (s.IsZeroFill) continue;
+            }
+            Check(raw.Programs.Any(p => p.Type == Load && p.Address <= s.Address && p.End >= s.End),
+                  $"raw PT_LOAD does not cover {range}");
+            var m = maps.SingleOrDefault(p => p.Address <= s.Address && s.Address < p.PageEnd)
+                ?? throw new InvalidDataException($"missing OELF mapping for {range}");
+            Check(s.End <= m.PageEnd, $"OELF mapping ends at 0x{m.PageEnd:x} before end of {range}");
+            if ((s.Flags & 4) != 0)
+                Check(m.Type == Load && (m.Flags & 1) != 0, $"non-executable OELF mapping for {range}");
+            if (!s.IsTls && (s.Flags & 1) != 0)
+            {
+                bool relro = m.Type == Relro && (s.Name == ".got.plt" ||
+                    raw.Programs.Any(p => p.Type == GnuRelro && p.Address <= s.Address && s.End <= p.End));
+                Check(relro || (m.Type == Load && (m.Flags & 2) != 0), $"non-writable OELF mapping for {range}");
+            }
+            if (s.IsZeroFill)
+            {
+                ++zeroFill;
+                Check(m.FileEnd <= s.Address, $"OELF file data overlaps zero-fill {range}");
+                if (s.End > m.End) ++pageTail;
+            }
+            else
+            {
+                Check(s.End <= m.FileEnd, $"missing OELF file data for {range}");
+                // create-fself fills in process parameters. The original dynamic table is
+                // retained in RELRO, separate from the new SCE dynamic data.
+                if (s.Name != ".data.sce_process_param")
+                    Check(Data.Span(checked(m.Offset + (int)(s.Address - m.Address)), s.Size)
+                          .SequenceEqual(raw.Data.Span(s.Offset, s.Size)), $"changed OELF file data for {range}");
+            }
+        }
+        Console.WriteLine($"MAPPINGS alloc={count} zeroFill={zeroFill} tls={tls} pageTail={pageTail} pageSize=16384");
     }
 
     public void CompareSelf(string path)

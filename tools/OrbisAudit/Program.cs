@@ -29,6 +29,7 @@ try
     var orbis = new Elf(args[1], Format.Orbis, toolchain);
     Check(raw.Needed.Select(Path.GetFileNameWithoutExtension).ToHashSet()
           .SetEquals(orbis.Needed.Select(Path.GetFileNameWithoutExtension)), "DT_NEEDED mismatch");
+    orbis.CheckMappings(raw);
     orbis.CompareSelf(args[2]);
     if (map != null)
         CheckMap(map, toolchain ?? throw new ArgumentException("set OO_PS4_TOOLCHAIN or use --toolchain with --map"));

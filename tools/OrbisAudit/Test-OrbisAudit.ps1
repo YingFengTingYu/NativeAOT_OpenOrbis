@@ -37,6 +37,9 @@ message: .asciz "static test only"
 .type g_requiredCpuFeatures,@object
 g_requiredCpuFeatures: .long $Required
 .size g_requiredCpuFeatures, 4
+.bss
+.p2align 4
+.space 0x9000
 "@ | Set-Content fixture.S -Encoding ascii
     clang --target=x86_64-ps4-elf -march=x86-64-v2 -fPIC -c fixture.S -o fixture.o
     ld.lld @link "-Map=fixture.map" -o fixture.elf
@@ -63,6 +66,31 @@ try {
     $oelf = [IO.File]::ReadAllBytes("$Out/fixture.oelf")
     $self = [IO.File]::ReadAllBytes("$Out/eboot.bin")
     $embedded = 32 + [BitConverter]::ToUInt16($self, 24) * 32
+    # Change both copies of each program header. SELF header equality alone cannot
+    # detect a bad create-fself image that omits the last page of .bss.
+    function Set-TestMapping([int]$Header, [int]$Field, [byte[]]$Value) {
+        $copy = $oelf.Clone()
+        $container = $self.Clone()
+        $Value.CopyTo($copy, $Header + $Field)
+        $Value.CopyTo($container, $embedded + $Header + $Field)
+        [IO.File]::WriteAllBytes("$Out/mapping.oelf", $copy)
+        [IO.File]::WriteAllBytes("$Out/mapping.bin", $container)
+    }
+    for ($i = 0; $i -lt [BitConverter]::ToUInt16($oelf,56); ++$i) {
+        $p = 64 + 56 * $i
+        $type = [BitConverter]::ToUInt32($oelf,$p)
+        $flags = [BitConverter]::ToUInt32($oelf,$p + 4)
+        if ($type -eq 1 -and ($flags -band 2)) { $data = $p }
+        if ($type -eq 1 -and ($flags -band 1)) { $code = $p }
+        if ($type -eq 0x61000010) { $relro = $p }
+    }
+    $memory = [BitConverter]::ToInt64($oelf, $data + 40)
+    Set-TestMapping $data 40 ([BitConverter]::GetBytes([long]($memory - 0x4000)))
+    Assert-Audit 'missing last .bss page' 'OELF mapping ends at .* before end of \.bss' -Orbis mapping.oelf -Self mapping.bin
+    Set-TestMapping $code 4 ([BitConverter]::GetBytes([int]4))
+    Assert-Audit 'missing executable permission' 'non-executable OELF mapping for \.text' -Orbis mapping.oelf -Self mapping.bin
+    Set-TestMapping $relro 32 ([BitConverter]::GetBytes([long]0))
+    Assert-Audit 'truncated SCE RELRO' 'missing OELF file data for \.data\.rel\.ro' -Orbis mapping.oelf -Self mapping.bin
     foreach ($i in ((40..47) + (58..63))) {
         $oelf[$i] = 0
         $self[$embedded + $i] = 0
