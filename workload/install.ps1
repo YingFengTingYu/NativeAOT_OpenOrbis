@@ -1,7 +1,7 @@
 #requires -Version 7.3
 [CmdletBinding()]
 param(
-    [string]$Root = "$env:LOCALAPPDATA/NativeAOT_OpenOrbis/11.0.1-preview.2",
+    [string]$Root = "$env:LOCALAPPDATA/NativeAOT_OpenOrbis/11.0.1-preview.3",
     [string]$ToolchainCache = "$env:LOCALAPPDATA/NativeAOT_OpenOrbis/tools",
     [string]$SourceDotnet = (Split-Path (Get-Command dotnet.exe -CommandType Application | Select-Object -First 1).Source),
     [switch]$WithEmulator

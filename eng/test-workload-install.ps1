@@ -5,6 +5,8 @@ param(
     [Parameter(Mandatory)][string]$Out,
     [string]$Archive,
     [string]$ToolchainCache,
+    [string]$PreviousInstaller,
+    [string]$PreviousArchive,
     [string]$Installer = "$PSScriptRoot/../install-openorbis.ps1"
 )
 $ErrorActionPreference = 'Stop'
@@ -63,6 +65,32 @@ try {
 }
 Confirm-Workload $false
 $checks.Add('Rejected corrupt ZIP before registration')
+if ($PreviousInstaller) {
+    if ((Get-FileHash -LiteralPath $PreviousInstaller).Hash -ne '121fd866a36a33cb606ef664be5981c0ddc710036a9351f5c483b766e9d64a89') {
+        throw 'Use the published preview.2 installer.'
+    }
+    & $PreviousInstaller -DotNetRoot $root -Archive $PreviousArchive -ToolchainCache $ToolchainCache
+    $oldPack = "$root/packs/NativeAOT.OpenOrbis.Sdk/11.0.1-preview.2"
+    $oldTemplate = "$root/template-packs/nativeaot.openorbis.templates.11.0.1-preview.2.nupkg"
+    $locked = [IO.File]::Open($oldTemplate, 'Open', 'Read', 'Read')
+    try {
+        & $Installer @options -Upgrade
+        throw 'Unexpected upgrade while old template was in use.'
+    } catch {
+        if ($_.InvocationInfo.Line -notmatch 'Move-Item' -or $_.Exception -isnot [IO.IOException]) { throw }
+    } finally { $locked.Dispose() }
+    if (!(Test-Path -LiteralPath "$oldPack/ilc/ilc.exe") -or (Test-Path -LiteralPath $pack) -or
+        (Get-Content "$manifest/WorkloadManifest.json" -Raw | ConvertFrom-Json).packs.'NativeAOT.OpenOrbis.Sdk'.version -ne '11.0.1-preview.2') {
+        throw 'Upgrade did not restore the previous installation.'
+    }
+    $checks.Add('Restored previous SDK after locked template interrupted upgrade')
+    & $Installer @options -Upgrade
+    Confirm-Workload $true
+    if ((Test-Path -LiteralPath $oldPack) -or (Test-Path -LiteralPath $oldTemplate)) {
+        throw 'Upgrade left the previous release installed.'
+    }
+    $checks.Add('Upgraded published preview.2 and removed previous payload')
+}
 & $Installer @options
 & $Installer @options
 Confirm-Workload $true

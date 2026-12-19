@@ -1,6 +1,6 @@
 # NativeAOT_OpenOrbis
 
-Windows x64 预览版 `11.0.1-preview.2`。面向 PS4 自制软件的社区工作负载，使用公开 OpenOrbis 工具链。仅在 shadPS4 验证，真机未验证。
+Windows x64 预览版 `11.0.1-preview.3`。面向 PS4 自制软件的社区工作负载，使用公开 OpenOrbis 工具链。仅在 shadPS4 验证，真机未验证。
 
 ## 安装
 
@@ -8,7 +8,7 @@ Windows x64 预览版 `11.0.1-preview.2`。面向 PS4 自制软件的社区工�
 
 ```powershell
 # 在本压缩包的解压目录运行
-$root = "$env:LOCALAPPDATA/NativeAOT_OpenOrbis/11.0.1-preview.2"
+$root = "$env:LOCALAPPDATA/NativeAOT_OpenOrbis/11.0.1-preview.3"
 ./install.ps1 -Root $root -WithEmulator
 . "$root/activate.ps1"
 dotnet new openorbis -n HelloPS4
@@ -48,7 +48,24 @@ PKG 使用 OpenOrbis 的公开自制软件工具，不包含商业 SDK 文件。
 
 ## 写代码
 
-模板使用 `Microsoft.NET.Sdk`、`net11.0-openorbis` 和普通 C# 入口。不要附加 RID、`PublishAot` 或 `--self-contained`。运行时支持非并发工作站 GC、静态 P/Invoke、反向调用和不变区域性。网络、动态库加载、安全随机数、`Guid.NewGuid()`、全部硬件故障转托管异常等能力尚不完整，详见仓库的支持表。
+模板使用 `Microsoft.NET.Sdk`、`net11.0-openorbis` 和普通 C# 入口。不要附加 RID、`PublishAot` 或 `--self-contained`。默认采用非并发工作站 GC 和不变区域性。可在项目内分别开启后台 GC 和完整区域性数据。
+
+```xml
+<PropertyGroup>
+  <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+  <InvariantGlobalization>false</InvariantGlobalization>
+</PropertyGroup>
+```
+
+开启区域性支持时会静态链接 ICU 78.1 和语言数据，增大应用体积。分发时保留 SDK 包内的 `notices/LICENSE-ICU.txt`。时区 ID 转换可用，应用仍需自行检查系统是否有可用的时区数据库。
+
+本版可使用 IPv4 TCP、UDP 和异步套接字。模拟器自身的随机源不足以支持安全随机数。仅在可信本机开发环境中，可用以下方式为受信任的程序提供宿主系统随机数，供 `Guid.NewGuid()`、`RandomNumberGenerator.Fill` 和本地 `ws://` 联机测试使用。
+
+```powershell
+& "$root/run-shadps4.ps1" ./out/HelloPS4.pkg -HostEntropy -Expect 'Hello from HelloPS4!'
+```
+
+运行器为本次启动建立 IPv4 回环连接。不要用于不受信任的共享主机或生产凭据。未启用时安全随机数调用会明确报错。此选项没有启用 TLS、HTTPS、WSS 或真机随机源。应用内 PRX 加载、文件映射和硬件异常的适用范围见仓库支持表。
 
 可直接将以下 C# 放到模板的 Program.cs。SDK 自动提供独立的 `OpenOrbis.Bindings` 程序集并选择必要导入库，指针 API 需在项目开启 `AllowUnsafeBlocks`。
 

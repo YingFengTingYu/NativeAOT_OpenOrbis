@@ -1,24 +1,26 @@
 #requires -Version 7.3
-# Installs the verified preview.2 SDK in an existing .NET 11 installation.
+# Installs the verified preview.3 SDK in an existing .NET 11 installation.
 [CmdletBinding(DefaultParameterSetName='Machine')]
 param(
     [Parameter(Mandatory,ParameterSetName='Machine')][switch]$System,
     [Parameter(Mandatory,ParameterSetName='File')][string]$DotNetRoot,
     [string]$Archive,
     [string]$ToolchainCache,
+    [switch]$Upgrade,
     [switch]$Uninstall
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
+if ($Upgrade -and $Uninstall) { throw 'Choose -Upgrade or -Uninstall.' }
 if (!$IsWindows -or [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture -ne 'X64') {
     throw 'Use PowerShell 7.3 or newer for Windows x64.'
 }
-$version = '11.0.1-preview.2'
+$version = '11.0.1-preview.3'
 $featureBand = '11.0.100'
 $manifestVersion = '11.0.1'
 $zipName = "NativeAOT_OpenOrbis-$version-win-x64.zip"
-$zipDigest = '63f070f2963a137f17678503e3dec29bd6ac23c4bd251cb378e285716557fe5c'
-$templateDigest = 'A1A4FD94C2DCBCDD3A58B82135F3547E3848675C3443F02296C316033FD48CF4'
+$zipDigest = '575df2b85a7c8deedc7aa49f3fc4d300acf3158e18b5f1c230ba7ad304651b0d'
+$templateDigest = '961B881859E4D58514A8B5116C010923DC2276E3D3D793A8A05D661DD5ACBD78'
 $owner = 'NativeAOT.OpenOrbis.Installer'
 $registration = "HKLM:\SOFTWARE\Microsoft\dotnet\InstalledWorkloads\Standalone\x64\$featureBand\openorbis"
 if ($System) {
@@ -48,12 +50,20 @@ $template = "$root/template-packs/$($templateName.ToLowerInvariant()).$version.n
 $manifestParent = "$root/sdk-manifests/$featureBand/nativeaot.openorbis"
 $manifest = "$manifestParent/$manifestVersion"
 $fileRegistration = "$metadata/$featureBand/InstalledWorkloads/openorbis"
-$locations = [ordered]@{ sdk=$pack; template=$template; manifest=$manifest }
-if (!$msi) {
-    $locations.sdkRecord = "$metadata/InstalledPacks/v1/$packName/$version/$featureBand"
-    $locations.templateRecord = "$metadata/InstalledPacks/v1/$templateName/$version/$featureBand"
-    $locations.installed = $fileRegistration
+function Get-OpenOrbisLocations([string]$Release) {
+    $paths = [ordered]@{
+        sdk = "$root/packs/$packName/$Release"
+        template = "$root/template-packs/$($templateName.ToLowerInvariant()).$Release.nupkg"
+        manifest = $manifest
+    }
+    if (!$msi) {
+        $paths.sdkRecord = "$metadata/InstalledPacks/v1/$packName/$Release/$featureBand"
+        $paths.templateRecord = "$metadata/InstalledPacks/v1/$templateName/$Release/$featureBand"
+        $paths.installed = $fileRegistration
+    }
+    return $paths
 }
+$locations = Get-OpenOrbisLocations $version
 
 function Assert-LocalTarget([string]$Path) {
     $abs = [IO.Path]::GetFullPath($Path)
@@ -97,7 +107,7 @@ function Add-Tools([string]$Kit, [string]$Dest) {
         } else {
             $dist = $info.path.Split('/')[0]
             $parts = @("$dist/LICENSE.TXT","$dist/lib/clang/18/include")
-            $parts += @('clang.exe','clang-18.exe','ld.lld.exe','llvm-nm.exe','libLLVM-18.dll',
+            $parts += @('clang.exe','clang-18.exe','ld.lld.exe','llvm-nm.exe','llvm-ar.exe','libLLVM-18.dll',
                 'libclang-cpp.dll','libc++.dll','libunwind.dll') | ForEach-Object { "$dist/bin/$_" }
         }
         & $tar -xf $source -C $Dest @parts
@@ -174,13 +184,39 @@ if (Test-Path -LiteralPath $stamp -PathType Leaf) {
     $item = Get-Content -LiteralPath $stamp -Raw | ConvertFrom-Json
     $owned = $item.installer -ceq $owner -and $item.version -ceq $version -and $item.msi -eq $msi -and $item.zipSha256 -ceq $zipDigest
 }
+$previous = $null
+$registeredVersion = $version
+if ($Upgrade -and !$owned) {
+    # This manifest version is shared by several previews. Accept only the
+    # published predecessor and move its files aside after staging the new kit.
+    $registeredVersion = '11.0.1-preview.2'
+    $previous = Get-OpenOrbisLocations $registeredVersion
+    foreach ($path in $previous.Values) {
+        Assert-LocalTarget $path
+        if (!(Test-Path -LiteralPath $path)) { throw "Missing previous installation: $path" }
+        if ((Test-Path -LiteralPath $path -PathType Container) -and
+            (Get-ChildItem -LiteralPath $path -Force -Recurse -Attributes ReparsePoint | Select-Object -First 1)) {
+            throw "Previous pack contains a reparse point: $path"
+        }
+    }
+    $old = Get-Content -LiteralPath "$($previous.sdk)/openorbis-install.json" -Raw | ConvertFrom-Json
+    if ($old.installer -cne $owner -or $old.version -cne $registeredVersion -or $old.msi -ne $msi -or
+        $old.zipSha256 -cne '63f070f2963a137f17678503e3dec29bd6ac23c4bd251cb378e285716557fe5c' -or
+        (Get-FileHash -LiteralPath $previous.template).Hash -cne 'A1A4FD94C2DCBCDD3A58B82135F3547E3848675C3443F02296C316033FD48CF4' -or
+        (Get-FileHash -LiteralPath "$manifest/WorkloadManifest.json").Hash -cne '5657536A5462560682A736DC2B330F200B6D669A9297389A20043D4B9BB1B611' -or
+        (Get-FileHash -LiteralPath "$manifest/WorkloadManifest.targets").Hash -cne '629B3B079667E72B741662F9871C9E86FF6CB8449A85207C358593D6531FFB3F' -or
+        @(Get-ChildItem -LiteralPath $manifest -Force).Count -ne 2) {
+        throw 'Previous installation is modified or not owned by the preview.2 installer.'
+    }
+}
 if ($msi -and (Test-Path -LiteralPath $registration)) {
     $key = Get-Item -LiteralPath $registration
-    if (!$owned -or $key.GetValue($owner) -ne $version -or $key.GetValueNames().Count -ne 1 -or $key.SubKeyCount) {
+    if ((!$owned -and !$previous) -or $key.GetValue($owner) -ne $registeredVersion -or $key.GetValueNames().Count -ne 1 -or $key.SubKeyCount) {
         throw 'Refusing to replace an existing OpenOrbis workload registration.'
     }
-} elseif ($msi -and $owned) { throw 'Missing OpenOrbis registration. Review the existing installation.' }
+} elseif ($msi -and ($owned -or $previous)) { throw 'Missing OpenOrbis registration. Review the existing installation.' }
 foreach ($path in $locations.Values) {
+    if ($previous -and $path -in $previous.Values) { continue }
     if ((Test-Path -LiteralPath $path) -ne $owned) { throw "Unexpected or incomplete installation: $path" }
 }
 if ($owned -and !$Uninstall) {
@@ -201,6 +237,17 @@ $restore = [Collections.Generic.Stack[object]]::new()
 $dropStage = $true
 try {
     if (!$Uninstall) { New-InstallFiles }
+    if ($previous) {
+        $backup = [IO.Directory]::CreateDirectory("$stage/previous").FullName
+        foreach ($entry in $previous.GetEnumerator()) {
+            $from = [IO.Path]::GetFullPath($entry.Value)
+            $to = Join-Path $backup $entry.Key
+            Assert-LocalTarget $from
+            Assert-LocalTarget $to
+            Move-Item -LiteralPath $from -Destination $to -ErrorAction Stop
+            $restore.Push(@{current=$to; original=$from})
+        }
+    }
     foreach ($entry in $locations.GetEnumerator()) {
         $from = Join-Path $stage $entry.Key
         $to = [IO.Path]::GetFullPath($entry.Value)
@@ -215,6 +262,8 @@ try {
     if ($msi) {
         if ($Uninstall) {
             Remove-Item -LiteralPath $registration -ErrorAction Stop
+        } elseif ($previous) {
+            Set-ItemProperty -LiteralPath $registration -Name $owner -Value $version -ErrorAction Stop
         } else {
             # On a fresh Windows SDK there might be no standalone workloads yet.
             $parent = Split-Path -Parent $registration

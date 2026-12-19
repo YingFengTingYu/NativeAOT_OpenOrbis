@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
-    <Version>11.0.1-preview.2</Version>
+    <Version>11.0.1-preview.3</Version>
     <Description>Static C# bindings for the public OpenOrbis PS4 toolchain.</Description>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Nullable>enable</Nullable>
