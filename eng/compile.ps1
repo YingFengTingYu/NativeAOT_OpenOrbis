@@ -60,6 +60,7 @@ foreach ($name in ($Direct | Sort-Object -Unique)) {
 foreach ($setting in 'System.Diagnostics.Tracing.EventSource.IsSupported=false','System.Globalization.Invariant=true',
         'System.Globalization.PredefinedCulturesOnly=true','System.Diagnostics.Debugger.IsSupported=false',
         'System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported=false',
+        'System.ComponentModel.TypeDescriptor.IsComObjectDescriptorSupported=false',
         'System.Runtime.InteropServices.BuiltInComInterop.IsSupported=false',
         'System.Runtime.InteropServices.EnableConsumingManagedCodeFromNativeHosting=false',
         'System.Reflection.Metadata.MetadataUpdater.IsSupported=false','System.StartupHookProvider.IsSupported=false') {
