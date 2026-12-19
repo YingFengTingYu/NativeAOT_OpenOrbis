@@ -16,10 +16,30 @@ $pack = "$stage/sdk-pack"
 $kit = "$Artifacts/kit"
 $version = Get-Content -LiteralPath "$repo/workload/WorkloadManifest.json" -Raw | ConvertFrom-Json
 $lock = Get-Content -LiteralPath "$PSScriptRoot/versions.json" -Raw | ConvertFrom-Json
-if ((git -C $Runtime rev-parse HEAD) -ne $lock.runtime -or
-    !((& "$ilc/bin/ilc/ilc.exe" --version).EndsWith("+$($lock.runtime)"))) {
-    throw 'Expected matching pinned runtime and ILC.'
+# A different OpenOrbis release can be based on the same upstream commit.
+# Reject stale inputs before dotnet pack can label them with the current version.
+$product = "$($version.version)-openorbis"
+$release = $version.packs.'NativeAOT.OpenOrbis.Sdk'.version
+if ($release.Split('-')[0] -cne $version.version -or
+    $version.packs.'NativeAOT.OpenOrbis.Templates'.version -cne $release -or
+    (git -C $Runtime rev-parse HEAD) -cne $lock.runtime -or
+    (& "$ilc/bin/ilc/ilc.exe" --version) -cne "$product+$($lock.runtime)") {
+    throw 'Expected matching OpenOrbis manifest, packs, runtime and ILC.'
 }
+$stamp = Get-Content -LiteralPath "$Artifacts/native/obj/runtime_version.h" -Raw
+if ($stamp.Trim() -cne "#define RuntimeProductVersion $product+$($lock.runtime.Substring(0,12))") {
+    throw 'The native archive was built with a different product version.'
+}
+foreach ($file in 'System.Private.CoreLib','System.Private.Reflection.Execution','System.Private.TypeLoader',
+                  'System.Private.StackTraceMetadata','System.Security.Cryptography') {
+    $dll = if ($file -eq 'System.Security.Cryptography') { "$framework/lib/net11.0/$file.dll" }
+           else { "$ilc/private/bin/$file.dll" }
+    if ((Get-Item -LiteralPath $dll).VersionInfo.ProductVersion -cne "$product+$($lock.runtime)") {
+        throw "Unexpected version for $file. Rebuild the private libraries."
+    }
+}
+$bindingsVersion = (Get-Item -LiteralPath "$Artifacts/bindings/lib/OpenOrbis.Bindings.dll").VersionInfo.ProductVersion
+if ($bindingsVersion.Split('+')[0] -cne $release) { throw "Unexpected bindings version $bindingsVersion." }
 $auditor = "$repo/tools/OrbisAudit"
 dotnet build "$auditor/OrbisAudit.csproj" -c Release -p:RestoreLockedMode=true -p:NuGetAudit=false
 $nuget = $env:NUGET_PACKAGES ?? (Join-Path $HOME '.nuget/packages')

@@ -3,16 +3,40 @@
 param(
     [string]$Sdk = $env:OPENORBIS_SDK,
     [string]$Out = "$PSScriptRoot/../artifacts/sdk-tests/$(Get-Date -Format yyyyMMdd-HHmmssfff)",
-    [string[]]$Probe
+    [string[]]$Probe,
+    [switch]$Installed,
+    [string]$Emulator,
+    [string]$Objdump = 'llvm-objdump'
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
-if (!$Sdk) { throw 'Use the installed activate.ps1 first, or pass -Sdk.' }
-$Sdk = (Resolve-Path -LiteralPath $Sdk).Path
-. "$Sdk/activate.ps1"
+if ($Installed) {
+    if ($Sdk -or $env:OO_PS4_TOOLCHAIN) { throw 'Run -Installed in a fresh shell without activate.ps1.' }
+    $runner = "$PSScriptRoot/run-shadps4.ps1"
+} else {
+    if (!$Sdk) { throw 'Pass -Installed for the current dotnet, or -Sdk for the isolated SDK.' }
+    $Sdk = (Resolve-Path -LiteralPath $Sdk).Path
+    . "$Sdk/activate.ps1"
+    $runner = "$Sdk/run-shadps4.ps1"
+}
+$manifest = Get-Content -LiteralPath "$PSScriptRoot/../workload/WorkloadManifest.json" -Raw | ConvertFrom-Json
+$run = @{}
+if ($Emulator) { $run.Emulator = (Resolve-Path -LiteralPath $Emulator).Path }
 $Out = (New-Item -ItemType Directory -Force $Out).FullName
+if ($Installed) {
+    $expected = [regex]::Escape("$($manifest.version)/11.0.100")
+    $workload = @(dotnet workload list | Where-Object { $_ -match "^\s*openorbis\s+$expected\s+" })
+    $template = @(dotnet new list openorbis | Where-Object { $_ -match '\sopenorbis\s+\[C#\]' })
+    if ($workload.Count -ne 1 -or $template.Count -ne 1) { throw 'Missing OpenOrbis registration or template.' }
+    [ordered]@{
+        sdk = (dotnet --version)
+        workload = ($workload[0].Trim() -replace '\s+', ' ')
+        template = ($template[0].Trim() -replace '\s+', ' ')
+        activated = $false
+    } | ConvertTo-Json | Set-Content -LiteralPath "$Out/installed.json" -Encoding utf8NoBOM
+}
 $cases = [ordered]@{
-    HelloPS4 = @('Hello from HelloPS4!', 'openorbis-x64', '16384 byte pages')
+    HelloPS4 = @("Hello from HelloPS4! .NET $($manifest.version)-openorbis", 'openorbis-x64', '16384 byte pages')
     GeneratedProbe = @('GENERATED kernel clock advanced','GENERATED gnm words=','GENERATED C# PASS exit=0')
     OneModule = @('SYSTEM SERVICE overlaid=', 'ONE MODULE PASS exit=0')
     BindingsProbe = @('BINDINGS UserService initial user is signed in','BINDINGS Pad connected=1',
@@ -46,8 +70,14 @@ foreach ($name in $Probe) {
     }
     Push-Location -LiteralPath $project
     try {
-        dotnet publish -c Release -o publish -p:NuGetAudit=false | Tee-Object -FilePath publish.log
-        $published = @(Get-ChildItem publish -File -Recurse)
+        if ($Installed) {
+            dotnet publish | Tee-Object -FilePath publish.log
+            $publish = 'bin/Release/net11.0-openorbis/publish'
+        } else {
+            dotnet publish -c Release -o publish -p:NuGetAudit=false | Tee-Object -FilePath publish.log
+            $publish = 'publish'
+        }
+        $published = @(Get-ChildItem $publish -File -Recurse)
         if ($published.Count -ne 1 -or $published[0].Name -ne 'eboot.bin') { throw "Unexpected published file set for $name" }
         $obj = 'obj/Release/net11.0-openorbis/openorbis'
         if (!(Test-Path "$obj/audit.log") -or !(Select-String -LiteralPath "$obj/audit.log" -SimpleMatch 'PASS OpenOrbis')) {
@@ -66,9 +96,9 @@ foreach ($name in $Probe) {
             $expected = @(('libkernel.so','libSceRandom.so') + @($bindings.Keys | ForEach-Object { "lib$_.so" }) | Sort-Object)
             if (Compare-Object $needed $expected -CaseSensitive) { throw "Unexpected ELF dependencies for $name ($raw)." }
         }
-        if ($name -eq 'TailDispatch') { python "$PSScriptRoot/ilc/check-tail-dispatch.py" "$obj/app.o" }
-        if ($name -eq 'GcStress') { python "$PSScriptRoot/ilc/check-polls.py" "$obj/app.o" }
-        & "$Sdk/run-shadps4.ps1" ./publish/eboot.bin -Output "$Out/logs/$name" -Expect $cases[$name]
+        if ($name -eq 'TailDispatch') { python "$PSScriptRoot/ilc/check-tail-dispatch.py" "$obj/app.o" --objdump $Objdump }
+        if ($name -eq 'GcStress') { python "$PSScriptRoot/ilc/check-polls.py" "$obj/app.o" --objdump $Objdump }
+        & $runner @run "$publish/eboot.bin" -Output "$Out/logs/$name" -Expect $cases[$name]
         Copy-Item -LiteralPath "$obj/audit.log","$obj/bindings.json" -Destination "$Out/logs/$name"
     } finally { Pop-Location }
 }

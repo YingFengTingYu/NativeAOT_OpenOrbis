@@ -2,11 +2,18 @@
 [CmdletBinding()]
 param(
     [string]$Sdk = $env:OPENORBIS_SDK,
+    [switch]$Installed,
     [string]$Out = "$PSScriptRoot/../artifacts/rejections/$(Get-Date -Format yyyyMMdd-HHmmssfff)"
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
-. "$Sdk/activate.ps1"
+if ($Installed) {
+    if ($Sdk -or $env:OO_PS4_TOOLCHAIN) { throw 'Run -Installed in a fresh shell without activate.ps1.' }
+} else {
+    if (!$Sdk) { throw 'Pass -Installed for the current dotnet, or -Sdk for the isolated SDK.' }
+    . "$Sdk/activate.ps1"
+}
+$root = Split-Path -Parent (Get-Command dotnet -CommandType Application | Select-Object -First 1).Source
 if (Test-Path -LiteralPath $Out) { throw "Use a new test directory: $Out" }
 $Out = (New-Item -ItemType Directory $Out).FullName
 $project = "$Out/Test"
@@ -41,8 +48,9 @@ try {
     $template.Replace('</Project>','<ItemGroup><OpenOrbisModule Include="SceMissingLibraryForTest" /></ItemGroup></Project>') | Set-Content Test.csproj
     Test-RejectedCommand 'module' 'Unknown OpenOrbis import library' dotnet $publish
     $template | Set-Content Test.csproj
-    $pack = Get-ChildItem "$env:DOTNET_ROOT/packs/NativeAOT.OpenOrbis.Sdk" -Directory | Select-Object -First 1
-    $ilc = "$($pack.FullName)/ilc/ilc.exe"
+    $manifest = Get-Content -LiteralPath "$PSScriptRoot/../workload/WorkloadManifest.json" -Raw | ConvertFrom-Json
+    $version = $manifest.packs.'NativeAOT.OpenOrbis.Sdk'.version
+    $ilc = "$root/packs/NativeAOT.OpenOrbis.Sdk/$version/ilc/ilc.exe"
     $common = @("$project/bin/Release/net11.0-openorbis/Test.dll","-o:$Out/invalid.o",'--targetos:openorbis','--noinlinetls','--max-vectort-bitwidth:128')
     Test-RejectedCommand 'arm64' 'OpenOrbis requires --targetarch:x64' $ilc ($common + @('--targetarch:arm64','--instruction-set:base,-optimistic'))
     Test-RejectedCommand 'native-isa' 'OpenOrbis requires --instruction-set:base,-optimistic' $ilc ($common + @('--targetarch:x64','--instruction-set:native'))
