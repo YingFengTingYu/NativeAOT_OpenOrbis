@@ -30,7 +30,9 @@ try {
     clang @common -c "$native/system.c" -o system.o
     clang @common -c "$native/entropy.c" -o entropy.o
     clang @common -c "$PSScriptRoot/../tests/native/system.c" -o probe.o
-    ld.lld -m elf_x86_64 -pie --script "$Toolchain/link.x" --eh-frame-hdr -L $lib -o system.elf probe.o system.o entropy.o io.o check_io.o -lSceRandom -lSceNet -lc -lkernel "$lib/crt1.o" "$lib/crti.o" "$lib/crtn.o"
+    . "$PSScriptRoot/orbis-linker.ps1"
+    Write-OrbisLinkerScript $Toolchain "$PWD/orbis.x"
+    ld.lld -m elf_x86_64 -pie --script orbis.x --eh-frame-hdr -L $lib -o system.elf probe.o system.o entropy.o io.o check_io.o -lSceRandom -lSceNet -lc -lkernel "$lib/crt1.o" "$lib/crti.o" "$lib/crtn.o"
     & "$Toolchain/bin/windows/create-fself.exe" "-in=system.elf" "-out=system.oelf" --eboot "eboot.bin" --paid 0x3800000000000011
 }
 finally {

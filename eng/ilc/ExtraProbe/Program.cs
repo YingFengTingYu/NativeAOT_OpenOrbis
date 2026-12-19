@@ -25,7 +25,7 @@ try
         Console.WriteLine("EXTRA.CS IPv4 listener and unsupported family checks PASS");
     }
 
-    const string name = "no-dynamic-libraries-on-openorbis";
+    const string name = "not-an-application-prx";
     if (NativeLibrary.TryLoad(name, out _)) return 14;
     try
     {
@@ -34,7 +34,7 @@ try
     }
     catch (DllNotFoundException ex) when (ex.Message.Contains("OpenOrbis", StringComparison.Ordinal))
     {
-        Console.WriteLine("EXTRA.CS dynamic load rejected, OpenOrbis diagnostic present");
+        Console.WriteLine("EXTRA.CS invalid module rejected, OpenOrbis diagnostic present");
     }
 
     string temp = $"/temp/mapping-{Environment.TickCount64}.bin";

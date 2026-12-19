@@ -13,13 +13,17 @@ int main(void)
     SystemNative_SysLog(PAL_LOG_DEBUG, "%s", "EXTRA syslog literal %s and %d ok");
     CHECK(!SystemNative_LoadLibrary("not-a-library") && errno == ENOTSUP);
     CHECK(strstr((const char *)SystemNative_GetLoadLibraryError(), "OpenOrbis"));
-    CHECK(!SystemNative_GetProcAddress(NULL, "symbol") && errno == ENOTSUP);
+    CHECK(!SystemNative_GetProcAddress(NULL, "symbol") && errno == EINVAL);
+    CHECK(!SystemNative_GetProcAddress((void *)0x42, "symbol") && errno == EBADF);
+    CHECK(!SystemNative_LoadLibrary("../wrong.prx") && errno == EINVAL);
+    CHECK(!SystemNative_LoadLibrary("/data/wrong.prx") && errno == EINVAL);
+    CHECK(!SystemNative_LoadLibrary("/app0/missing.prx") && errno == ENOENT);
     CHECK(!SystemNative_IsMemfdSupported());
     CHECK(SystemNative_MemfdCreate("test", 0) == -1 && errno == ENOTSUP);
     CHECK(SystemNative_ShmOpen("/test", PAL_O_RDONLY, 0) == -1 && errno == ENOTSUP);
     CHECK(SystemNative_MAdvise(NULL, 1, PAL_MADV_DONTFORK) == -1 && errno == ENOTSUP);
     CHECK(SystemNative_MSync(NULL, 1, PAL_MS_SYNC) == -1 && errno == ENOTSUP);
-    puts("EXTRA dynamic loading and shared mappings rejected");
+    puts("EXTRA invalid PRX handles, names and unsupported shared memory rejected");
 
     CHECK(SystemNative_ChMod("missing.ps4", 0644) == -1 && errno == ENOENT);
     CHECK(SystemNative_ChMod("eboot.bin", 0644) == -1 && errno == EROFS);

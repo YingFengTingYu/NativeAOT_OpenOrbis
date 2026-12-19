@@ -25,6 +25,8 @@ try {
     clang @common -c "$Extra/extras.c" -o extras.o
     clang @common -c "$Extra/network.c" -o network.o
     clang @common -c "$PSScriptRoot/../tests/native/extra.c" -o probe.o
-    ld.lld -m elf_x86_64 -pie --script "$Toolchain/link.x" --eh-frame-hdr -L $lib -o extra.elf probe.o system.o io.o extras.o network.o -lSceNet -lSceRandom -lc -lkernel "$lib/crt1.o" "$lib/crti.o" "$lib/crtn.o"
+    . "$PSScriptRoot/orbis-linker.ps1"
+    Write-OrbisLinkerScript $Toolchain "$PWD/orbis.x"
+    ld.lld -m elf_x86_64 -pie --script orbis.x --eh-frame-hdr -L $lib -o extra.elf probe.o system.o io.o extras.o network.o -lSceNet -lSceRandom -lc -lkernel "$lib/crt1.o" "$lib/crti.o" "$lib/crtn.o"
     & "$Toolchain/bin/windows/create-fself.exe" "-in=extra.elf" "-out=extra.oelf" --eboot "eboot.bin" --paid 0x3800000000000011
 } finally { Pop-Location }
