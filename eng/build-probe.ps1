@@ -1,16 +1,39 @@
+#requires -Version 7.3
 [CmdletBinding()]
-param([string]$Out = "$PSScriptRoot/../artifacts/control",
-      [string]$Toolchain = $env:OO_PS4_TOOLCHAIN)
+param(
+    [ValidateSet('control','mutex','tls','constructors','vm','vm-stress')]
+    [string]$Probe = 'control',
+    [string]$Out = "$PSScriptRoot/../artifacts/$Probe",
+    [string]$Toolchain = $env:OO_PS4_TOOLCHAIN,
+    [switch]$StockScript
+)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
-$env:OO_PS4_TOOLCHAIN = (Resolve-Path $Toolchain).Path
+$env:OO_PS4_TOOLCHAIN = $Toolchain = (Resolve-Path $Toolchain).Path
 $lib = "$Toolchain/lib"
-New-Item -ItemType Directory -Force $Out | Out-Null
-$source = "$PSScriptRoot/../tests/native/control.c"
-clang --target=x86_64-ps4-elf -march=x86-64-v2 -fPIC -O2 -g -Wall -Wextra -std=c11 -isysroot $Toolchain -isystem "$Toolchain/include" -c $source -o "$Out/control.o"
-ld.lld -m elf_x86_64 -pie --script "$Toolchain/link.x" --eh-frame-hdr -L $lib "-Map=$Out/control.map" -o "$Out/control.elf" "$Out/control.o" -lc -lkernel "$lib/crt1.o" "$lib/crti.o" "$lib/crtn.o"
+$Out = (New-Item -ItemType Directory -Force $Out).FullName
+$root = "$PSScriptRoot/.."
+$flags = @('--target=x86_64-ps4-elf', '-march=x86-64-v2', '-fPIC', '-O2', '-Wall', '-Wextra',
+           '-isysroot', $Toolchain, '-isystem', "$Toolchain/include", "-I$root/native")
+$link = "$Toolchain/link.x"
+$objects = @("$Out/$Probe.o")
+if ($Probe -in 'tls', 'constructors') {
+    clang++ @flags -std=c++17 -fno-exceptions -nostdinc++ -isystem "$Toolchain/include/c++/v1" -c "$root/tests/native/$Probe.cpp" -o $objects[0]
+    if ($Probe -eq 'constructors' -and !$StockScript) {
+        . "$PSScriptRoot/orbis-linker.ps1"
+        $link = "$Out/orbis.x"
+        Write-OrbisLinkerScript $Toolchain $link
+    }
+} else {
+    clang @flags -std=c11 -c "$root/tests/native/$Probe.c" -o $objects[0]
+    if ($Probe -like 'vm*') {
+        clang @flags -std=c11 -c "$root/native/orbis_vm.c" -o "$Out/backing.o"
+        $objects += "$Out/backing.o"
+    }
+}
+ld.lld -m elf_x86_64 -pie --script $link --eh-frame-hdr -L $lib "-Map=$Out/$Probe.map" -o "$Out/$Probe.elf" @objects -lc -lkernel "$lib/crt1.o" "$lib/crti.o" "$lib/crtn.o"
 Push-Location $Out
 try {
-    & "$env:OO_PS4_TOOLCHAIN/bin/windows/create-fself.exe" "-in=control.elf" "-out=control.oelf" --eboot "./eboot.bin" --paid 0x3800000000000011
+    & "$Toolchain/bin/windows/create-fself.exe" "-in=$Probe.elf" "-out=$Probe.oelf" --eboot "./eboot.bin" --paid 0x3800000000000011
+    llvm-readelf -h -l -d "$Probe.elf" | Set-Content "readelf.txt"
 } finally { Pop-Location }
-llvm-readelf -h -l -d "$Out/control.elf" | Set-Content "$Out/readelf.txt"

@@ -1,0 +1,7 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] VM entered
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] VM reservation, overlap, idempotence and zero-fill passed
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] VM committing 512 MiB direct, direct limit=4831838208
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] VM 512 MiB full commit, all pages touched, split release passed
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] VM concurrent commit/decommit passed
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] VM direct pool exhaustion rollback, fragmented commit and physical release passed
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] VM PASS exit=0

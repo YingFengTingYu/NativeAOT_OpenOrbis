@@ -1,0 +1,22 @@
+{
+  "emulator": "v.0.21.0",
+  "commit": "11557f2eb60b3b00712c8887c30852de7615d6df",
+  "emulatorSha256": "a2ed2e18ec5998d23b72a627815f42575c6cb40402e61b2be4641c3a638a4324",
+  "image": "eboot.bin",
+  "imageSha256": "98685cee44eeab67f4792076c55d8f15910d887c4ff017f9fba91657bdafcfc9",
+  "readback": false,
+  "timeoutSeconds": 8,
+  "timedOut": false,
+  "hostExitCode": -2147483645,
+  "hostExitHex": "0x80000003",
+  "guestExitCode": 51,
+  "expectedGuestExitCode": 0,
+  "unexpectedCritical": 0,
+  "expectedMarkers": [
+    "CTOR PASS exit=0"
+  ],
+  "missingMarkers": [
+    "CTOR PASS exit=0"
+  ],
+  "passed": false
+}
