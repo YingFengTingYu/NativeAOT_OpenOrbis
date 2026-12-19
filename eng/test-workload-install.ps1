@@ -89,11 +89,13 @@ try {
     dotnet new openorbis -n CleanApp
     Set-Location CleanApp
     dotnet publish | Tee-Object -FilePath "$Out/publish.log"
-    if (!(Test-Path 'bin/Release/net11.0-openorbis/publish/eboot.bin') -or
+    if (!(Test-Path 'bin/Release/net11.0-openorbis/publish/CleanApp.pkg') -or
+        (Test-Path 'bin/Release/net11.0-openorbis/publish/eboot.bin') -or
+        !(Select-String -LiteralPath "$Out/publish.log" -SimpleMatch 'PASS OpenOrbis PKG') -or
         !(Select-String -LiteralPath "$Out/publish.log" -SimpleMatch 'PASS OpenOrbis ELF, SELF and static Jaguar ISA checks')) {
-        throw 'Missing eboot or failed audit.'
+        throw 'Missing PKG or failed audit.'
     }
-    $checks.Add('Published clean template with dotnet publish')
+    $checks.Add('Published clean template as a PKG with dotnet publish')
 } finally { Pop-Location }
 [ordered]@{
     installerSha256 = (Get-FileHash -LiteralPath $Installer).Hash.ToLowerInvariant()

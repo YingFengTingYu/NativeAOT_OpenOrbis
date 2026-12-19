@@ -21,7 +21,7 @@ try {
     dotnet workload list
     dotnet new openorbis -n HelloPS4
     dotnet publish ./HelloPS4 -c Release -o ./out
-    & "$Out/sdk/run-shadps4.ps1" ./out/eboot.bin -Expect 'Hello from HelloPS4!' -Output "$Out/hello"
+    & "$Out/sdk/run-shadps4.ps1" ./out/HelloPS4.pkg -Expect 'Hello from HelloPS4!' -Output "$Out/hello"
     dotnet new openorbis -n Timed
     @"
 using OpenOrbis;
@@ -35,7 +35,7 @@ Console.WriteLine(`$"Elapsed {elapsed} us");
 return elapsed > 0 ? 0 : 3;
 "@ | Set-Content -LiteralPath Timed/Program.cs -Encoding utf8NoBOM
     Set-Location Timed
-    dotnet publish
+    dotnet publish -p:OpenOrbisFormat=Eboot
     & "$Out/sdk/run-shadps4.ps1" ./bin/Release/net11.0-openorbis/publish/eboot.bin `
         -GameArguments @('--frames','180','test with spaces') -Expect @('Arguments preserved','Elapsed ') -Output "$Out/timed"
 } finally { Pop-Location }

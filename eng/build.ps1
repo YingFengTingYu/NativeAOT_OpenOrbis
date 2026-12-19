@@ -48,6 +48,7 @@ python "$PSScriptRoot/build-runtime.py" --runtime $Runtime --out "$Artifacts/nat
 if ($Test) {
     & "$Artifacts/kit/install.ps1" -Root "$Artifacts/test-cli" -ToolchainCache $ToolchainCache -WithEmulator
     & "$PSScriptRoot/test-sdk.ps1" -Sdk "$Artifacts/test-cli" -Out "$Artifacts/tests/sdk"
+    & "$PSScriptRoot/test-package.ps1" -Sdk "$Artifacts/test-cli" -Out "$Artifacts/tests/package"
     $gnm = @("$Artifacts/tests/native/logs/generated/guest.log", "$Artifacts/tests/sdk/logs/GeneratedProbe/guest.log") |
         ForEach-Object {
             $line = Select-String -LiteralPath $_ -Pattern 'GENERATED gnm words=\d+ first=[0-9a-f]{8}'

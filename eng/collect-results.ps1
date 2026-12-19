@@ -24,7 +24,7 @@ foreach ($suite in 'native','sdk') {
         $target = (New-Item -ItemType Directory "$Destination/$suite/$name").FullName
         $files = @('guest.log','result.json')
         if ($suite -eq 'sdk') {
-            $files += 'audit.log','bindings.json'
+            $files += 'audit.log','bindings.json','package.json'
             $audit = Get-Content -LiteralPath "$src/audit.log" -Raw
             if (!$audit.Contains("SELF sha256=$($result.imageSha256)") -or
                 !$audit.Contains('PASS OpenOrbis ELF, SELF and static Jaguar ISA checks')) {

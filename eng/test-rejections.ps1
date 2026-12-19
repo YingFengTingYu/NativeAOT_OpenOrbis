@@ -30,7 +30,7 @@ try {
         if (!$code -or !(Select-String -SimpleMatch $Expected -LiteralPath "$Out/$Name.log")) {
             throw "Expected '$Expected' from $Name. See $Out/$Name.log (exit $code)."
         }
-        if ((Test-Path "$Out/publish/eboot.bin") -or (Test-Path "$Out/invalid.o")) {
+        if ((Test-Path "$Out/publish/eboot.bin") -or (Test-Path "$Out/publish/*.pkg") -or (Test-Path "$Out/invalid.o")) {
             throw "Invalid configuration produced an output: $Name"
         }
         $results.Add([ordered]@{ test=$Name; exit=$code; diagnostic=$Expected })
@@ -38,6 +38,22 @@ try {
         Write-Host "PASS $Name rejected with exit $code"
     }
     $publish = @('publish','-c','Release','-o',"$Out/publish", '--no-restore')
+    Test-RejectedCommand 'format' 'Set OpenOrbisFormat to Pkg' dotnet ($publish + '-p:OpenOrbisFormat=Zip')
+    Test-RejectedCommand 'title-id' 'OpenOrbisTitleId needs' dotnet ($publish + '-p:OpenOrbisTitleId=short')
+    Test-RejectedCommand 'content-id' 'must contain the same OpenOrbisTitleId' dotnet ($publish + @(
+        '-p:OpenOrbisTitleId=DEMO00001','-p:OpenOrbisContentId=IV0000-DEMO00002_00-EXAMPLE000000000'))
+    Test-RejectedCommand 'package-version' 'OpenOrbisVersion in NN.NN format' dotnet ($publish + '-p:OpenOrbisVersion=1.2.3')
+    Test-RejectedCommand 'title-length' '127 UTF-8 bytes' dotnet ($publish + ('-p:OpenOrbisTitle=' + '测' * 43))
+    Set-Content -LiteralPath 'asset.txt' -Value 'fixture'
+    foreach ($case in @(
+        @('non-ascii','images/图.png','ASCII package path'),
+        @('escape','../escape.txt','Unsafe OpenOrbis package path'),
+        @('reserved','sce_sys/param.sfo','Reserved OpenOrbis package path'))) {
+        $item = '<ItemGroup><None Update="asset.txt" TargetPath="' + $case[1] + '" CopyToPublishDirectory="Always" /></ItemGroup>'
+        $template.Replace('</Project>',"$item</Project>") | Set-Content -LiteralPath Test.csproj
+        Test-RejectedCommand $case[0] $case[2] dotnet $publish
+    }
+    $template | Set-Content -LiteralPath Test.csproj
     $nonconcurrent = 'OpenOrbis supports non-concurrent workstation GC only.'
     Test-RejectedCommand 'server' $nonconcurrent dotnet ($publish + '-p:ServerGarbageCollection=true')
     Test-RejectedCommand 'concurrent' $nonconcurrent dotnet ($publish + '-p:ConcurrentGarbageCollection=true')

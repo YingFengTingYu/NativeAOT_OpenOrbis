@@ -78,7 +78,7 @@ foreach ($name in $Probe) {
             $publish = 'publish'
         }
         $published = @(Get-ChildItem $publish -File -Recurse)
-        if ($published.Count -ne 1 -or $published[0].Name -ne 'eboot.bin') { throw "Unexpected published file set for $name" }
+        if ($published.Count -ne 1 -or $published[0].Name -cne "$name.pkg") { throw "Unexpected published file set for $name" }
         $obj = 'obj/Release/net11.0-openorbis/openorbis'
         if (!(Test-Path "$obj/audit.log") -or !(Select-String -LiteralPath "$obj/audit.log" -SimpleMatch 'PASS OpenOrbis')) {
             throw "Missing audit for $name"
@@ -98,8 +98,15 @@ foreach ($name in $Probe) {
         }
         if ($name -eq 'TailDispatch') { python "$PSScriptRoot/ilc/check-tail-dispatch.py" "$obj/app.o" --objdump $Objdump }
         if ($name -eq 'GcStress') { python "$PSScriptRoot/ilc/check-polls.py" "$obj/app.o" --objdump $Objdump }
-        & $runner @run "$publish/eboot.bin" -Output "$Out/logs/$name" -Expect $cases[$name]
-        Copy-Item -LiteralPath "$obj/audit.log","$obj/bindings.json" -Destination "$Out/logs/$name"
+        & $runner @run "$publish/$name.pkg" -Output "$Out/logs/$name" -Expect $cases[$name]
+        $pkg = Get-Content -LiteralPath "$obj/package.json" -Raw | ConvertFrom-Json
+        $result = Get-Content -LiteralPath "$Out/logs/$name/result.json" -Raw | ConvertFrom-Json
+        if ($pkg.pkgSha256 -cne $result.packageSha256 -or $pkg.ebootSha256 -cne $result.imageSha256 -or
+            (Get-FileHash -LiteralPath "$obj/eboot.bin").Hash -ne $result.imageSha256 -or
+            (Get-FileHash -LiteralPath "$Out/logs/$name/package/uroot/sce_sys/icon0.png").Hash -ne $pkg.iconSha256) {
+            throw "The executed image, icon or package differs from the audited build of $name"
+        }
+        Copy-Item -LiteralPath "$obj/audit.log","$obj/bindings.json","$obj/package.json" -Destination "$Out/logs/$name"
     } finally { Pop-Location }
 }
 Write-Host "SDK verification complete. Logs: $Out/logs"
