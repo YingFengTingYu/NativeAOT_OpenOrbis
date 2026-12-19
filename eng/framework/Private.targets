@@ -13,6 +13,20 @@
     <Compile Include="$(Generated)OperatingSystem.cs;$(Generated)Interop.GetRandomBytes.cs;$(MSBuildThisFileDirectory)Environment.OpenOrbis.cs" />
     <EmbeddedResource Include="$(Generated)ILLink.LinkAttributes.xml" LogicalName="ILLink.LinkAttributes.xml" />
   </ItemGroup>
+  <Import Project="$(Generated)ManagedProviders.targets" Condition="'$(MSBuildProjectName)' == 'System.Security.Cryptography'" />
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'System.Security.Cryptography'">
+    <Reference Include="@(ProjectReference->'$(ReferenceDir)/ref/net11.0/%(Filename).dll')" Private="false" />
+    <ProjectReference Remove="@(ProjectReference)" />
+    <!-- Use checked-in generated ASN.1 files. The upstream generator touches the source tree. -->
+    <AsnXml Remove="@(AsnXml)" />
+    <Analyzer Include="$(InteropDir)/Microsoft.Interop.LibraryImportGenerator.dll;$(InteropDir)/Microsoft.Interop.SourceGeneration.dll" />
+    <Compile Remove="$(CommonPath)Interop/Unix/System.Native/Interop.GetRandomBytes.cs" />
+    <Compile Include="$(Generated)Interop.GetRandomBytes.cs" />
+    <AssemblyAttribute Include="System.CLSCompliantAttribute">
+      <_Parameter1>true</_Parameter1>
+      <_Parameter1_TypeName>System.Boolean</_Parameter1_TypeName>
+    </AssemblyAttribute>
+  </ItemGroup>
   <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/Resources/Strings.resx')">
     <EmbeddedResource Include="Resources/Strings.resx" />
     <Compile Include="$(CommonPath)System/SR.cs" />

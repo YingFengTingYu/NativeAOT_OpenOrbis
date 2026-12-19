@@ -1,7 +1,7 @@
 #requires -Version 7
 param(
     [Parameter(Mandatory)][string]$Root,
-    [ValidateSet("Smoke","GcStress","SystemProbe","NullChecks","Arithmetic","Delegates","PlatformProbe","ExtraProbe","TailDispatch")][string]$Probe = "Smoke",
+    [ValidateSet("Smoke","GcStress","SystemProbe","NullChecks","Arithmetic","Delegates","PlatformProbe","ExtraProbe","TailDispatch","HashProbe")][string]$Probe = "Smoke",
     [string]$Ilc,
     [string]$Pack,
     [string]$Object

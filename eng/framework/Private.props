@@ -42,4 +42,9 @@
     <!-- Matches runtime/Directory.Build.props and nativeaot/Directory.Build.props. -->
     <NoWarn>$(NoWarn);0419;0649;8500;8969;8602;8603;8604;8618;8625;8632;8765;3016</NoWarn>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'System.Security.Cryptography'">
+    <DefineConstants>NETCOREAPP;TARGET_64BIT;TARGET_AMD64;TARGET_UNIX;TARGET_OPENORBIS</DefineConstants>
+    <Nullable>enable</Nullable>
+    <AssemblyOriginatorKeyFile>$(FrameworkRoot)/generated/dotnet.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
 </Project>

@@ -58,7 +58,7 @@ try {
         throw 'Unexpected managed framework version.'
     }
 
-    & "$PSScriptRoot/../framework/build-private.ps1" -Runtime $Runtime -Output "$Output/private" -Destination "$pack/runtimes/linux-x64/native" -Jobs $Jobs
+    & "$PSScriptRoot/../framework/build-private.ps1" -Runtime $Runtime -Output "$Output/private" -Destination "$pack/runtimes/linux-x64/native" -LibraryDestination "$pack/runtimes/linux-x64/lib/net11.0" -Jobs $Jobs
     & "$PSScriptRoot/build-host-jit.ps1" -Runtime $Runtime -Output $Output -Jobs $Jobs
     & "$PSScriptRoot/generate-target.ps1" -Runtime $Runtime -Output $Output
     $project = "$Runtime/src/coreclr/tools/aot/ILCompiler/ILCompiler.csproj"
