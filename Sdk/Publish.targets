@@ -1,0 +1,35 @@
+<Project>
+  <Target Name="_OpenOrbisCheck" BeforeTargets="PrepareForPublish">
+    <Error Condition="'$(OutputType)' != 'Exe'" Text="OpenOrbis publishing requires an executable C# project." />
+    <Error Condition="'$(RuntimeIdentifier)' != '' or '$(SelfContained)' == 'true' or '$(PublishAot)' == 'true' or '$(PublishSingleFile)' == 'true'"
+           Text="net11.0-openorbis already runs its own NativeAOT toolchain. Omit RID, SelfContained, PublishAot and PublishSingleFile." />
+    <Error Condition="'$(ConcurrentGarbageCollection)' == 'true' or '$(ServerGarbageCollection)' == 'true'"
+           Text="OpenOrbis supports non-concurrent workstation GC only." />
+    <Error Condition="'$(InvariantGlobalization)' != 'true'" Text="This OpenOrbis SDK only supports invariant globalization." />
+  </Target>
+
+  <!-- Preserve content/assets and consume managed references before the SDK copies publish items. -->
+  <Target Name="_OpenOrbisCompile" AfterTargets="ComputeFilesToPublish" Condition="'$(OutputType)' == 'Exe'">
+    <PropertyGroup>
+      <_OrbisObj>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'openorbis'))</_OrbisObj>
+    </PropertyGroup>
+    <MakeDir Directories="$(_OrbisObj)" />
+    <ItemGroup>
+      <_OrbisRef Include="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Extension)' == '.dll' and '%(ResolvedFileToPublish.Filename)' != '$(AssemblyName)'" />
+      <_OrbisConfig Include="Input=$(TargetPath)" />
+      <_OrbisConfig Include="RegionMiB=$(OpenOrbisGcRegionSizeMiB)" />
+      <_OrbisConfig Include="@(_OrbisRef->'Reference=%(FullPath)')" />
+      <_OrbisConfig Include="@(OpenOrbisSource->'Source=%(FullPath)')" />
+      <_OrbisConfig Include="@(OpenOrbisModule->'Module=%(Identity)')" />
+      <_OrbisConfig Include="@(OpenOrbisDirectPInvoke->'Direct=%(Identity)')" />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+        Condition="'%(ResolvedFileToPublish.Extension)' == '.dll' or '%(ResolvedFileToPublish.Extension)' == '.pdb' or '%(ResolvedFileToPublish.Extension)' == '.exe' or '%(ResolvedFileToPublish.Extension)' == '.so' or '%(ResolvedFileToPublish.Extension)' == '.dylib'" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(_OrbisObj)publish.inputs" Lines="@(_OrbisConfig)" Overwrite="true" Encoding="UTF-8" WriteOnlyWhenDifferent="true" />
+    <Exec Command="pwsh -NoLogo -NoProfile -NonInteractive -File &quot;$(MSBuildThisFileDirectory)publish.ps1&quot; -Inputs &quot;$(_OrbisObj)publish.inputs&quot;" />
+    <ItemGroup>
+      <ResolvedFileToPublish Include="$(_OrbisObj)eboot.bin" RelativePath="eboot.bin" CopyToPublishDirectory="Always" />
+      <FileWrites Include="$(_OrbisObj)*.*" />
+    </ItemGroup>
+  </Target>
+</Project>

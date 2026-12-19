@@ -1,0 +1,13 @@
+{
+  "version": "11.0.1",
+  "workloads": {
+    "openorbis": {
+      "description": "Community .NET 11 NativeAOT for OpenOrbis (Windows x64)",
+      "packs": [ "NativeAOT.OpenOrbis.Sdk", "NativeAOT.OpenOrbis.Templates" ]
+    }
+  },
+  "packs": {
+    "NativeAOT.OpenOrbis.Sdk": { "kind": "sdk", "version": "11.0.1-preview.1" },
+    "NativeAOT.OpenOrbis.Templates": { "kind": "template", "version": "11.0.1-preview.1" }
+  }
+}

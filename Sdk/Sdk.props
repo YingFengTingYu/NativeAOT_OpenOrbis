@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup>
+    <OpenOrbisSdkRoot>$(MSBuildThisFileDirectory)../</OpenOrbisSdkRoot>
+    <TargetPlatformVersion Condition="'$(TargetPlatformVersion)' == ''">0.5.4</TargetPlatformVersion>
+    <TargetPlatformSupported>true</TargetPlatformSupported>
+    <UseAppHost>false</UseAppHost>
+    <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <InvariantGlobalization Condition="'$(InvariantGlobalization)' == ''">true</InvariantGlobalization>
+    <ConcurrentGarbageCollection Condition="'$(ConcurrentGarbageCollection)' == ''">false</ConcurrentGarbageCollection>
+    <ServerGarbageCollection Condition="'$(ServerGarbageCollection)' == ''">false</ServerGarbageCollection>
+    <OpenOrbisGcRegionSizeMiB Condition="'$(OpenOrbisGcRegionSizeMiB)' == ''">512</OpenOrbisGcRegionSizeMiB>
+    <AfterMicrosoftNETSdkTargets>$(AfterMicrosoftNETSdkTargets);$(MSBuildThisFileDirectory)Publish.targets</AfterMicrosoftNETSdkTargets>
+  </PropertyGroup>
+  <ItemGroup>
+    <SupportedPlatform Include="openorbis" />
+    <SdkSupportedTargetPlatformVersion Include="0.5.4" />
+  </ItemGroup>
+</Project>

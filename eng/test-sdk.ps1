@@ -1,0 +1,54 @@
+#requires -Version 7.3
+[CmdletBinding()]
+param(
+    [string]$Sdk = $env:OPENORBIS_SDK,
+    [string]$Out = "$PSScriptRoot/../artifacts/sdk-tests/$(Get-Date -Format yyyyMMdd-HHmmssfff)",
+    [string[]]$Probe
+)
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+if (!$Sdk) { throw 'Use the installed activate.ps1 first, or pass -Sdk.' }
+$Sdk = (Resolve-Path -LiteralPath $Sdk).Path
+. "$Sdk/activate.ps1"
+$Out = (New-Item -ItemType Directory -Force $Out).FullName
+$cases = [ordered]@{
+    HelloPS4 = @('Hello from HelloPS4!', 'openorbis-x64', '16384 byte pages')
+    Smoke = @('MANAGED entered','MANAGED methods PASS','MANAGED gc PASS','MANAGED thread tls PASS',
+              'MANAGED exception PASS','MANAGED generic PASS','MANAGED callback PASS','MANAGED PASS exit=0')
+    GcStress = @('POLL recursion PASS','POLL busy spin 8 GC PASS','POLL multi-entry 8 GC PASS','POLL PASS exit=0')
+    Arithmetic = @('ARITH divide by zero PASS','ARITH signed division overflow PASS','ARITH checked overflow PASS','ARITH PASS exit=0')
+    NullChecks = @('NULL SSE2 memory operands PASS','NULL matrix and object references PASS','NULL PASS exit=0')
+    TailDispatch = @('TAIL direct and indirect PASS','TAIL generic virtual dispatch and delegates PASS','TAIL null receivers PASS','TAIL PASS exit=0')
+    SystemProbe = @('SYSTEM.CS thread pool, timer and UTC PASS','SYSTEM.CS async file write, rename, copy and readback PASS','SYSTEM.CS PASS exit=0')
+    Delegates = @('DELEGATES 1100 captured delegates and GC PASS','DELEGATES foreign thread, TLS and nested reverse call PASS','DELEGATES finalizer PASS','DELEGATES PASS exit=0')
+    ExtraProbe = @('EXTRA.CS PASS exit=0')
+    PlatformProbe = @('PLATFORM rid=openorbis-x64','PLATFORM PASS exit=0')
+}
+if (!$Probe) { $Probe = @($cases.Keys) }
+foreach ($name in $Probe) {
+    if (!$cases.Contains($name)) { throw "Unknown test: $name" }
+    $project = "$Out/$name"
+    if (Test-Path -LiteralPath $project) { throw "Choose a fresh output directory for $name" }
+    dotnet new openorbis -n $name -o $project
+    if ($name -ne 'HelloPS4') {
+        Copy-Item -LiteralPath "$PSScriptRoot/ilc/$name/Program.cs" -Destination $project -Force
+        $file = "$project/$name.csproj"
+        (Get-Content -Raw -LiteralPath $file).Replace('</PropertyGroup>','  <AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>') |
+            Set-Content -LiteralPath $file -Encoding utf8NoBOM
+    }
+    Push-Location -LiteralPath $project
+    try {
+        dotnet publish -c Release -o publish -p:NuGetAudit=false | Tee-Object -FilePath publish.log
+        $published = @(Get-ChildItem publish -File -Recurse)
+        if ($published.Count -ne 1 -or $published[0].Name -ne 'eboot.bin') { throw "Unexpected published file set for $name" }
+        $obj = 'obj/Release/net11.0-openorbis/openorbis'
+        if (!(Test-Path "$obj/audit.log") -or !(Select-String -LiteralPath "$obj/audit.log" -SimpleMatch 'PASS OpenOrbis')) {
+            throw "Missing audit for $name"
+        }
+        if ($name -eq 'TailDispatch') { python "$PSScriptRoot/ilc/check-tail-dispatch.py" "$obj/app.o" }
+        if ($name -eq 'GcStress') { python "$PSScriptRoot/ilc/check-polls.py" "$obj/app.o" }
+        & "$Sdk/run-shadps4.ps1" ./publish/eboot.bin -Output "$Out/logs/$name" -Expect $cases[$name]
+        Copy-Item -LiteralPath "$obj/audit.log" -Destination "$Out/logs/$name"
+    } finally { Pop-Location }
+}
+Write-Host "SDK verification complete. Logs: $Out/logs"

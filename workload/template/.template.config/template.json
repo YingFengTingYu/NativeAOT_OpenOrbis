@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "NativeAOT_OpenOrbis contributors",
+  "classifications": ["Console", "Games", "OpenOrbis", "NativeAOT"],
+  "identity": "NativeAOT.OpenOrbis.App.CSharp",
+  "name": "OpenOrbis application (.NET 11 NativeAOT, community)",
+  "shortName": "openorbis",
+  "sourceName": "OpenOrbisApp",
+  "preferNameDirectory": true,
+  "tags": { "language": "C#", "type": "project" },
+  "primaryOutputs": [{ "path": "OpenOrbisApp.csproj" }]
+}
