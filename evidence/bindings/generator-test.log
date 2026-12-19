@@ -1,4 +1,5 @@
 PASS serial and parallel generation, paths with spaces, stale file isolation
 PASS unique coverage and checked positive/negative declarations
 PASS rejected Unexpected OpenOrbis header/stub tree
+PASS rejected Unverified shadPS4 header Keyboard
 PASS rejected intentional ABI mismatch

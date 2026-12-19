@@ -1,6 +1,7 @@
 {
   "passed": [
     "valid",
+    "wrong-profile",
     "stale-map",
     "wrong-flags",
     "manifest-mismatch",
