@@ -21,7 +21,9 @@ function Write-OrbisLinkerScript([string]$Toolchain, [string]$Path) {
     # Place the template on a 32-byte boundary without making p_align > 16.
     # The auditor must be able to detect input variables requiring 32-byte
     # alignment, which shadPS4's non-primary thread malloc cannot guarantee.
-    $script = $script.Replace('.tls : {', '.tdata ALIGN(32) : ALIGN(16) {')
+    # Keep the location-counter assignment independent of .tdata. LLD
+    # discards an empty .tdata when all thread locals are zero-initialized.
+    $script = $script.Replace('.tls : {', '. = ALIGN(32); .tdata : ALIGN(16) {')
     $script = $script.Replace('*(.tdata);', '*(.tdata .tdata.*) } .tbss : ALIGN(16) {')
     $script = $script.Replace('*(.tbss);', '*(.tbss .tbss.*) . = ALIGN(32);')
     Set-Content -LiteralPath $Path -Value $script -Encoding utf8NoBOM
