@@ -37,6 +37,12 @@ message: .asciz "static test only"
 .type g_requiredCpuFeatures,@object
 g_requiredCpuFeatures: .long $Required
 .size g_requiredCpuFeatures, 4
+.section .tdata.audit,"awT",@progbits
+.p2align 3
+.quad 42
+.section .tbss.audit,"awT",@nobits
+.p2align 4
+.space 17
 .bss
 .p2align 4
 .space 0x9000
@@ -59,7 +65,9 @@ function Assert-Audit([string]$Case, [string]$Match, [string]$Raw='fixture.elf',
 
 Push-Location $Out
 try {
-    $link = @('-m', 'elf_x86_64', '-pie', '--script', "$env:OO_PS4_TOOLCHAIN/link.x", '--eh-frame-hdr', '-L', $lib,
+    . "$PSScriptRoot/../../eng/orbis-linker.ps1"
+    Write-OrbisLinkerScript $env:OO_PS4_TOOLCHAIN "$Out/orbis.x"
+    $link = @('-m', 'elf_x86_64', '-pie', '--script', "$Out/orbis.x", '--eh-frame-hdr', '-L', $lib,
               'fixture.o', '-lc', '-lkernel', '-lSceVideoOut', '-lSceGnmDriver', "$lib/crt1.o", "$lib/crti.o", "$lib/crtn.o")
     Build-Fixture "vaddps %ymm0,%ymm1,%ymm2; andn %eax,%ebx,%ecx; vcvtph2ps %xmm1,%xmm2"
     Assert-Audit 'Jaguar AVX/BMI1/F16C plus AVX2 byte pattern in a data symbol' 'PASS OpenOrbis'
@@ -82,8 +90,28 @@ try {
         $flags = [BitConverter]::ToUInt32($oelf,$p + 4)
         if ($type -eq 1 -and ($flags -band 2)) { $data = $p }
         if ($type -eq 1 -and ($flags -band 1)) { $code = $p }
+        if ($type -eq 7) { $tls = $p }
         if ($type -eq 0x61000010) { $relro = $p }
     }
+    $raw = [IO.File]::ReadAllBytes("$Out/fixture.elf")
+    for ($i = 0; $i -lt [BitConverter]::ToUInt16($raw,56); ++$i) {
+        $p = 64 + 56 * $i
+        if ([BitConverter]::ToUInt32($raw,$p) -eq 7) { $inputTls = $p }
+    }
+    foreach ($field in 16,40,48) {
+        $copy = $raw.Clone()
+        $copy[$inputTls + $field] = $copy[$inputTls + $field] -bxor 8
+        [IO.File]::WriteAllBytes("$Out/tls.elf", $copy)
+        Assert-Audit "misaligned raw PT_TLS field $field" 'invalid raw PT_TLS layout' -Raw tls.elf
+    }
+    $copy = $raw.Clone()
+    [BitConverter]::GetBytes([long]32).CopyTo($copy, $inputTls + 48)
+    [IO.File]::WriteAllBytes("$Out/tls.elf", $copy)
+    Assert-Audit 'unsupported non-primary thread TLS alignment' 'TLS alignment <= 16' -Raw tls.elf
+    Set-TestMapping $tls 48 ([BitConverter]::GetBytes([long]16))
+    Assert-Audit 'OELF PT_TLS alignment' 'changed OELF PT_TLS' -Orbis mapping.oelf -Self mapping.bin
+    Set-TestMapping $tls 32 ([BitConverter]::GetBytes([long]0))
+    Assert-Audit 'missing OELF PT_TLS initialization' 'changed OELF PT_TLS' -Orbis mapping.oelf -Self mapping.bin
     $memory = [BitConverter]::ToInt64($oelf, $data + 40)
     Set-TestMapping $data 40 ([BitConverter]::GetBytes([long]($memory - 0x4000)))
     Assert-Audit 'missing last .bss page' 'OELF mapping ends at .* before end of \.bss' -Orbis mapping.oelf -Self mapping.bin

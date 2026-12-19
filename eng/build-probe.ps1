@@ -16,12 +16,13 @@ $root = "$PSScriptRoot/.."
 $flags = @('--target=x86_64-ps4-elf', '-march=x86-64-v2', '-fPIC', '-O2', '-Wall', '-Wextra',
            '-isysroot', $Toolchain, '-isystem', "$Toolchain/include", "-I$root/native")
 $link = "$Toolchain/link.x"
-if ($Probe -in 'bss','constructors' -and !$StockScript) {
+if ($Probe -in 'bss','constructors','tls' -and !$StockScript) {
     . "$PSScriptRoot/orbis-linker.ps1"
     $link = "$Out/orbis.x"
     Write-OrbisLinkerScript $Toolchain $link
 }
 $objects = @("$Out/$Probe.o")
+if ($Probe -eq 'tls') { $flags += '-fdata-sections' }
 if ($Probe -in 'tls', 'constructors') {
     clang++ @flags -std=c++17 -fno-exceptions -nostdinc++ -isystem "$Toolchain/include/c++/v1" -c "$root/tests/native/$Probe.cpp" -o $objects[0]
 } else {

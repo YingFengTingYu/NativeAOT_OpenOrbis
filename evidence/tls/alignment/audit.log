@@ -1,0 +1,10 @@
+RAW sha256=82658e0ac0559614390325370531c09819f6a6d9cc6b408ca4a96b2ce2bb7559 entry=0x10e0 interp=none needed=libkernel.so
+OELF sha256=43fd69183013151332752ed78b952a045eaabad6b7a20338b1efa909a63da751 entry=0x10e0 interp=/libexec/ld-elf.so.1 needed=libkernel.prx
+SCE modules=libkernel imports=libkernel
+PT_TLS address=0x4360 init=17 bytes=576 alignment=32
+MAPPINGS alloc=22 zeroFill=1 tls=2 pageTail=0 pageSize=16384
+SELF sha256=4770523fb55fa7cf6a923dad53c504386c848ae9e6c2cfd41a02dff29e21ddaf embeddedHeaders=match matchedSegments=4
+MAP OpenOrbis/lib/crt1.o,crti.o,crtn.o,libc.a
+ISA sections=.text,.init,.fini,.plt codeBytes=5434 decoded=1508 linearOnly=105 fs0Loads=7 invalid=0 forbidden=0 review=0
+FEATURES INTEL8086=165 INTEL386=234 INTEL486=9 X64=1016 CMOV=5 MULTIBYTENOP=11 SSE=31 SSE2=37
+PASS OpenOrbis ELF, SELF and static Jaguar ISA checks

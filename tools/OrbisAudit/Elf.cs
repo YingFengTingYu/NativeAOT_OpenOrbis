@@ -199,6 +199,36 @@ sealed class Elf
 
     public void CheckMappings(Elf raw)
     {
+        // LLD's x86-64 local-exec TLS references are negative displacements
+        // from the end of the block. An orphan section at an unaligned start
+        // can consume extra bytes before the first variable. The pinned
+        // converter forces p_align = 32 and the emulator rounds p_memsz only.
+        var inputTls = raw.Programs.Where(s => s.Type == Tls).ToArray();
+        var outputTls = Programs.Where(s => s.Type == Tls).ToArray();
+        Check(inputTls.Length <= 1 && inputTls.Length == outputTls.Length, "unexpected PT_TLS count");
+        if (inputTls.Length != 0)
+        {
+            var input = inputTls[0];
+            var output = outputTls[0];
+            ulong alignment = input.Alignment;
+            // Stock OpenOrbis controls can have a zero-only 8-byte template.
+            // Padding before zero-filled data is harmless if every TPOFF
+            // stays aligned and within the allocated block. Nonzero bytes
+            // must start at the same offset relative to the thread pointer.
+            Check(alignment is > 0 and <= 16 && (alignment & (alignment - 1)) == 0 &&
+                  input.Address % alignment == 0 && (ulong)input.Offset % alignment == 0 &&
+                  input.MemorySize > 0 && input.MemorySize >= (ulong)input.Size &&
+                  input.MemorySize % alignment == 0 && (input.Size == 0 || input.MemorySize % 32 == 0),
+                  $"invalid raw PT_TLS layout (address=0x{input.Address:x}, bytes={input.MemorySize}, " +
+                  $"alignment={input.Alignment}). Use the OpenOrbis linker script and TLS alignment <= 16");
+            Check(output.Alignment == 32 && output.Address == input.Address &&
+                  output.MemorySize == input.MemorySize && output.Size == input.Size &&
+                  (ulong)output.Offset % alignment == 0 &&
+                  Data.Span(output.Offset, output.Size).SequenceEqual(raw.Data.Span(input.Offset, input.Size)),
+                  "changed OELF PT_TLS layout or initialization bytes");
+            Console.WriteLine($"PT_TLS address=0x{output.Address:x} init={output.Size} " +
+                              $"bytes={output.MemorySize} alignment={output.Alignment}");
+        }
         // shadPS4 maps PT_LOAD and PT_SCE_RELRO using round_up(p_memsz, p_align).
         // create-fself can omit padding immediately before .bss from p_memsz.
         var maps = Programs.Where(s => s.Type is Load or Relro).OrderBy(s => s.Address).ToArray();
