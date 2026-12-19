@@ -28,6 +28,8 @@ obj.mkdir(exist_ok=True, parents=True)
 runtime = args.runtime.resolve()
 if subprocess.check_output(["git", "-C", runtime, "rev-parse", "HEAD"], text=True).strip() != LOCK["runtime"]:
     sys.exit("runtime checkout does not match versions.json")
+if subprocess.call(["git", "-C", runtime, "diff", "--quiet", "HEAD", "--", "src/coreclr", "src/native"]):
+    sys.exit("Build from unmodified runtime sources")
 cc = Path(shutil.which("clang") or "clang")
 if LOCK["llvm"]["version"] not in subprocess.check_output([cc, "--version"], text=True):
     sys.exit("Use the pinned clang in eng/setup.ps1")
@@ -68,7 +70,7 @@ sources.extend(rt / n for n in (
     "unix/NativeContext.cpp", "AsmOffsetsVerify.cpp", "ThunksMapping.cpp", "clrgc.disabled.cpp",
     "unix/UnwindHelpers.cpp", "unix/UnixNativeCodeManager.cpp",
     "../Bootstrap/main.cpp", "../Bootstrap/stdcppshim.cpp"))
-sources.extend([obj / "workstation.cpp", shared / "SignalSafeThreadMap.cpp", 
+sources.extend([obj / "workstation.cpp", shared / "SignalSafeThreadMap.cpp",
                 gc / "vxsort/dummy.cpp", unwind / "src/libunwind.cpp", unwind / "src/UnwindRegistersRestore.S", unwind / "src/UnwindRegistersSave.S"])
 sources.extend(rt / "amd64" / (n+".S") for n in [
     "DispatchResolve", "ExceptionHandling", "GcProbe", "MiscStubs", "PInvoke", "InteropThunksHelpers",
@@ -134,12 +136,20 @@ overlay("main.cpp", [("    minipal_increase_descriptor_limit();",
 
 asm = rt/"unix/AsmOffsets.cpp"
 save(obj/"AsmOffsets.inc", subprocess.check_output([cc, *flags(rt/"amd64/AllocFast.S"), "-x", "c++", "-E", "-P", asm], text=True))
+inputs = hashlib.sha256(Path(__file__).read_bytes())
+for header in sorted(port.rglob("*.h")):
+    inputs.update(header.relative_to(port).as_posix().encode())
+    inputs.update(header.read_bytes())
+inputs.update(LOCK["openorbis"]["sha256"].encode())
+inputs.update(LOCK["runtime"].encode())
+inputs.update((obj/"AsmOffsets.inc").read_bytes())
+
 def build(src):
     dest = obj / (src.name+".o")
     stamp = obj / (src.name+".stamp")
     log = obj / (src.name+".log")
     cmd = [str(cc), *flags(src), "-c", str(src), "-o", str(dest)]
-    digest = hashlib.sha256(json.dumps(cmd).encode() + src.read_bytes()).hexdigest()
+    digest = hashlib.sha256(inputs.digest() + json.dumps(cmd).encode() + src.read_bytes()).hexdigest()
     if dest.exists() and stamp.exists() and stamp.read_text() == digest:
         return dest
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")

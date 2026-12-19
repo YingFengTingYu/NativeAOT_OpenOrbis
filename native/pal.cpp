@@ -51,6 +51,9 @@ bool PalInit()
     if (scePthreadAttrInit(&attr)) return false;
     bool ok = !scePthreadAttrGet(scePthreadSelf(), &attr) && !scePthreadAttrGetaffinity(&attr, &mask);
     if (scePthreadAttrDestroy(&attr) || !ok || !mask) return false;
+    // shadPS4 can report UINT64_MAX. Limit it to the application's CPU set.
+    mask &= sceKernelGetCpumode() == 5 ? 0x7full : 0x3full;
+    if (!mask) return false;
     g_RhNumberOfProcessors = __builtin_popcountll(mask);
     GCConfig::Initialize();
     return GCToOSInterface::Initialize() && !scePthreadKeyCreate(&detachKey, RuntimeThreadShutdown);
