@@ -2,6 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net11.0-openorbis</TargetFramework>
     <OutputType>Exe</OutputType>
+    <!-- dotnet publish produces a homebrew PKG. For a loose eboot.bin use -p:OpenOrbisFormat=Eboot. -->
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>

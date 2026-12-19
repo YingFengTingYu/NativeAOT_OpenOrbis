@@ -10,6 +10,11 @@
     "files": {
       "link.x": "e52b4bf39ecf6db66c861d130fe89a67aec6e34c5af394faf60331a1655769c1",
       "bin/windows/create-fself.exe": "fb3cfbe5883e5a0827600d9cee24bfe019894c8897cd0a33fe71bbbc50f65718",
+      "bin/windows/create-gp4.exe": "0e55f19221599db0f3456f0e15d5c6e484778a62cc590ff3099af7e90b035001",
+      "bin/windows/PkgTool.Core.dll": "e1dae3e616e28d1f3b8845a78c1e48e5d2e8a6a1244ae6274f8a64fc9e818d58",
+      "bin/windows/PkgTool.Core.runtimeconfig.json": "f4e7df47b8460a50dfe58dbb4a0d694fea868733127843a76f5b30154cef0888",
+      "bin/windows/LibOrbisPkg.Core.dll": "b021437c1079e83a26c2f23b8d54d852d4b7d668e306f6b04999150b78e58654",
+      "bin/windows/LICENSE.txt": "ea8af5e789cb2d4e9b10bce3874982ade163b749b6bfbdb32e2df21c4d106de1",
       "lib/crt1.o": "4173c4401c0b5d0a72c2641f712982bb38a78e346515278a32fa99d4bbf9dd86",
       "lib/crti.o": "db272440036cb7259bc88fc94b34e5d4966e7cd72ad778995688607c95d58455",
       "lib/crtn.o": "4455d3ab8b9893624eebf605495c610f1b7156684118d394b0278bbea6c2f250",

@@ -7,6 +7,11 @@
     <Error Condition="'$(OutputType)' != 'Exe'" Text="OpenOrbis publishing requires an executable C# project." />
   </Target>
   <Target Name="_OpenOrbisValidateOptions">
+    <PropertyGroup>
+      <OpenOrbisFormat Condition="'$(OpenOrbisFormat)' == ''">Pkg</OpenOrbisFormat>
+    </PropertyGroup>
+    <Error Condition="'$(OpenOrbisFormat)' != 'Pkg' and '$(OpenOrbisFormat)' != 'Eboot' and '$(OpenOrbisFormat)' != 'eboot.bin'"
+           Text="Set OpenOrbisFormat to Pkg (default) or Eboot." />
     <Error Condition="'$(PlatformTarget)' != '' and '$(PlatformTarget)' != 'AnyCPU' and '$(PlatformTarget)' != 'x64'"
            Text="OpenOrbis supports only x64 or AnyCPU IL inputs." />
     <Error Condition="'$(RuntimeIdentifier)' != '' or '$(SelfContained)' == 'true' or '$(PublishAot)' == 'true' or '$(PublishSingleFile)' == 'true'"
@@ -20,11 +25,15 @@
   <Target Name="_OpenOrbisCompile" AfterTargets="ComputeFilesToPublish" Condition="'$(OutputType)' == 'Exe'">
     <PropertyGroup>
       <_OrbisObj>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'openorbis'))</_OrbisObj>
+      <OpenOrbisTitle Condition="'$(OpenOrbisTitle)' == ''">$(ApplicationTitle)</OpenOrbisTitle>
+      <OpenOrbisTitle Condition="'$(OpenOrbisTitle)' == ''">$(AssemblyName)</OpenOrbisTitle>
+      <OpenOrbisVersion Condition="'$(OpenOrbisVersion)' == ''">01.00</OpenOrbisVersion>
     </PropertyGroup>
     <MakeDir Directories="$(_OrbisObj)" />
     <ItemGroup>
       <_OrbisRef Include="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Extension)' == '.dll' and '%(ResolvedFileToPublish.Filename)' != '$(AssemblyName)'" />
       <_OrbisConfig Include="Input=$(TargetPath)" />
+      <_OrbisConfig Include="Format=$(OpenOrbisFormat)" />
       <_OrbisConfig Include="RegionMiB=$(OpenOrbisGcRegionSizeMiB)" />
       <_OrbisConfig Include="@(_OrbisRef->'Reference=%(FullPath)')" />
       <_OrbisConfig Include="@(OpenOrbisSource->'Source=%(FullPath)')" />
@@ -33,10 +42,28 @@
       <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
         Condition="'%(ResolvedFileToPublish.Extension)' == '.dll' or '%(ResolvedFileToPublish.Extension)' == '.pdb' or '%(ResolvedFileToPublish.Extension)' == '.exe' or '%(ResolvedFileToPublish.Extension)' == '.so' or '%(ResolvedFileToPublish.Extension)' == '.dylib'" />
     </ItemGroup>
+    <!-- Serialize the evaluated publish items, never the output directory. This also
+         handles transitive content, Link, TargetPath and a previously used -o folder. -->
+    <ItemGroup Condition="'$(OpenOrbisFormat)' == 'Pkg'">
+      <_OrbisPackageFile Include="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.CopyToPublishDirectory)' != 'Never'" />
+      <_OrbisConfig Include="Title=$([MSBuild]::Escape($(OpenOrbisTitle)))" />
+      <_OrbisConfig Include="TitleId=$(OpenOrbisTitleId)" />
+      <_OrbisConfig Include="ContentId=$(OpenOrbisContentId)" />
+      <_OrbisConfig Include="Version=$(OpenOrbisVersion)" />
+      <_OrbisConfig Include="Icon=$([MSBuild]::Escape($(OpenOrbisIcon)))" />
+      <_OrbisConfig Include="@(OpenOrbisLocalizedTitle->'Locale=%(Identity)|%(Text)')" />
+      <_OrbisConfig Include="@(_OrbisPackageFile->'File=%(RelativePath)|%(FullPath)')" />
+    </ItemGroup>
     <WriteLinesToFile File="$(_OrbisObj)publish.inputs" Lines="@(_OrbisConfig)" Overwrite="true" Encoding="UTF-8" WriteOnlyWhenDifferent="true" />
     <Exec Command="pwsh -NoLogo -NoProfile -NonInteractive -File &quot;$(MSBuildThisFileDirectory)publish.ps1&quot; -Inputs &quot;$(_OrbisObj)publish.inputs&quot;" />
-    <ItemGroup>
+    <ItemGroup Condition="'$(OpenOrbisFormat)' == 'Pkg'">
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" />
+      <ResolvedFileToPublish Include="$(_OrbisObj)app.pkg" RelativePath="$(AssemblyName).pkg" CopyToPublishDirectory="Always" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(OpenOrbisFormat)' != 'Pkg'">
       <ResolvedFileToPublish Include="$(_OrbisObj)eboot.bin" RelativePath="eboot.bin" CopyToPublishDirectory="Always" />
+    </ItemGroup>
+    <ItemGroup>
       <FileWrites Include="$(_OrbisObj)*.*" />
     </ItemGroup>
   </Target>

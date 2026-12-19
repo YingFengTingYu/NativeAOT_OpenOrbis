@@ -1,7 +1,7 @@
 #requires -Version 7.3
 [CmdletBinding()]
 param(
-    [string]$Root = "$env:LOCALAPPDATA/NativeAOT_OpenOrbis/11.0.1-preview.1",
+    [string]$Root = "$env:LOCALAPPDATA/NativeAOT_OpenOrbis/11.0.1-preview.2",
     [string]$ToolchainCache = "$env:LOCALAPPDATA/NativeAOT_OpenOrbis/tools",
     [string]$SourceDotnet = (Split-Path (Get-Command dotnet.exe -CommandType Application | Select-Object -First 1).Source),
     [switch]$WithEmulator
@@ -62,7 +62,7 @@ New-Item -ItemType Directory -Force $dest | Out-Null
 Get-ChildItem -LiteralPath "$SourceDotnet/$manifests" -Directory -Filter 'microsoft.*' |
     Copy-Item -Destination "$cli/$manifests" -Recurse
 Copy-Item "$PSScriptRoot/workload/WorkloadManifest.*" $dest
-Copy-Item "$PSScriptRoot/eng/run-shadps4.ps1","$PSScriptRoot/eng/shadps4.lock.json","$PSScriptRoot/activate.ps1" $Root
+Copy-Item "$PSScriptRoot/eng/run-shadps4.ps1","$PSScriptRoot/eng/shadps4.lock.json","$PSScriptRoot/activate.ps1","$PSScriptRoot/eng/pkg-tools.ps1","$PSScriptRoot/eng/versions.json" $Root
 @{
     sysroot = $env:OO_PS4_TOOLCHAIN
     llvm = (Resolve-Path "$ToolchainCache/$($versions.llvm.path)").Path

@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory, Position=0)] [string] $Eboot,
+    [Parameter(Mandatory, Position=0)] [Alias('Package')] [string] $Eboot,
+    [string] $Toolchain = $env:OO_PS4_TOOLCHAIN,
     [string] $Output = (Join-Path (Get-Location) ('artifacts\shadps4\' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))),
     [string] $Emulator = $env:SHADPS4,
     [string[]] $Expect = @(),
@@ -17,12 +18,20 @@ $Eboot = (Resolve-Path -LiteralPath $Eboot).Path
 if ((Get-FileHash -LiteralPath $Emulator).Hash -ne $lock.exeSha256) {
     throw "Expected the pinned Windows shadPS4 $($lock.version). Run install-shadps4.ps1."
 }
-$imageHash = (Get-FileHash -LiteralPath $Eboot).Hash
 # A new working directory both isolates shadPS4's portable profile and precludes stale logs.
 if ((Test-Path -LiteralPath $Output) -and (Get-ChildItem -LiteralPath $Output -Force)) {
     throw "Please choose an empty -Output directory: $Output"
 }
 $Output = [IO.Directory]::CreateDirectory($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)).FullName
+$packageHash = $null
+if ([IO.Path]::GetExtension($Eboot) -eq '.pkg') {
+    . "$PSScriptRoot/pkg-tools.ps1"
+    $tool = Get-OpenOrbisPkgTool $Toolchain
+    $packageHash = (Get-FileHash -LiteralPath $Eboot).Hash.ToLowerInvariant()
+    $app = Expand-OpenOrbisPackage $tool $Eboot "$Output/package"
+    $Eboot = "$app/eboot.bin"
+}
+$imageHash = (Get-FileHash -LiteralPath $Eboot).Hash
 $user = Join-Path $Output 'user'
 foreach ($subdir in 'savedata', 'inputs', 'trophy') {
     [void][IO.Directory]::CreateDirectory((Join-Path $user "home\1000\$subdir"))
@@ -125,6 +134,7 @@ $result = [ordered]@{
     missingMarkers = $missing
     passed = $passed
 }
+if ($packageHash) { $result.packageSha256 = $packageHash }
 [IO.File]::WriteAllText((Join-Path $Output 'result.json'), ($result | ConvertTo-Json), $utf8)
 Write-Host "shadPS4 $hostHex, guest exit '$guestCode', timeout $timedOut, unexpected critical $unexpected"
 Write-Host "Logs: $Output"

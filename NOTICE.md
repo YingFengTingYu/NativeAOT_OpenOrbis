@@ -1,5 +1,7 @@
 # Components and source
 
+Homebrew packaging uses the unmodified Windows create-gp4 and [LibOrbisPkg / PkgTool.Core 0.2.231](https://github.com/maxton/LibOrbisPkg/releases/tag/v0.2) tools supplied by OpenOrbis v0.5.4. The installer verifies them against eng/versions.json. LibOrbisPkg is licensed under LGPLv3. Its license is installed in the toolchain under bin/windows/LICENSE.txt. No sample artwork, platform libraries or game assets are added to the SDK by this packaging step.
+
 This is an independent, experimental community port. It is not an official console SDK, platform support statement or distribution from Microsoft or Sony. The installer downloads the public toolchain and, optionally, an emulator. The archive contains neither a game nor proprietary platform files.
 
 * The compiler, Windows cross-JIT, NativeAOT runtime, libraries and target patches are built using [dotnet/runtime at 81b3306](https://github.com/dotnet/runtime/tree/81b3306e17ccc2f3f29c7ffa492fa03a46fca299). The managed framework inputs and System.CommandLine come from [dotnet/dotnet at d203efb](https://github.com/dotnet/dotnet/tree/d203efbcc95e6e682202de9bfe890a1bfd20a3f9) via the packages named in `eng/ilc/ilc.lock.json`. System.CommandLine 3.0.1 is distributed under the MIT license, copyright .NET Foundation and Contributors. The SDK package includes the .NET license, third-party notices and llvm-libunwind license under `notices/`.

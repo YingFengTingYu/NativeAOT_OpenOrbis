@@ -47,6 +47,7 @@ foreach ($dir in 'eng','ilc','audit','bindings','framework/native','framework/li
     New-Item -ItemType Directory -Force "$pack/$dir" | Out-Null
 }
 Copy-Item "$repo/Sdk" -Recurse -Destination $pack
+Copy-Item "$PSScriptRoot/pkg-tools.ps1" "$pack/eng"
 Copy-Item "$Artifacts/bindings/lib/OpenOrbis.Bindings.dll","$Artifacts/bindings/lib/OpenOrbis.Bindings.xml" "$pack/bindings"
 Copy-Item "$Artifacts/bindings/modules.json","$Artifacts/bindings/coverage.csv" "$pack/bindings"
 # Audit the staged DLL itself. A stale generated source can add imports which
@@ -85,7 +86,7 @@ dotnet pack "$stage/NativeAOT.OpenOrbis.Sdk.nuspec" -o "$kit/packages"
 dotnet pack "$repo/workload/NativeAOT.OpenOrbis.Templates.nuspec" -o "$kit/packages"
 Copy-Item "$repo/workload/WorkloadManifest.*" "$kit/workload"
 Copy-Item "$repo/workload/install.ps1","$repo/workload/activate.ps1","$repo/workload/README.md","$repo/NOTICE.md" $kit
-foreach ($file in 'setup.ps1','check-toolchain.ps1','versions.json','shadps4.lock.json','install-shadps4.ps1','run-shadps4.ps1') {
+foreach ($file in 'setup.ps1','check-toolchain.ps1','versions.json','shadps4.lock.json','install-shadps4.ps1','run-shadps4.ps1','pkg-tools.ps1') {
     Copy-Item "$PSScriptRoot/$file" "$kit/eng"
 }
 $hashes = [ordered]@{}
@@ -93,7 +94,10 @@ foreach ($item in $version.packs.PSObject.Properties) {
     $name = "$($item.Name).$($item.Value.version).nupkg"
     $archive = [IO.Compression.ZipFile]::OpenRead("$kit/packages/$name")
     try {
-        $required = if ($item.Value.kind -eq 'sdk') { 'Sdk/Sdk.props','Sdk/Publish.targets','ilc/ilc.exe','runtime/libNativeAOT.OpenOrbis.a','bindings/OpenOrbis.Bindings.dll','bindings/modules.json' } else { 'content/.template.config/template.json','content/OpenOrbisApp.csproj' }
+        $required = if ($item.Value.kind -eq 'sdk') {
+            'Sdk/Sdk.props','Sdk/Publish.targets','Sdk/publish.ps1','Sdk/package.ps1','eng/pkg-tools.ps1',
+            'ilc/ilc.exe','runtime/libNativeAOT.OpenOrbis.a','bindings/OpenOrbis.Bindings.dll','bindings/modules.json'
+        } else { 'content/.template.config/template.json','content/OpenOrbisApp.csproj' }
         foreach ($path in $required) {
             if (!$archive.GetEntry($path)) { throw "Missing $path in $name" }
         }

@@ -3,10 +3,10 @@
 param([Parameter(Mandatory)][string]$Inputs)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
-$root = (Resolve-Path "$PSScriptRoot/..").Path
+$root = (Resolve-Path -LiteralPath "$PSScriptRoot/..").Path
 $out = Split-Path -Parent (Resolve-Path -LiteralPath $Inputs).Path
-$versions = Get-Content -Raw "$root/eng/versions.json" | ConvertFrom-Json
-if (!$env:OO_PS4_TOOLCHAIN -or !(Test-Path "$env:OO_PS4_TOOLCHAIN/link.x")) {
+$versions = Get-Content -Raw -LiteralPath "$root/eng/versions.json" | ConvertFrom-Json
+if (!$env:OO_PS4_TOOLCHAIN -or !(Test-Path -LiteralPath "$env:OO_PS4_TOOLCHAIN/link.x")) {
     throw 'Activate the installed SDK with its activate.ps1 before publishing.'
 }
 $oo = (Resolve-Path -LiteralPath $env:OO_PS4_TOOLCHAIN).Path
@@ -14,16 +14,23 @@ $clang = (Get-Command clang.exe -CommandType Application | Select-Object -First 
 $llvm = Split-Path $clang
 . "$root/eng/check-toolchain.ps1"
 Assert-OrbisToolchain $versions $oo $llvm
-$bindings = Get-Content "$root/bindings/modules.json" -Raw | ConvertFrom-Json -AsHashtable
+$bindings = Get-Content -LiteralPath "$root/bindings/modules.json" -Raw | ConvertFrom-Json -AsHashtable
 $refs = @("$root/bindings/OpenOrbis.Bindings.dll")
 $direct = @()
 $modules = @()
 $sources = @()
+$package = [ordered]@{}
+$files = [Collections.Generic.List[string]]::new()
+$locales = [Collections.Generic.List[string]]::new()
 foreach ($line in Get-Content -LiteralPath $Inputs) {
     if (!$line) { continue }
     $key, $value = $line.Split('=', 2)
     switch ($key) {
         Input { $assembly = $value }
+        Format { $format = $value }
+        { $_ -in 'Title','TitleId','ContentId','Version','Icon' } { $package[$key] = $value }
+        File { $files.Add($value) }
+        Locale { $locales.Add($value) }
         RegionMiB { $region = [int]$value }
         Reference { $refs += $value }
         Source { $sources += $value }
@@ -36,6 +43,12 @@ foreach ($line in Get-Content -LiteralPath $Inputs) {
         }
         default { throw "Unsupported publish input: $key" }
     }
+}
+if ($format -notin 'Pkg','Eboot','eboot.bin') { throw 'Set OpenOrbisFormat to Pkg (default) or Eboot.' }
+if ($format -eq 'Pkg') {
+    . "$root/eng/pkg-tools.ps1"
+    . "$PSScriptRoot/package.ps1"
+    $plan = Get-OpenOrbisPackagePlan $assembly $package $files $locales
 }
 $modules = @($modules | Sort-Object -Unique)
 $native = @()
@@ -64,9 +77,12 @@ foreach ($module in $bindings.Keys) {
         if ($module -cnotin 'kernel','SceRandom') { $modules += $module }
     }
 }
-$imports | ConvertTo-Json -Depth 3 | Set-Content "$out/bindings.json" -Encoding utf8NoBOM
+$imports | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath "$out/bindings.json" -Encoding utf8NoBOM
 $modules = @($modules | Sort-Object -Unique)
 if ($imports.Count) { Write-Host "OpenOrbis.Bindings -> $($imports.Keys -join ', ')" }
 & "$root/eng/link.ps1" -Object "$out/app.o" -Native $native -Modules $modules -Runtime "$root/runtime" -Out $out
 dotnet "$root/audit/OrbisAudit.dll" "$out/app.elf" "$out/app.oelf" "$out/eboot.bin" --map "$out/app.map" |
-    Tee-Object -FilePath "$out/audit.log" | Where-Object { $_ -notmatch '^DISPATCH ' }
+    Tee-Object -LiteralPath "$out/audit.log" | Where-Object { $_ -notmatch '^DISPATCH ' }
+if ($format -eq 'Pkg') {
+    New-OpenOrbisPackage -Plan $plan -Directory $out -Toolchain $oo
+}
