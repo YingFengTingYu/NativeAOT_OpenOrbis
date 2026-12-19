@@ -1,0 +1,4 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] DEVICE keyboard disabled=1 invalid-handle=rejected
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] DEVICE mouse disconnected=1 invalid-count=rejected
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] DEVICE save blocks=96 invalid-request=rejected unmounted=rejected
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] DEVICES C# PASS exit=0

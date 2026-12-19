@@ -1,0 +1,17 @@
+{
+  "titleId": "BIND00001",
+  "contentId": "IV0000-BIND00001_00-4BA5121D4D1BE174",
+  "version": "01.00",
+  "titles": {
+    "TITLE": "Devices"
+  },
+  "files": [
+    "eboot.bin",
+    "sce_sys/param.sfo",
+    "sce_sys/icon0.png"
+  ],
+  "ebootSha256": "032550859eb4c09cb43b13b050938b3943a327796df3e2d6b421fc34c3b21e74",
+  "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
+  "pkgSha256": "0823d2b45b2b19b05729ca65c309e4d344dab734ec60bbfff8b6489f90158597",
+  "checks": 28
+}

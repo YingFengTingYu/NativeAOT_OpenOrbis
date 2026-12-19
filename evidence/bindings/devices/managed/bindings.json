@@ -1,0 +1,27 @@
+{
+  "SceKeyboard": [
+    "sceKeyboardClose",
+    "sceKeyboardInit",
+    "sceKeyboardOpen",
+    "sceKeyboardReadState"
+  ],
+  "SceMouse": [
+    "sceMouseClose",
+    "sceMouseInit",
+    "sceMouseOpen",
+    "sceMouseRead"
+  ],
+  "SceSaveData": [
+    "sceSaveDataGetMountInfo",
+    "sceSaveDataInitialize3",
+    "sceSaveDataMount2",
+    "sceSaveDataTerminate",
+    "sceSaveDataUmount",
+    "sceSaveDataUmountWithBackup"
+  ],
+  "SceUserService": [
+    "sceUserServiceGetInitialUser",
+    "sceUserServiceInitialize",
+    "sceUserServiceTerminate"
+  ]
+}
