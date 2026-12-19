@@ -1,0 +1,2 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] UNLINK sceKernelUnlink=00000000 post-stat=00000000
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] UNLINK FAIL file still exists exit=40

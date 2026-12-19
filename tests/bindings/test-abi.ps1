@@ -90,7 +90,13 @@ Copy-Item -LiteralPath "$PSScriptRoot/Abi.cs" -Destination $managed
 </Project>
 "@ | Set-Content "$managed/Abi.csproj"
 dotnet publish "$managed/Abi.csproj" -c Release --nologo | Tee-Object "$managed/publish.log"
-& $Runner -Eboot "$managed/bin/Release/net11.0-openorbis/publish/eboot.bin" -Output "$managed/run" -Expect 'BINDINGS ABI C# PASS exit=0' 6> "$managed/runner.log"
+$pkg = "$managed/bin/Release/net11.0-openorbis/publish/Abi.pkg"
+& $Runner -Package $pkg -Output "$managed/run" -Expect 'BINDINGS ABI C# PASS exit=0' 6> "$managed/runner.log"
+$manifest = Get-Content -LiteralPath "$managed/obj/Release/net11.0-openorbis/openorbis/package.json" -Raw | ConvertFrom-Json
+$run = Get-Content -LiteralPath "$managed/run/result.json" -Raw | ConvertFrom-Json
+if ($manifest.pkgSha256 -cne $run.packageSha256 -or $manifest.ebootSha256 -cne $run.imageSha256) {
+    throw 'The managed ABI comparison ran a different image or package.'
+}
 
 foreach ($dir in $native,$managed) {
     $records = @(Get-Content "$dir/run/guest.log" | ForEach-Object {

@@ -25,6 +25,11 @@ foreach ($suite in 'native','sdk') {
         $files = @('guest.log','result.json')
         if ($suite -eq 'sdk') {
             $files += 'audit.log','bindings.json','package.json'
+            $pkg = Get-Content -LiteralPath "$src/package.json" -Raw | ConvertFrom-Json
+            if (!$result.packageSha256 -or $pkg.pkgSha256 -cne $result.packageSha256 -or
+                $pkg.ebootSha256 -cne $result.imageSha256) {
+                throw "The published package and executed image disagree for $name."
+            }
             $audit = Get-Content -LiteralPath "$src/audit.log" -Raw
             if (!$audit.Contains("SELF sha256=$($result.imageSha256)") -or
                 !$audit.Contains('PASS OpenOrbis ELF, SELF and static Jaguar ISA checks')) {
@@ -40,7 +45,7 @@ foreach ($suite in 'native','sdk') {
         $summary += [ordered]@{
             suite=$suite; name=$name; expectedGuest=$result.expectedGuestExitCode
             guest=$result.guestExitCode; host=$result.hostExitHex; unexpectedCritical=$result.unexpectedCritical
-            imageSha256=$result.imageSha256
+            imageSha256=$result.imageSha256; packageSha256=$result.packageSha256
         }
     }
 }

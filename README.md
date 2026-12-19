@@ -85,9 +85,9 @@ SDK 根据 AOT 对象和原生对象中的未定义符号选择所需模块并�
 | 验证层级 | 预览版结果 |
 | --- | --- |
 | 已映射并编译 | 5 个模块的 55 个逐项审核接口，另有 23 个模块的 342 个自动生成接口 |
-| ABI 与链接 | [手工映射的 387 项 ABI 检查](evidence/preview.1/abi.log)，[自动生成的 92 个类型和 365 个字段](evidence/bindings/generated-abi.log)。397 个导入均完成 .NET 元数据、导出和目标 ELF 链接核对 |
+| ABI 与链接 | [手工映射的 387 项 ABI 检查](evidence/preview.2/abi/result.log)，[自动生成的 92 个类型和 365 个字段](evidence/bindings/generated-abi.log)。397 个导入均完成 .NET 元数据、导出和目标 ELF 链接核对 |
 | 只编译和链接 | 375 个接口未在专用绑定样例中执行 |
-| 模拟器已跑 | 专用样例调用 22 个接口。其中 19 个未见模拟器占位提示，[另 3 个](evidence/preview.1/sdk/BindingsProbe/calls.log)由模拟器标为占位，分别为 `scePadInit`、`sceUserServiceInitialize` 和 `sceUserServiceTerminate` |
+| 模拟器已跑 | 专用样例调用 22 个接口。其中 19 个未见模拟器占位提示，[另 3 个](evidence/preview.2/sdk/BindingsProbe/calls.log)由模拟器标为占位，分别为 `scePadInit`、`sceUserServiceInitialize` 和 `sceUserServiceTerminate` |
 | 真机未验证 | 全部模块 |
 
 [按接口查执行状态](evidence/preview.1/binding-status.csv) · [按声明查头文件和未映射原因](evidence/bindings/coverage.csv) · [按模块查静态核对结果](evidence/bindings/report.json)
@@ -96,11 +96,11 @@ SDK 根据 AOT 对象和原生对象中的未定义符号选择所需模块并�
 
 ## 模拟器验收
 
-[本版的 14 项 PKG 发布测试](evidence/preview.2/summary.json)和[上一版的原生对照及运行时基线](evidence/preview.1/summary.json)记录了每次运行的镜像 SHA-256、预期值、客体退出码和宿主状态。每个 SDK 测试都通过同一模板和发布路径构建。以下项目均为**模拟器已跑，真机未验证**。
+[本版的 14 项 PKG 发布测试](evidence/preview.2/summary.json)和[12 项原生对照](evidence/preview.2/native)记录了每次运行的镜像 SHA-256、预期值、客体退出码和宿主状态。每个 SDK 测试都通过同一模板和发布路径构建。以下项目均为**模拟器已跑，真机未验证**。
 
 | 项目 | 实际观察 |
 | --- | --- |
-| [原生基线](evidence/preview.1/native/control/guest.log) | 读取 CPUID 与 XCR0，验证堆栈、回调、线程、TLS 析构和内存映射 |
+| [原生基线](evidence/preview.2/native/control/guest.log) | 读取 CPUID 与 XCR0，验证堆栈、回调、线程、TLS 析构和内存映射 |
 | [托管入口与 GC](eng/ilc/Smoke/Program.cs) | 强制压缩回收，检查计数增加、弱引用死亡、保留数组逐字节不变 |
 | [线程、异常、泛型、回调](evidence/preview.2/sdk/Smoke/guest.log) | 子线程独立的值和引用 TLS，跨帧 throw/catch/finally，泛型方法，C# → C → C# 返回 42 |
 | [GC 压力](evidence/preview.2/sdk/GcStress/guest.log)与[委托](evidence/preview.2/sdk/Delegates/guest.log) | 递归、自旋和多入口循环中的回收，1,100 个闭包跨 GC，原生线程嵌套反向调用，终结器 |
@@ -108,7 +108,7 @@ SDK 根据 AOT 对象和原生对象中的未定义符号选择所需模块并�
 | [系统服务](evidence/preview.2/sdk/SystemProbe/guest.log)与[平台限制](evidence/preview.2/sdk/PlatformProbe/guest.log) | 控制台、线程池、定时器、UTC、文件读写、复制、重命名和不支持能力的错误路径 |
 | [反例](evidence/preview.2/rejections.json) | 18 组错误的包元数据、资源路径、发布或 ILC 配置被拒绝 |
 
-两个原生负例保留非零退出码。原链接脚本未收集 Clang 的构造器，退出 51。[链接修正](eng/orbis-linker.ps1)后构造器探针退出 0。另一个探针在 [unlink 返回成功后仍能查到文件](evidence/preview.1/native/unlink/guest.log)，退出 40，托管文件层对此报告 I/O 错误。
+两个原生负例保留非零退出码。原链接脚本未收集 Clang 的构造器，退出 51。[链接修正](eng/orbis-linker.ps1)后构造器探针退出 0。另一个探针在 [unlink 返回成功后仍能查到文件](evidence/preview.2/native/unlink/guest.log)，退出 40，托管文件层对此报告 I/O 错误。
 
 固定版本 [shadPS4 的 exit 实现](https://github.com/shadps4-emu/shadPS4/blob/11557f2eb60b3b00712c8887c30852de7615d6df/src/core/libraries/kernel/process.cpp#L325-L328) 打印客体退出码后触发断点，Windows 宿主状态为 `0x80000003`。运行器要求精确匹配这条退出日志、预期客体状态和所有检查标志，同时拒绝超时及其他严重错误。仅有断点不算成功。每次测试使用独立配置和日志目录。
 

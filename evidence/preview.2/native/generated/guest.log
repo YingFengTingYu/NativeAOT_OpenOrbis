@@ -1,0 +1,3 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] GENERATED kernel clock advanced
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] GENERATED gnm words=256 first=c0012800
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] GENERATED C PASS exit=0

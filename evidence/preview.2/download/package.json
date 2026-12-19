@@ -1,0 +1,17 @@
+{
+  "titleId": "DNET68026",
+  "contentId": "IV0000-DNET68026_00-5A1A038E50EFE0A9",
+  "version": "01.00",
+  "titles": {
+    "TITLE": "CleanApp"
+  },
+  "files": [
+    "eboot.bin",
+    "sce_sys/param.sfo",
+    "sce_sys/icon0.png"
+  ],
+  "ebootSha256": "90f20a6bf9e3a38526ffecb33c3314cd23c3c4463468fccb5d73aa51948dd5f9",
+  "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
+  "pkgSha256": "129da6d30b6e9e4950986d99e08bf1272416561bb951157d0617448b1138c0f9",
+  "checks": 28
+}

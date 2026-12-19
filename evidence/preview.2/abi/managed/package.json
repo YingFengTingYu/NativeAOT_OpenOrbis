@@ -1,0 +1,17 @@
+{
+  "titleId": "DNET89370",
+  "contentId": "IV0000-DNET89370_00-DA91F3F9132185A4",
+  "version": "01.00",
+  "titles": {
+    "TITLE": "Abi"
+  },
+  "files": [
+    "eboot.bin",
+    "sce_sys/param.sfo",
+    "sce_sys/icon0.png"
+  ],
+  "ebootSha256": "a31b7e1d29effcf3a65c398e48a72757bccdf4a6091e92cf0059b7e6717b5449",
+  "iconSha256": "8afaa150fa44f0091ae8d4f7973cc35ede602d696fb1b61087530cf5e7440238",
+  "pkgSha256": "ba5c7b74fbde00f86db2c9d3656dbc04adc9408b8f1443fdbf1da3fd129985e0",
+  "checks": 28
+}
