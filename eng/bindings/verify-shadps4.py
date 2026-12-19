@@ -103,6 +103,14 @@ RECORDS = {
     ],
 }
 
+# Same-width scalar projections in the public headers or C-compatible buffers.
+# Keep these field-specific. A general signedness exception would hide drift.
+FIELD_PROJECTIONS = {
+    ("OrbisSystemServiceEvent", "param"): ("uint8_t[8192]", "char[8192]"),
+    ("OrbisMouseData", "connected"): ("uint8_t", "bool"),
+    ("OrbisImeDialogSetting", "userId"): ("uint32_t", "int32_t"),
+}
+
 
 def require(ok, message):
     if not ok:
@@ -161,6 +169,19 @@ namespace Libraries::UserService { using OrbisUserServiceUserId = s32; }
 namespace std { template<class T, size_t N> struct array { T value[N]; }; }
 namespace Common { template<size_t N> struct CString { char value[N]; }; }
 using Common::CString;
+
+template<class C, class R> constexpr bool equivalent = __is_same(C, R);
+template<class C, class R> constexpr bool equivalent<C*, R*> = equivalent<C, R>;
+template<class C, class R> constexpr bool equivalent<const C, const R> = equivalent<C, R>;
+template<class C, class R, size_t N> constexpr bool equivalent<C[N], R[N]> = equivalent<C, R>;
+template<class C, class R, size_t N> constexpr bool equivalent<C[N], std::array<R,N>> = equivalent<C, R>;
+template<size_t N> constexpr bool equivalent<char[N], Common::CString<N>> = true;
+template<class C, class R, class... A, class... B>
+constexpr bool equivalent<C(A...), R(B...)> = equivalent<C, R> && (equivalent<A, B> && ...);
+template<class C, class R> requires __is_enum(C)
+constexpr bool equivalent<C, R> = equivalent<__underlying_type(C), R>;
+template<class C, class R> requires (__is_enum(R) && !__is_enum(C))
+constexpr bool equivalent<C, R> = equivalent<C, __underlying_type(R)>;
 """
 
     def records(self, module, checks):
@@ -204,7 +225,16 @@ using Common::CString;
             for name, text in (("OrbisSaveDataMountPointDataMaxsize", impl),
                                ("OrbisSaveDataDirnameDataMaxsize", self.library("save_data/savedata.h"))):
                 lines.append(one(rf"^constexpr (?:int|size_t) {name} = \d+;", text, name)[0])
-        assertions = []
+        projections, assertions = [], []
+        if module == "ImeDialog":
+            projections.extend([
+                "template<> constexpr bool equivalent<wchar_t, char16_t> = true;",
+                "using ImeTick = Reference::Libraries::Rtc::OrbisRtcTick;",
+                "static_assert(sizeof(OrbisRtcTick) == sizeof(ImeTick) && alignof(OrbisRtcTick) == alignof(ImeTick));",
+                "static_assert(__builtin_offsetof(OrbisRtcTick,Ticks) == __builtin_offsetof(ImeTick,tick));",
+                "static_assert(__is_same(decltype(OrbisRtcTick::Ticks), decltype(ImeTick::tick)));",
+                "template<> constexpr bool equivalent<OrbisRtcTick, ImeTick> = true;",
+            ])
         for path, names, fields in RECORDS.get(module, []):
             name, _, original = names.partition("=")
             original = original or name
@@ -214,14 +244,20 @@ using Common::CString;
                 require(match[0] in self.library("audio3d/audio3d_openal.h"), "different OpenAL layout " + name)
             lines.append(match[0])
             c, ref = "::" + name, "Reference::" + original
+            projections.append(f"template<> constexpr bool equivalent<{c}, {ref}> = true;")
             assertions.append(f"static_assert(sizeof({c}) == sizeof({ref}) && alignof({c}) == alignof({ref}));")
             for item in fields.split():
                 a, _, b = item.partition("=")
                 b = b or a
                 assertions.append(f"static_assert(__builtin_offsetof({c},{a}) == __builtin_offsetof({ref},{b})"
                                   f" && sizeof({c}::{a}) == sizeof({ref}::{b}));")
+                if (types := FIELD_PROJECTIONS.get((name, a))):
+                    assertions.append(f"static_assert(__is_same(decltype({c}::{a}), {types[0]}) && "
+                                      f"__is_same(decltype({ref}::{b}), {types[1]}));")
+                else:
+                    assertions.append(f"static_assert(equivalent<decltype({c}::{a}), decltype({ref}::{b})>);")
             checks.append({"type": name, "source": path, "fields": len(fields.split())})
-        return "\n".join(lines + ["}"] + assertions)
+        return "\n".join(lines + ["}"] + projections + assertions)
 
     def declarations(self, module, symbols, checks):
         path = IMPLEMENTATIONS[module]

@@ -51,7 +51,9 @@ Clang 以 `--target=x86_64-ps4-elf` 和 GNU C11 解析 AST。禁用宿主 includ
 
 完整原型见[核对记录](shadps4/source-check.json)及每个模块的 C 声明。[服务样例](../../tests/bindings/Services/Program.cs)使用显式命名空间与固定长度缓冲区。网络地址、存档路径及输入法等共享类型优先使用基础命名空间，不必强制转换两份相似结构。
 
-重新核对时使用 Python 3.10+、Git 和锁定工具链。下面的 `$source` 是包含目标提交的公开 shadPS4 源码仓库。脚本仅从对应 Git 对象读取，验证 SysV 调用约定、函数注册、参数、返回类型、结构体大小、对齐及所列字段，并校验 SDL 头文件的哈希。Clang 只通过标准输入接收临时声明。重新生成不会将模拟器源文件写入 SDK。
+重新核对时使用 Python 3.10+、Git 和锁定工具链。下面的 `$source` 是包含目标提交的公开 shadPS4 源码仓库。脚本仅从对应 Git 对象读取，验证 SysV 调用约定、函数注册、参数、返回类型、结构体大小、对齐及所列字段的偏移、宽度和类型，并校验 SDL 头文件的哈希。Clang 只通过标准输入接收临时声明。重新生成不会将模拟器源文件写入 SDK。
+
+类型比对会递归处理指针、数组和回调签名。三处标量差异逐字段锁定，分别为系统事件的原始字节缓冲区、鼠标连接标志的单字节布尔值、输入法用户 ID 的 32 位位模式。后者在 OpenOrbis 的结构里为无符号整数，在模拟器里为有符号整数。
 
 ```powershell
 $sdl = 'https://raw.githubusercontent.com/shadexternals/sdl3/d5af35e3fbb5bb6555ed00e69740d52af2a4e877/include/SDL3/SDL_scancode.h'
