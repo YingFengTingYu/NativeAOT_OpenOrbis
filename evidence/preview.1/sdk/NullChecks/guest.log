@@ -1,0 +1,8 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NULL entered
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NULL non-null controls PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NULL loads and atomics PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NULL fields and arrays PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NULL dispatch and side effects PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NULL SSE2 memory operands PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NULL matrix and object references PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] NULL PASS exit=0

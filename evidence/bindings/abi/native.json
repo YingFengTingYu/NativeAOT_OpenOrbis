@@ -5,6 +5,7 @@
   "image": "eboot.bin",
   "imageSha256": "c6dc30f211fd9e0d05b373fa1c6f009223738602fbd402b3c72bd9820c773357",
   "readback": false,
+  "gameArguments": [],
   "timeoutSeconds": 45,
   "timedOut": false,
   "hostExitCode": -2147483645,

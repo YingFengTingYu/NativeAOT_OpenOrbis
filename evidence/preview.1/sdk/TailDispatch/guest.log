@@ -1,0 +1,5 @@
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] TAIL entered
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] TAIL direct and indirect PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] TAIL generic virtual dispatch and delegates PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] TAIL null receivers PASS
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] TAIL PASS exit=0

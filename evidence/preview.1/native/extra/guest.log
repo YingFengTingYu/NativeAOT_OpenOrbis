@@ -1,0 +1,9 @@
+[Tty] <Error> (Game:Main) logger.cpp:60 log_flush: [stderr] [syslog:7] EXTRA syslog literal %s and %d ok
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA dynamic loading and shared mappings rejected
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA raw fchmod requested=644 reported=777
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA raw chmod requested=666 reported=777
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA verified permission results
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA IPv4 IPv6 sizes, bounds, port and scope ok
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA socket creation and resolution rejected
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA kernel equeue registration, wake, unrelated filter and close ok
+[Tty] <Info> (Game:Main) logger.cpp:62 log_flush: [stdout] EXTRA PASS exit=0
